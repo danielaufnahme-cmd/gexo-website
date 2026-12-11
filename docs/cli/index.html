@@ -62,7 +62,10 @@
 <h1 id="command-line">Command line</h1>
 <p><code>gexo.py</code> is the one entry point for checking, building and running Gexo programs.</p>
 <pre><code>gexo [check|build|run] &lt;file.gx&gt;
-gexo run &lt;file.gxb&gt;</code></pre>
+gexo run &lt;file.gxb&gt;
+gexo update [--beta]
+gexo version
+gexo help</code></pre>
 <p>Run it from the folder where you cloned Gexo, or give the full path to <code>gexo.py</code>.</p>
 <h2 id="commands">Commands</h2>
 <div class="table-wrap"><table>
@@ -117,6 +120,48 @@ global variables: {}</code></pre>
 <p>The output file has the same name as the source with the extension <code>.gxb</code>. An existing file with that name is overwritten. The format is described in <a href="../how-it-works/#the-gxb-file">How it works</a>.</p>
 <div class="cmd"><pre><code>gexo run add.gxb</code></pre></div>
 <p class="out-label">Output</p><pre class="output"><code>5</code></pre>
+<h2 id="help-version-and-update">Help, version and update</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>help</code>, <code>-h</code>, <code>--help</code></td>
+<td>Lists every command and the repository and website links.</td>
+</tr>
+<tr>
+<td><code>version</code>, <code>--version</code></td>
+<td>Prints the version, the channel, the commit and the install folder.</td>
+</tr>
+<tr>
+<td><code>update</code>, <code>upgrade</code></td>
+<td>Updates to the newest release.</td>
+</tr>
+<tr>
+<td><code>update --beta</code></td>
+<td>Updates to the newest development version (<code>main</code>).</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code>$ gexo version
+Gexo 0.1.0
+channel: beta
+commit:  eb79801
+folder:  /home/you/Gexo</code></pre>
+<p>The channel is <code>release</code> when the install is exactly on a release tag (<code>v0.1.0</code>), and <code>beta</code> otherwise.</p>
+<h3 id="update">update</h3>
+<p>A Gexo install is a git clone, so <code>gexo update</code> works on that clone:</p>
+<ol>
+<li>It refuses, and changes nothing, if the clone has uncommitted changes or local commits that are not on <code>origin</code>.</li>
+<li>It fetches from <code>origin</code>. <code>update</code> checks out the highest <code>vX.Y.Z</code> tag. <code>update --beta</code> switches to <code>main</code> and fast-forwards it.</li>
+<li>It rebuilds the Rust VM with <code>cargo</code>, and reinstalls the Python package if <code>pyproject.toml</code> changed.</li>
+<li>It prints the old and new version.</li>
+</ol>
+<p>If there is no release yet, <code>update</code> says so and changes nothing; use <code>update --beta</code>. If the VM build fails, the old VM binary may still work; fix the error and run the <code>cargo build --release --manifest-path gvm/Cargo.toml</code> command shown. Needs <code>git</code> and Rust (<code>cargo</code>).</p>
 <h2 id="exit-codes">Exit codes</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -163,7 +208,7 @@ global variables: {}</code></pre>
 </tr>
 <tr>
 <td><code>GEXO: no file to compile given</code></td>
-<td>no arguments. Prints the usage text.</td>
+<td>no arguments. Prints the help text and exits with 1.</td>
 </tr>
 <tr>
 <td><code>Runtime error: 'x' is not a valid .gxb file</code></td>

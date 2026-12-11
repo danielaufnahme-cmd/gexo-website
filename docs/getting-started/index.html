@@ -84,15 +84,30 @@ powershell -ExecutionPolicy Bypass -File install.ps1</code></pre></div></div></d
 <div class="cmd"><pre><code>gexo</code></pre></div>
 <p>This prints the usage text:</p>
 <p class="out-label">Output</p><pre class="output"><code>GEXO: no file to compile given
-Usage: gexo [check|build|run] &lt;file.gx&gt;
-       gexo run &lt;file.gxb&gt;</code></pre>
+Usage: gexo &lt;command&gt; [file]
+
+Commands:
+  check &lt;file.gx&gt;      lex, parse and type-check a program (nothing runs)
+  build &lt;file.gx&gt;      compile to bytecode and write file.gxb
+  run &lt;file.gx&gt;        compile and run a program
+  run &lt;file.gxb&gt;       run saved bytecode
+  update               update to the newest release (alias: upgrade)
+  update --beta        update to the newest development version
+  version              show version, channel, commit and install folder
+  help                 show this help
+
+Repository: https://github.com/danielaufnahme-cmd/Gexo
+Website:    https://getgexo.dev</code></pre>
 <h3 id="without-installing">Without installing</h3>
 <p>You can also run Gexo straight from the cloned folder, without the setup. Use <code>python gexo.py</code> wherever these docs say <code>gexo</code>:</p>
 <div class="cmd"><pre><code>python gexo.py run hello.gx</code></pre></div>
 <p>On some systems the command is <code>python3</code> instead of <code>python</code>.</p>
 <h3 id="updating-and-removing">Updating and removing</h3>
-<p>To get the newest version, go into the <code>Gexo</code> folder and pull. The <code>gexo</code> command uses that folder, so nothing else is needed:</p>
-<div class="cmd"><pre><code>git pull</code></pre></div>
+<p>To update to the newest release:</p>
+<div class="cmd"><pre><code>gexo update</code></pre></div>
+<p>To try the newest development version instead (may be unstable):</p>
+<div class="cmd"><pre><code>gexo update --beta</code></pre></div>
+<p><code>gexo version</code> shows which one you have. The update also rebuilds the VM, so Rust must be installed. It refuses to run, and changes nothing, if your clone has uncommitted changes or local commits that are not on GitHub. See <a href="../cli/#update">Command line</a>.</p>
 <p>To remove Gexo, delete the <code>.gexo</code> folder in your home folder:</p>
 <div class="cmd"><pre><code>rm -rf ~/.gexo ~/.local/bin/gexo        # macOS and Linux</code></pre></div>
 <p>On Windows, delete <code>%USERPROFILE%\.gexo</code> and remove <code>%USERPROFILE%\.gexo\bin</code> from your user <code>PATH</code> (Settings → search "environment variables").</p>
