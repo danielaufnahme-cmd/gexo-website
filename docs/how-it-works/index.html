@@ -75,7 +75,7 @@ checked AST
    |  codegen    compiler/codegen.py
    v
 bytecode  ---- optional: saved as a .gxb file
-   |  GVM        gvm/gvm.py
+   |  GVM        gvm/src/main.rs (Rust)
    v
 output</code></pre>
 <p><code>gexo.py</code> ties the stages together. <code>check</code> stops after the semantic stage, <code>build</code> stops after code generation and writes the bytecode, and <code>run</code> goes all the way. See <a href="../cli/">Command line</a>.</p>
@@ -123,7 +123,8 @@ COMMA       ','    line 1 col 14
 <h2 id="5-the-gvm">5. The GVM</h2>
 <p>The Gexo Virtual Machine (GVM) runs bytecode. It is a <strong>stack machine</strong> with call frames: instructions take their inputs from a stack and push their result back. <code>PUSH 2</code>, <code>PUSH 3</code> puts both numbers on the stack. <code>CALL add, 2</code> makes a new frame, moves two values into the parameters <code>a</code> and <code>b</code>, and runs <code>add</code>. <code>ADD</code> takes the top two values and pushes their sum. <code>RETURN</code> returns to the caller with the result on the stack, and <code>PRINTLN</code> prints it.</p>
 <p>The GVM raises the <code>Runtime error</code>s: division by zero and call depth above 1000.</p>
-<p>The compiler and the GVM are both written in Python. Python frees memory for the program, so Gexo has no garbage collector yet.</p>
+<p>The compiler is written in Python, the GVM in Rust. <code>gexo run file.gx</code> compiles in Python and hands the bytecode to the GVM program <code>gvm</code>. Before running, the GVM turns every name into a number: variables become numbered slots and calls point straight at the function, so the main loop never looks up a name. That makes it about 50 times faster than the first GVM, which was written in Python.</p>
+<p>Values are numbers, booleans and strings, and Rust frees a string as soon as nothing uses it, so Gexo needs no garbage collector yet.</p>
 <p>Full instruction list, argument formats and translation rules: <a href="https://github.com/danielaufnahme-cmd/Gexo/blob/main/docs/language/bytecode.md">Gexo bytecode</a>.</p>
 <h2 id="the-gxb-file">The .gxb file</h2>
 <p><code>gexo build file.gx</code> writes <code>file.gxb</code>. It is a JSON text file. For <code>println("Hello, Gexo!");</code> it contains:</p>

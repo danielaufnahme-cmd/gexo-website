@@ -158,7 +158,7 @@
 Java     source  -&gt;  javac     -&gt;  bytecode (.class)  -&gt;  JVM
 Python   source  -&gt;  (hidden)  -&gt;  bytecode           -&gt;  Python VM
 Gexo   source  -&gt;  gexo.py    -&gt;  bytecode (.gxb)   -&gt;  GVM</code></pre>
-<p>Today the Gexo compiler and the GVM are written in Python. See <a href="../how-it-works/">How it works</a>.</p>
+<p>Today the Gexo compiler is written in Python and the GVM in Rust. See <a href="../how-it-works/">How it works</a>.</p>
 <h2 id="hello-world">Hello world</h2>
 <p>Gexo:</p>
 <pre><code><span class="tk">println</span>(<span class="ts">"Hello, world"</span>);</code></pre>
@@ -327,8 +327,8 @@ tick();
 <p>Like Java, a block in a Gexo function cannot declare a name that an outer block already uses. See <a href="../reference/globals-and-scope/">Globals and scope</a>.</p>
 <h2 id="big-numbers">Big numbers</h2>
 <pre><code><span class="tk">println</span>(9223372036854775807 + 1);</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>9223372036854775808</code></pre>
-<p>Today a Gexo <code>int</code> has no size limit, like Python's, because the GVM is written in Python. In Java and C++ the same sum overflows: a Java <code>long</code> wraps around to a large negative number, and in C++ the result is undefined. This may change when the GVM is rewritten in C or Rust.</p>
+<p class="out-label">Output</p><pre class="output"><code>Runtime error: Integer overflow (the number is too big for an int)</code></pre>
+<p>A Gexo <code>int</code> is 64 bits, like a Java <code>long</code>, so it goes up to <code>9223372036854775807</code>. Going past that stops the program with an error. Java wraps around to a large negative number without telling you, C++ leaves the result undefined, and Python has no limit at all.</p>
 <h2 id="what-gexo-does-not-have-yet">What Gexo does not have yet</h2>
 <p>Compared to the other three, Gexo 0.1.0-alpha has no classes, arrays, imports, standard library, <code>const</code>, <code>char</code>, <code>break</code> or <code>continue</code>. See <a href="../roadmap-and-limits/">Roadmap and limits</a>.</p>
 <p>Next: <a href="../cli/">Command line</a></p>

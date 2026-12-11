@@ -120,8 +120,8 @@
 <td>not needed yet, because Python manages memory</td>
 </tr>
 <tr>
-<td>A GVM written in C or Rust</td>
-<td>planned</td>
+<td>A GVM written in Rust</td>
+<td>done</td>
 </tr>
 <tr>
 <td>Self-hosting (Gexo compiler written in Gexo)</td>
@@ -132,7 +132,7 @@
 <h2 id="current-limits">Current limits</h2>
 <p>These behave in ways you should know about.</p>
 <ul>
-<li><strong>Integers have no fixed size.</strong> They are Python integers, so they do not overflow.</li>
+<li><strong>Integers are 64 bits.</strong> Going past <code>9223372036854775807</code> stops the program with an overflow error.</li>
 <li><strong>No exponent floats.</strong> <code>1e3</code> and <code>.5</code> are not valid numbers.</li>
 <li><strong>One error at a time.</strong> Compilation stops at the first error.</li>
 <li><strong>Names must be declared before use</strong> in the source text, including <code>global</code> variables.</li>
@@ -148,7 +148,7 @@
 <li>Imports and modules, including Gexo files, data files and Python modules.</li>
 <li>A standard library.</li>
 <li>Arrays, <code>const</code>, <code>char</code> and classes.</li>
-<li>A faster GVM in C or Rust, with a garbage collector.</li>
+<li>A garbage collector in the GVM, for arrays and classes.</li>
 <li>Better tooling: a formatter, a project system, editor support.</li>
 <li>Self-hosting.</li>
 </ol>
