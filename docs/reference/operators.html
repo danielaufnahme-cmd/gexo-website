@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operators · Gexo</title>
+<meta name="description" content="Operators build new values out of other values.">
+<link rel="icon" type="image/png" href="../../assets/favicon.png">
+<script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a href="../../index.html" class="home"><img src="../../assets/logo.png" alt="" width="22" height="22">Gexo</a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../../docs/index.html">Guide</a>
+      <a href="../../docs/reference/types-and-values.html">Reference</a>
+      <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
+    </nav>
+    <form class="search" role="search" data-root="../../" onsubmit="return false">
+      <input type="search" class="search-input" placeholder="Search" aria-label="Search the docs" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-keyshortcuts="/">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-panel">
+        <p class="search-status" aria-live="polite"></p>
+        <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+      </div>
+    </form>
+    <button type="button" class="theme-toggle" hidden>Dark</button>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="pages" aria-label="Pages">
+<p class="nav-head">Guide</p>
+<ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../getting-started.html">Getting started</a></li>
+<li><a href="../tutorial.html">Tutorial</a></li>
+<li><a href="../compared-to-other-languages.html">Language comparison</a></li>
+<li><a href="../cli.html">Command line</a></li>
+<li><a href="../running-and-debugging.html">Running and debugging</a></li>
+<li><a href="../how-it-works.html">How it works</a></li>
+<li><a href="../roadmap-and-limits.html">Roadmap &amp; limits</a></li>
+</ul>
+<p class="nav-head">Reference</p>
+<ul>
+<li><a href="types-and-values.html">Types and values</a></li>
+<li><a href="variables.html">Variables</a></li>
+<li><a href="operators.html" aria-current="page">Operators</a></li>
+<li><a href="control-flow.html">Control flow</a></li>
+<li><a href="functions.html">Functions</a></li>
+<li><a href="globals-and-scope.html">Globals and scope</a></li>
+<li><a href="printing.html">Printing</a></li>
+<li><a href="comments.html">Comments</a></li>
+<li><a href="errors.html">Errors</a></li>
+</ul>
+</nav>
+<main id="content">
+<h1 id="operators">Operators</h1>
+<p>Operators build new values out of other values.</p>
+<h2 id="precedence">Precedence</h2>
+<p>From highest (binds tightest) to lowest:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Operators</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>-</code> <code>!</code> (unary)</td>
+<td>negation, logical not</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>*</code> <code>/</code> <code>%</code></td>
+<td>multiply, divide, remainder</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>+</code> <code>-</code></td>
+<td>add or join, subtract</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code></td>
+<td>order comparison</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>==</code> <code>!=</code></td>
+<td>equality</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>&amp;&amp;</code></td>
+<td>logical and</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>||</code></td>
+<td>logical or</td>
+</tr>
+</tbody>
+</table></div>
+<p>Operators of the same level are evaluated left to right. Use parentheses to change the order.</p>
+<pre><code><span class="tk">println</span>(1 + 2 * 3);
+<span class="tk">println</span>((1 + 2) * 3);
+<span class="tk">println</span>(10 - 2 - 3);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>7
+9
+5</code></pre>
+<p>Assignment (<code>=</code>, <code>+=</code>, ...) and <code>++</code>/<code>--</code> are statements, not operators inside expressions. See <a href="variables.html">Variables</a>.</p>
+<h2 id="arithmetic">Arithmetic</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>Meaning</th>
+<th>Operand types</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>+</code></td>
+<td>add</td>
+<td><code>int</code>, <code>float</code></td>
+</tr>
+<tr>
+<td><code>-</code></td>
+<td>subtract</td>
+<td><code>int</code>, <code>float</code></td>
+</tr>
+<tr>
+<td><code>*</code></td>
+<td>multiply</td>
+<td><code>int</code>, <code>float</code></td>
+</tr>
+<tr>
+<td><code>/</code></td>
+<td>divide</td>
+<td><code>int</code>, <code>float</code></td>
+</tr>
+<tr>
+<td><code>%</code></td>
+<td>remainder</td>
+<td><code>int</code>, <code>float</code></td>
+</tr>
+<tr>
+<td><code>-x</code></td>
+<td>negate</td>
+<td><code>int</code>, <code>float</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>If both sides are <code>int</code>, the result is <code>int</code>. If either side is <code>float</code>, the result is <code>float</code>.</p>
+<pre><code><span class="tk">println</span>(7 + 2);
+<span class="tk">println</span>(7 / 2);
+<span class="tk">println</span>(7 / 2.0);
+<span class="tk">println</span>(2 * 3.0);
+<span class="tk">println</span>(7 % 3);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>9
+3
+3.5
+6.0
+1</code></pre>
+<p>Integer division and remainder truncate toward zero. The remainder has the sign of the left side.</p>
+<pre><code><span class="tk">println</span>(-7 / 2);
+<span class="tk">println</span>(7 / -2);
+<span class="tk">println</span>(-7 % 3);
+<span class="tk">println</span>(7 % -3);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>-3
+-3
+-1
+1</code></pre>
+<p>Dividing by zero, with <code>/</code> or <code>%</code>, stops the program with a runtime error. This is true for floats too.</p>
+<pre><code><span class="tk">println</span>(1 / 0);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Runtime error: Division by zero</code></pre>
+<p>Unary minus:</p>
+<pre><code><span class="tk">int</span> x = 4;
+<span class="tk">println</span>(-x);
+<span class="tk">println</span>(- -x);
+<span class="tk">println</span>(5 - -2);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>-4
+4
+7</code></pre>
+<h2 id="string-join">String join</h2>
+<p><code>+</code> joins two strings. Both sides must be strings. A number is not converted automatically.</p>
+<pre><code><span class="tk">println</span>(<span class="ts">"Geo"</span> + <span class="ts">"nex"</span>);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Gexo</code></pre>
+<pre><code><span class="tk">println</span>(<span class="ts">"n = "</span> + 5);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: Operator 'PLUS' cannot be applied to STRING_TYPE and INT_TYPE at line 1, column 16</code></pre>
+<h2 id="comparison">Comparison</h2>
+<p><code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code> compare numbers and give a <code>bool</code>. <code>==</code> and <code>!=</code> work on two values of the same kind: numbers, strings or bools.</p>
+<pre><code><span class="tk">println</span>(3 &lt; 5);
+<span class="tk">println</span>(2.5 &gt;= 2);
+<span class="tk">println</span>(1 == 1.0);
+<span class="tk">println</span>(<span class="ts">"abc"</span> == <span class="ts">"abc"</span>);
+<span class="tk">println</span>(<span class="tk">true</span> != <span class="tk">false</span>);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>true
+true
+true
+true
+true</code></pre>
+<p>Ordering strings with <code>&lt;</code> is not supported in the alpha:</p>
+<pre><code><span class="tk">println</span>(<span class="ts">"a"</span> &lt; <span class="ts">"b"</span>);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: Operator 'LESS' requires numeric types, but got STRING_TYPE and STRING_TYPE at line 1, column 13</code></pre>
+<h2 id="logical">Logical</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&amp;&amp;</code></td>
+<td>true if both sides are true</td>
+</tr>
+<tr>
+<td><code>||</code></td>
+<td>true if at least one side is true</td>
+</tr>
+<tr>
+<td><code>!</code></td>
+<td>flips true and false</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both sides must be <code>bool</code>. The words <code>and</code>, <code>or</code> and <code>not</code> are not operators.</p>
+<pre><code><span class="tk">println</span>(<span class="tk">true</span> &amp;&amp; <span class="tk">false</span>);
+<span class="tk">println</span>(<span class="tk">true</span> || <span class="tk">false</span>);
+<span class="tk">println</span>(!<span class="tk">true</span>);
+<span class="tk">println</span>(1 &lt; 2 &amp;&amp; 2 &lt; 3);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>false
+true
+false
+true</code></pre>
+<p><code>&amp;&amp;</code> and <code>||</code> are <strong>short-circuit</strong>: the right side is only evaluated when it is needed. This lets you guard a risky expression.</p>
+<pre><code><span class="tk">println</span>(<span class="tk">false</span> &amp;&amp; 1 / 0 == 0);
+<span class="tk">println</span>(<span class="tk">true</span> || 1 / 0 == 0);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>false
+true</code></pre>
+<pre><code><span class="tk">bool</span> check() {
+    <span class="tk">println</span>(<span class="ts">"check ran"</span>);
+    <span class="tk">return</span> <span class="tk">true</span>;
+}
+<span class="tk">println</span>(<span class="tk">false</span> &amp;&amp; check());
+<span class="tk">println</span>(<span class="tk">true</span> &amp;&amp; check());</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>false
+check ran
+true</code></pre>
+<h2 id="type-rules">Type rules</h2>
+<p>Operators check their operand types before the program runs. Mixing the wrong types is a semantic error.</p>
+<pre><code><span class="tk">println</span>(1 + <span class="tk">true</span>);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: Operator 'PLUS' cannot be applied to INT_TYPE and BOOL_TYPE at line 1, column 11</code></pre>
+<pre><code><span class="tk">println</span>(<span class="tk">true</span> &amp;&amp; <span class="ts">"x"</span>);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: Operator 'AND' requires BOOL_TYPE on both sides, but got BOOL_TYPE and STRING_TYPE at line 1, column 14</code></pre>
+<p>Next: <a href="control-flow.html">Control flow</a></p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="variables.html" rel="prev"><span class="muted">Previous</span> Variables</a><a class="next" href="control-flow.html" rel="next"><span class="muted">Next</span> Control flow</a></nav>
+<footer>
+<p>Gexo is released under the Apache License 2.0. <a href="https://github.com/danielaufnahme-cmd/Gexo">Source on GitHub</a>.</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

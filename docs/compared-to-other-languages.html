@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gexo compared to Python, Java and C++ · Gexo</title>
+<meta name="description" content="How Gexo is like the languages it learns from, and where it is different.">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a href="../index.html" class="home"><img src="../assets/logo.png" alt="" width="22" height="22">Gexo</a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../docs/index.html">Guide</a>
+      <a href="../docs/reference/types-and-values.html">Reference</a>
+      <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
+    </nav>
+    <form class="search" role="search" data-root="../" onsubmit="return false">
+      <input type="search" class="search-input" placeholder="Search" aria-label="Search the docs" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-keyshortcuts="/">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-panel">
+        <p class="search-status" aria-live="polite"></p>
+        <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+      </div>
+    </form>
+    <button type="button" class="theme-toggle" hidden>Dark</button>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="pages" aria-label="Pages">
+<p class="nav-head">Guide</p>
+<ul>
+<li><a href="index.html">Overview</a></li>
+<li><a href="getting-started.html">Getting started</a></li>
+<li><a href="tutorial.html">Tutorial</a></li>
+<li><a href="compared-to-other-languages.html" aria-current="page">Language comparison</a></li>
+<li><a href="cli.html">Command line</a></li>
+<li><a href="running-and-debugging.html">Running and debugging</a></li>
+<li><a href="how-it-works.html">How it works</a></li>
+<li><a href="roadmap-and-limits.html">Roadmap &amp; limits</a></li>
+</ul>
+<p class="nav-head">Reference</p>
+<ul>
+<li><a href="reference/types-and-values.html">Types and values</a></li>
+<li><a href="reference/variables.html">Variables</a></li>
+<li><a href="reference/operators.html">Operators</a></li>
+<li><a href="reference/control-flow.html">Control flow</a></li>
+<li><a href="reference/functions.html">Functions</a></li>
+<li><a href="reference/globals-and-scope.html">Globals and scope</a></li>
+<li><a href="reference/printing.html">Printing</a></li>
+<li><a href="reference/comments.html">Comments</a></li>
+<li><a href="reference/errors.html">Errors</a></li>
+</ul>
+</nav>
+<main id="content">
+<h1 id="gexo-compared-to-python-java-and-c">Gexo compared to Python, Java and C++</h1>
+<p>How Gexo is like the languages it learns from, and where it is different.</p>
+<p>Gexo takes <strong>Python's readability</strong> and <strong>Java's and C++'s structure</strong>: fixed types, braces and semicolons. If you know one of those languages, this page shows what will feel familiar and what will surprise you.</p>
+<h2 id="at-a-glance">At a glance</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Gexo</th>
+<th>Python</th>
+<th>Java</th>
+<th>C++</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Types</td>
+<td>static, declared</td>
+<td>dynamic</td>
+<td>static, declared</td>
+<td>static, declared</td>
+</tr>
+<tr>
+<td>Runs as</td>
+<td>bytecode on the GVM</td>
+<td>bytecode on the Python VM</td>
+<td>bytecode on the JVM</td>
+<td>native machine code</td>
+</tr>
+<tr>
+<td>Compile step</td>
+<td><code>gexo.py build</code> (optional)</td>
+<td>automatic, hidden</td>
+<td><code>javac</code></td>
+<td><code>g++</code> / <code>clang++</code></td>
+</tr>
+<tr>
+<td>Blocks</td>
+<td><code>{ }</code></td>
+<td>indentation</td>
+<td><code>{ }</code></td>
+<td><code>{ }</code></td>
+</tr>
+<tr>
+<td>Ends a statement</td>
+<td><code>;</code></td>
+<td>new line</td>
+<td><code>;</code></td>
+<td><code>;</code></td>
+</tr>
+<tr>
+<td>Where code starts</td>
+<td>top of the file</td>
+<td>top of the file</td>
+<td><code>main</code> method in a class</td>
+<td><code>main</code> function</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>automatic</td>
+<td>automatic (garbage collector)</td>
+<td>automatic (garbage collector)</td>
+<td>manual / RAII</td>
+</tr>
+<tr>
+<td>Truthiness (<code>if (5)</code>)</td>
+<td>no, must be <code>bool</code></td>
+<td>yes</td>
+<td>no, must be <code>boolean</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Classes</td>
+<td>not yet</td>
+<td>yes</td>
+<td>yes, everything is in a class</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>File ending</td>
+<td><code>.gx</code></td>
+<td><code>.py</code></td>
+<td><code>.java</code></td>
+<td><code>.cpp</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="how-they-run">How they run</h2>
+<p>All four turn your text into something a machine can run, but in different ways.</p>
+<ul>
+<li><strong>C++</strong> is compiled straight to machine code for one kind of processor. That is the fastest, but you need to compile again for every platform.</li>
+<li><strong>Java</strong> is compiled by <code>javac</code> to bytecode (<code>.class</code> files). The Java Virtual Machine (JVM) runs that bytecode on any platform.</li>
+<li><strong>Python</strong> also compiles to bytecode, but does it automatically and hides it from you. The Python virtual machine then runs it.</li>
+<li><strong>Gexo</strong> works like Java: the compiler turns a <code>.gx</code> file into bytecode, and the <strong>Gexo Virtual Machine (GVM)</strong> runs it. You can save the bytecode as a <code>.gxb</code> file with <code>build</code>, like a Java <code>.class</code> file, or compile and run in one step with <code>run</code>, like Python.</li>
+</ul>
+<pre><code>C++      source  -&gt;  compiler  -&gt;  machine code
+Java     source  -&gt;  javac     -&gt;  bytecode (.class)  -&gt;  JVM
+Python   source  -&gt;  (hidden)  -&gt;  bytecode           -&gt;  Python VM
+Gexo   source  -&gt;  gexo.py    -&gt;  bytecode (.gxb)   -&gt;  GVM</code></pre>
+<p>Today the Gexo compiler and the GVM are written in Python. See <a href="how-it-works.html">How it works</a>.</p>
+<h2 id="hello-world">Hello world</h2>
+<p>Gexo:</p>
+<pre><code><span class="tk">println</span>(<span class="ts">"Hello, world"</span>);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Hello, world</code></pre>
+<p>Python:</p>
+<pre><code>print("Hello, world")</code></pre>
+<p>Java:</p>
+<pre><code>public class Hello {
+    public static void main(String[] args) {
+        System.out.println("Hello, world");
+    }
+}</code></pre>
+<p>C++:</p>
+<pre><code>#include &lt;iostream&gt;
+
+int main() {
+    std::cout &lt;&lt; "Hello, world" &lt;&lt; std::endl;
+    return 0;
+}</code></pre>
+<p>Like Python, a Gexo program starts at the top of the file. There is no <code>main</code> and no class around your code.</p>
+<h2 id="variables-and-types">Variables and types</h2>
+<p>Gexo:</p>
+<pre><code><span class="tk">int</span> age = 14;
+<span class="tk">float</span> height = 1.80;
+<span class="tk">string</span> name = <span class="ts">"Daniel"</span>;
+<span class="tk">bool</span> member = <span class="tk">true</span>;</code></pre>
+<p>Python:</p>
+<pre><code>age = 14
+height = 1.80
+name = "Daniel"
+member = True</code></pre>
+<p>Java:</p>
+<pre><code>int age = 14;
+double height = 1.80;
+String name = "Daniel";
+boolean member = true;</code></pre>
+<p>C++:</p>
+<pre><code>int age = 14;
+double height = 1.80;
+std::string name = "Daniel";
+bool member = true;</code></pre>
+<p>Gexo writes types like Java and C++, but with short, lowercase names: <code>int</code>, <code>float</code>, <code>string</code>, <code>bool</code>.</p>
+<p>A variable keeps its type. This is an error in Gexo, Java and C++, but allowed in Python:</p>
+<pre><code><span class="tk">int</span> x = 5;
+x = <span class="ts">"hello"</span>;</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: Cannot assign STRING_TYPE to variable 'x' of type INT_TYPE at line 2, column 1</code></pre>
+<h3 id="a-variable-without-a-value">A variable without a value</h3>
+<pre><code><span class="tk">int</span> score;
+<span class="tk">println</span>(score);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>0</code></pre>
+<p>In Gexo a variable without a value starts at its default: <code>0</code>, <code>0.0</code>, <code>""</code> or <code>false</code>. Java refuses to compile code that reads such a local variable. C++ compiles it, but the value is whatever was in memory. Python has no declarations without a value.</p>
+<h2 id="functions">Functions</h2>
+<p>Gexo:</p>
+<pre><code><span class="tk">int</span> add(<span class="tk">int</span> a, <span class="tk">int</span> b) {
+    <span class="tk">return</span> a + b;
+}
+
+<span class="tk">println</span>(add(2, 3));</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>5</code></pre>
+<p>Python:</p>
+<pre><code>def add(a, b):
+    return a + b
+
+print(add(2, 3))</code></pre>
+<p>Java (inside a class):</p>
+<pre><code>static <span class="tk">int</span> add(<span class="tk">int</span> a, <span class="tk">int</span> b) {
+    <span class="tk">return</span> a + b;
+}</code></pre>
+<p>C++:</p>
+<pre><code>int add(int a, int b) {
+    return a + b;
+}</code></pre>
+<p>A Gexo function looks exactly like a C++ function. Unlike Java, it does not need to be inside a class. Unlike C++, you can call a function before it is defined in the file, without declaring it first.</p>
+<h2 id="if-loops-and-conditions">if, loops and conditions</h2>
+<p>Gexo:</p>
+<pre><code><span class="tk">for</span> (<span class="tk">int</span> i = 0; i &lt; 3; i++) {
+    <span class="tk">if</span> (i % 2 == 0) {
+        <span class="tk">println</span>(<span class="ts">"even"</span>);
+    } <span class="tk">else</span> {
+        <span class="tk">println</span>(<span class="ts">"odd"</span>);
+    }
+}</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>even
+odd
+even</code></pre>
+<p>Python:</p>
+<pre><code>for i in range(3):
+    if i % 2 == 0:
+        print("even")
+    else:
+        print("odd")</code></pre>
+<p>Java and C++ use the same <code>for</code>, <code>if</code> and <code>else</code> as Gexo.</p>
+<p>Gexo has no truthiness: a condition must be a <code>bool</code>. Python and C++ accept a number, Gexo and Java do not:</p>
+<pre><code><span class="tk">int</span> n = 3;
+<span class="tk">if</span> (n) { <span class="tk">println</span>(<span class="ts">"yes"</span>); }</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: 'if' condition must be BOOL_TYPE, but got INT_TYPE at line 2, column 1</code></pre>
+<p>Write <code>if (n != 0)</code> instead.</p>
+<p>Gexo uses <code>&amp;&amp;</code>, <code>||</code> and <code>!</code> like Java and C++. Python's <code>and</code>, <code>or</code> and <code>not</code> are not Gexo operators.</p>
+<h2 id="dividing-numbers">Dividing numbers</h2>
+<pre><code><span class="tk">println</span>(7 / 2);
+<span class="tk">println</span>(-7 / 2);
+<span class="tk">println</span>(-7 % 2);
+<span class="tk">println</span>(7.0 / 2.0);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>3
+-3
+-1
+3.5</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th><code>7 / 2</code></th>
+<th><code>-7 / 2</code></th>
+<th><code>-7 % 2</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gexo</td>
+<td><code>3</code></td>
+<td><code>-3</code></td>
+<td><code>-1</code></td>
+</tr>
+<tr>
+<td>Java</td>
+<td><code>3</code></td>
+<td><code>-3</code></td>
+<td><code>-1</code></td>
+</tr>
+<tr>
+<td>C++</td>
+<td><code>3</code></td>
+<td><code>-3</code></td>
+<td><code>-1</code></td>
+</tr>
+<tr>
+<td>Python</td>
+<td><code>3.5</code></td>
+<td><code>-3.5</code></td>
+<td><code>1</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Gexo divides whole numbers like Java and C++: the result is rounded toward zero. In Python, <code>/</code> always gives a decimal number, and <code>//</code> rounds down instead (<code>-7 // 2</code> is <code>-4</code>).</p>
+<h2 id="joining-strings">Joining strings</h2>
+<p>Gexo only joins a string with another string:</p>
+<pre><code><span class="tk">println</span>(<span class="ts">"age: "</span> + 14);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: Operator 'PLUS' cannot be applied to STRING_TYPE and INT_TYPE at line 1, column 17</code></pre>
+<p>Python gives an error too. Java turns the number into text and prints <code>age: 14</code>. In C++ this does not do what you expect, because <code>"age: "</code> is not a <code>std::string</code>.</p>
+<p>In Gexo, print the two parts separately:</p>
+<pre><code><span class="tk">print</span>(<span class="ts">"age: "</span>);
+<span class="tk">println</span>(14);</code></pre>
+<h2 id="global-variables">Global variables</h2>
+<p>Gexo:</p>
+<pre><code><span class="tk">global</span> <span class="tk">int</span> counter = 0;
+
+<span class="tk">void</span> tick() {
+    counter++;
+}
+
+tick();
+tick();
+<span class="tk">println</span>(counter);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>2</code></pre>
+<p><code>global</code> in Gexo marks the <strong>declaration</strong>. Python's <code>global</code> works the other way round: you write it inside a function to say that you want to change an outside variable. Java has no globals (it uses <code>static</code> fields in a class). C++ globals are just variables outside any function.</p>
+<p>Like Java, a block in a Gexo function cannot declare a name that an outer block already uses. See <a href="reference/globals-and-scope.html">Globals and scope</a>.</p>
+<h2 id="big-numbers">Big numbers</h2>
+<pre><code><span class="tk">println</span>(9223372036854775807 + 1);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>9223372036854775808</code></pre>
+<p>Today a Gexo <code>int</code> has no size limit, like Python's, because the GVM is written in Python. In Java and C++ the same sum overflows: a Java <code>long</code> wraps around to a large negative number, and in C++ the result is undefined. This may change when the GVM is rewritten in C or Rust.</p>
+<h2 id="what-gexo-does-not-have-yet">What Gexo does not have yet</h2>
+<p>Compared to the other three, Gexo 0.1.0-alpha has no classes, arrays, imports, standard library, <code>const</code>, <code>char</code>, <code>break</code> or <code>continue</code>. See <a href="roadmap-and-limits.html">Roadmap and limits</a>.</p>
+<p>Next: <a href="cli.html">Command line</a></p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="reference/errors.html" rel="prev"><span class="muted">Previous</span> Errors</a><a class="next" href="cli.html" rel="next"><span class="muted">Next</span> Command line</a></nav>
+<footer>
+<p>Gexo is released under the Apache License 2.0. <a href="https://github.com/danielaufnahme-cmd/Gexo">Source on GitHub</a>.</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

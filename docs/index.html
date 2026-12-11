@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gexo documentation · Gexo</title>
+<meta name="description" content="Official documentation for the Gexo programming language, version 0.1.0-alpha.">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a href="../index.html" class="home"><img src="../assets/logo.png" alt="" width="22" height="22">Gexo</a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../docs/index.html">Guide</a>
+      <a href="../docs/reference/types-and-values.html">Reference</a>
+      <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
+    </nav>
+    <form class="search" role="search" data-root="../" onsubmit="return false">
+      <input type="search" class="search-input" placeholder="Search" aria-label="Search the docs" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-keyshortcuts="/">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-panel">
+        <p class="search-status" aria-live="polite"></p>
+        <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+      </div>
+    </form>
+    <button type="button" class="theme-toggle" hidden>Dark</button>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="pages" aria-label="Pages">
+<p class="nav-head">Guide</p>
+<ul>
+<li><a href="index.html" aria-current="page">Overview</a></li>
+<li><a href="getting-started.html">Getting started</a></li>
+<li><a href="tutorial.html">Tutorial</a></li>
+<li><a href="compared-to-other-languages.html">Language comparison</a></li>
+<li><a href="cli.html">Command line</a></li>
+<li><a href="running-and-debugging.html">Running and debugging</a></li>
+<li><a href="how-it-works.html">How it works</a></li>
+<li><a href="roadmap-and-limits.html">Roadmap &amp; limits</a></li>
+</ul>
+<p class="nav-head">Reference</p>
+<ul>
+<li><a href="reference/types-and-values.html">Types and values</a></li>
+<li><a href="reference/variables.html">Variables</a></li>
+<li><a href="reference/operators.html">Operators</a></li>
+<li><a href="reference/control-flow.html">Control flow</a></li>
+<li><a href="reference/functions.html">Functions</a></li>
+<li><a href="reference/globals-and-scope.html">Globals and scope</a></li>
+<li><a href="reference/printing.html">Printing</a></li>
+<li><a href="reference/comments.html">Comments</a></li>
+<li><a href="reference/errors.html">Errors</a></li>
+</ul>
+</nav>
+<main id="content">
+<h1 id="gexo-documentation">Gexo documentation</h1>
+<p>Official documentation for the Gexo programming language, version <code>0.1.0-alpha</code>.</p>
+<p>Gexo is a statically typed hobby language with a simple, readable syntax. Programs are compiled to bytecode and run on the Gexo Virtual Machine (GVM). The compiler and GVM are written in Python.</p>
+<pre><code><span class="tk">int</span> square(<span class="tk">int</span> n) {
+    <span class="tk">return</span> n * n;
+}
+
+<span class="tk">for</span> (<span class="tk">int</span> i = 1; i &lt;= 3; i++) {
+    <span class="tk">println</span>(square(i));
+}</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>1
+4
+9</code></pre>
+<h2 id="start-here">Start here</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Page</th>
+<th>What you get</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="getting-started.html">Getting started</a></td>
+<td>install, first program, <code>check</code>, <code>build</code>, <code>run</code></td>
+</tr>
+<tr>
+<td><a href="tutorial.html">Tutorial</a></td>
+<td>a guided tour that builds small programs step by step</td>
+</tr>
+<tr>
+<td><a href="compared-to-other-languages.html">Compared to Python, Java and C++</a></td>
+<td>what is the same and what is different</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="language-reference">Language reference</h2>
+<p>One page per topic. Each page is short and has examples with real output.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Topic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="reference/types-and-values.html">Types and values</a></td>
+<td><code>int</code>, <code>float</code>, <code>string</code>, <code>bool</code>, literals, defaults</td>
+</tr>
+<tr>
+<td><a href="reference/variables.html">Variables</a></td>
+<td>declaring, assigning, <code>+=</code>, <code>++</code></td>
+</tr>
+<tr>
+<td><a href="reference/operators.html">Operators</a></td>
+<td>arithmetic, comparison, logical, precedence</td>
+</tr>
+<tr>
+<td><a href="reference/control-flow.html">Control flow</a></td>
+<td><code>if</code>, <code>else</code>, <code>while</code>, <code>for</code></td>
+</tr>
+<tr>
+<td><a href="reference/functions.html">Functions</a></td>
+<td>parameters, return types, recursion, <code>void</code></td>
+</tr>
+<tr>
+<td><a href="reference/globals-and-scope.html">Globals and scope</a></td>
+<td>blocks, shadowing, <code>global</code></td>
+</tr>
+<tr>
+<td><a href="reference/printing.html">Printing</a></td>
+<td><code>print</code> and <code>println</code></td>
+</tr>
+<tr>
+<td><a href="reference/comments.html">Comments</a></td>
+<td><code>//</code> and <code>/* */</code></td>
+</tr>
+<tr>
+<td><a href="reference/errors.html">Errors</a></td>
+<td>syntax, semantic and runtime errors</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="tools-and-internals">Tools and internals</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Page</th>
+<th>What you get</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="cli.html">Command line</a></td>
+<td>every <code>gexo.py</code> command and exit code</td>
+</tr>
+<tr>
+<td><a href="running-and-debugging.html">Running and debugging</a></td>
+<td>running programs, reading errors, finding bugs with <code>println</code></td>
+</tr>
+<tr>
+<td><a href="how-it-works.html">How it works</a></td>
+<td>lexer, parser, semantic analysis, code generation, GVM, the <code>.gxb</code> file</td>
+</tr>
+<tr>
+<td><a href="https://github.com/danielaufnahme-cmd/Gexo/blob/main/docs/language/bytecode.md">Gexo bytecode</a></td>
+<td>full bytecode instruction list</td>
+</tr>
+<tr>
+<td><a href="roadmap-and-limits.html">Roadmap and limits</a></td>
+<td>what is not in the alpha yet</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="conventions">Conventions</h2>
+<ul>
+<li>Code is shown in <code>java</code>-highlighted blocks, because GitHub does not highlight Gexo. The code is Gexo, not Java.</li>
+<li>The block after an example, labelled <code>text</code>, is the real output of the program.</li>
+<li>Shell commands are in <code>sh</code> blocks.</li>
+<li>Every page ends with a <code>Next:</code> link.</li>
+</ul>
+<p>Next: <a href="getting-started.html">Getting started</a></p>
+<nav class="pager" aria-label="Previous and next page"><a class="next" href="getting-started.html" rel="next"><span class="muted">Next</span> Getting started</a></nav>
+<footer>
+<p>Gexo is released under the Apache License 2.0. <a href="https://github.com/danielaufnahme-cmd/Gexo">Source on GitHub</a>.</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

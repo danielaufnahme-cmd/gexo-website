@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roadmap and limits · Gexo</title>
+<meta name="description" content="What the 0.1.0-alpha cannot do yet, and what comes next.">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a href="../index.html" class="home"><img src="../assets/logo.png" alt="" width="22" height="22">Gexo</a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../docs/index.html">Guide</a>
+      <a href="../docs/reference/types-and-values.html">Reference</a>
+      <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
+    </nav>
+    <form class="search" role="search" data-root="../" onsubmit="return false">
+      <input type="search" class="search-input" placeholder="Search" aria-label="Search the docs" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-keyshortcuts="/">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-panel">
+        <p class="search-status" aria-live="polite"></p>
+        <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+      </div>
+    </form>
+    <button type="button" class="theme-toggle" hidden>Dark</button>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="pages" aria-label="Pages">
+<p class="nav-head">Guide</p>
+<ul>
+<li><a href="index.html">Overview</a></li>
+<li><a href="getting-started.html">Getting started</a></li>
+<li><a href="tutorial.html">Tutorial</a></li>
+<li><a href="compared-to-other-languages.html">Language comparison</a></li>
+<li><a href="cli.html">Command line</a></li>
+<li><a href="running-and-debugging.html">Running and debugging</a></li>
+<li><a href="how-it-works.html">How it works</a></li>
+<li><a href="roadmap-and-limits.html" aria-current="page">Roadmap &amp; limits</a></li>
+</ul>
+<p class="nav-head">Reference</p>
+<ul>
+<li><a href="reference/types-and-values.html">Types and values</a></li>
+<li><a href="reference/variables.html">Variables</a></li>
+<li><a href="reference/operators.html">Operators</a></li>
+<li><a href="reference/control-flow.html">Control flow</a></li>
+<li><a href="reference/functions.html">Functions</a></li>
+<li><a href="reference/globals-and-scope.html">Globals and scope</a></li>
+<li><a href="reference/printing.html">Printing</a></li>
+<li><a href="reference/comments.html">Comments</a></li>
+<li><a href="reference/errors.html">Errors</a></li>
+</ul>
+</nav>
+<main id="content">
+<h1 id="roadmap-and-limits">Roadmap and limits</h1>
+<p>What the <code>0.1.0-alpha</code> cannot do yet, and what comes next.</p>
+<p>Gexo is a hobby project and the alpha is early. Everything on this page can change. The detailed plan is in <a href="https://github.com/danielaufnahme-cmd/Gexo/blob/main/ROADMAP.md"><code>ROADMAP.md</code></a> and the history is in <a href="https://github.com/danielaufnahme-cmd/Gexo/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a>.</p>
+<h2 id="not-in-the-alpha">Not in the alpha</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Imports (<code>import math;</code>)</td>
+<td>planned, not implemented</td>
+</tr>
+<tr>
+<td>Arrays and collections</td>
+<td>planned</td>
+</tr>
+<tr>
+<td><code>const</code></td>
+<td>planned</td>
+</tr>
+<tr>
+<td><code>char</code> type</td>
+<td>planned</td>
+</tr>
+<tr>
+<td>Classes and objects</td>
+<td>planned, keyword not chosen</td>
+</tr>
+<tr>
+<td>Standard library (math, strings, files)</td>
+<td>planned</td>
+</tr>
+<tr>
+<td>Reading input from the user</td>
+<td>not available</td>
+</tr>
+<tr>
+<td><code>break</code> and <code>continue</code></td>
+<td>not available</td>
+</tr>
+<tr>
+<td>Escape sequences in strings (<code>\n</code>, <code>\"</code>)</td>
+<td>not available</td>
+</tr>
+<tr>
+<td>Comparing strings with <code>&lt;</code> and <code>&gt;</code></td>
+<td>not available</td>
+</tr>
+<tr>
+<td>Mixed <code>int</code>/<code>float</code> assignment (<code>float f = 2;</code>)</td>
+<td>an error, by design for now</td>
+</tr>
+<tr>
+<td>Garbage collector</td>
+<td>not needed yet, because Python manages memory</td>
+</tr>
+<tr>
+<td>A GVM written in C or Rust</td>
+<td>planned</td>
+</tr>
+<tr>
+<td>Self-hosting (Gexo compiler written in Gexo)</td>
+<td>long-term goal</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="current-limits">Current limits</h2>
+<p>These behave in ways you should know about.</p>
+<ul>
+<li><strong>Integers have no fixed size.</strong> They are Python integers, so they do not overflow.</li>
+<li><strong>No exponent floats.</strong> <code>1e3</code> and <code>.5</code> are not valid numbers.</li>
+<li><strong>One error at a time.</strong> Compilation stops at the first error.</li>
+<li><strong>Names must be declared before use</strong> in the source text, including <code>global</code> variables.</li>
+<li><strong>Braces are required</strong> on <code>if</code>, <code>else</code>, <code>while</code> and <code>for</code>. A bare <code>{ }</code> block is not a statement.</li>
+<li><strong>No printing of several values</strong> in one <code>print</code> call.</li>
+<li><strong>Only 1000 nested calls.</strong> Deeper recursion is a runtime error.</li>
+<li><strong>Speed.</strong> The GVM is a Python program, so it is slow. A faster VM is on the roadmap.</li>
+<li><strong><code>.gxb</code> files are not checked again.</strong> Do not run untrusted ones.</li>
+</ul>
+<h2 id="where-gexo-is-going">Where Gexo is going</h2>
+<p>The language aims to combine the readability of Python with the structure of Java and C++. Planned steps, roughly in order:</p>
+<ol>
+<li>Imports and modules, including Gexo files, data files and Python modules.</li>
+<li>A standard library.</li>
+<li>Arrays, <code>const</code>, <code>char</code> and classes.</li>
+<li>A faster GVM in C or Rust, with a garbage collector.</li>
+<li>Better tooling: a formatter, a project system, editor support.</li>
+<li>Self-hosting.</li>
+</ol>
+<p>Follow <a href="https://github.com/danielaufnahme-cmd/Gexo/blob/main/ROADMAP.md"><code>ROADMAP.md</code></a> for the current state.</p>
+<p>Next: back to the <a href="index.html">documentation home</a></p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="how-it-works.html" rel="prev"><span class="muted">Previous</span> How it works</a></nav>
+<footer>
+<p>Gexo is released under the Apache License 2.0. <a href="https://github.com/danielaufnahme-cmd/Gexo">Source on GitHub</a>.</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

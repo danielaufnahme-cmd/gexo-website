@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}} · Gexo</title>
+<meta name="description" content="{{description}}">
+<link rel="icon" type="image/png" href="{{root}}assets/favicon.png">
+<script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="{{root}}assets/style.css">
+<script src="{{root}}assets/app.js" defer></script>
+</head>
+<body>
+{{header}}
+<div class="layout">
+<nav class="pages" aria-label="Pages">
+{{sidebar}}
+</nav>
+<main id="content">
+{{content}}
+{{pager}}
+<footer>
+<p>Gexo is released under the Apache License 2.0. <a href="{{repo}}">Source on GitHub</a>.</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

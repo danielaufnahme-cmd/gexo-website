@@ -1,0 +1,19 @@
+<header class="top">
+  <div class="top-inner">
+    <a href="{{root}}index.html" class="home"><img src="{{root}}assets/logo.png" alt="" width="22" height="22">Gexo</a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="{{docs_href}}">Guide</a>
+      <a href="{{ref_href}}">Reference</a>
+      <a href="{{repo}}">GitHub</a>
+    </nav>
+    <form class="search" role="search" data-root="{{root}}" onsubmit="return false">
+      <input type="search" class="search-input" placeholder="Search" aria-label="Search the docs" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-keyshortcuts="/">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-panel">
+        <p class="search-status" aria-live="polite"></p>
+        <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+      </div>
+    </form>
+    <button type="button" class="theme-toggle" hidden>Dark</button>
+  </div>
+</header>

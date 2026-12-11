@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Types and values · Gexo</title>
+<meta name="description" content="Gexo has four value types. Every variable, parameter and return value has one of them.">
+<link rel="icon" type="image/png" href="../../assets/favicon.png">
+<script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a href="../../index.html" class="home"><img src="../../assets/logo.png" alt="" width="22" height="22">Gexo</a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../../docs/index.html">Guide</a>
+      <a href="../../docs/reference/types-and-values.html">Reference</a>
+      <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
+    </nav>
+    <form class="search" role="search" data-root="../../" onsubmit="return false">
+      <input type="search" class="search-input" placeholder="Search" aria-label="Search the docs" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-keyshortcuts="/">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-panel">
+        <p class="search-status" aria-live="polite"></p>
+        <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+      </div>
+    </form>
+    <button type="button" class="theme-toggle" hidden>Dark</button>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="pages" aria-label="Pages">
+<p class="nav-head">Guide</p>
+<ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../getting-started.html">Getting started</a></li>
+<li><a href="../tutorial.html">Tutorial</a></li>
+<li><a href="../compared-to-other-languages.html">Language comparison</a></li>
+<li><a href="../cli.html">Command line</a></li>
+<li><a href="../running-and-debugging.html">Running and debugging</a></li>
+<li><a href="../how-it-works.html">How it works</a></li>
+<li><a href="../roadmap-and-limits.html">Roadmap &amp; limits</a></li>
+</ul>
+<p class="nav-head">Reference</p>
+<ul>
+<li><a href="types-and-values.html" aria-current="page">Types and values</a></li>
+<li><a href="variables.html">Variables</a></li>
+<li><a href="operators.html">Operators</a></li>
+<li><a href="control-flow.html">Control flow</a></li>
+<li><a href="functions.html">Functions</a></li>
+<li><a href="globals-and-scope.html">Globals and scope</a></li>
+<li><a href="printing.html">Printing</a></li>
+<li><a href="comments.html">Comments</a></li>
+<li><a href="errors.html">Errors</a></li>
+</ul>
+</nav>
+<main id="content">
+<h1 id="types-and-values">Types and values</h1>
+<p>Gexo has four value types. Every variable, parameter and return value has one of them.</p>
+<h2 id="summary">Summary</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Holds</th>
+<th>Literal examples</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>int</code></td>
+<td>whole numbers</td>
+<td><code>0</code>, <code>42</code>, <code>-7</code></td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>float</code></td>
+<td>decimal numbers</td>
+<td><code>1.5</code>, <code>0.25</code></td>
+<td><code>0.0</code></td>
+</tr>
+<tr>
+<td><code>string</code></td>
+<td>text</td>
+<td><code>"hello"</code>, <code>""</code></td>
+<td><code>""</code> (empty)</td>
+</tr>
+<tr>
+<td><code>bool</code></td>
+<td>true or false</td>
+<td><code>true</code>, <code>false</code></td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Functions that return nothing use the return type <code>void</code>. <code>void</code> is not a type for variables. See <a href="functions.html">Functions</a>.</p>
+<h2 id="int">int</h2>
+<p>An <code>int</code> is a whole number. Integer literals are written in decimal, with no suffix.</p>
+<pre><code><span class="tk">int</span> a = 42;
+<span class="tk">int</span> b = -7;
+<span class="tk">println</span>(a + b);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>35</code></pre>
+<p>Integer division cuts off the decimals toward zero:</p>
+<pre><code><span class="tk">println</span>(7 / 2);
+<span class="tk">println</span>(-7 / 2);
+<span class="tk">println</span>(-7 % 2);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>3
+-3
+-1</code></pre>
+<div class="callout"><p>Note: The alpha runs on Python, so an <code>int</code> has no fixed size limit. <code>9223372036854775807 + 1</code> prints <code>9223372036854775808</code>. Do not rely on this. A future version may use fixed-size integers.</p></div>
+<h2 id="float">float</h2>
+<p>A <code>float</code> is a decimal number. A float literal needs digits on both sides of the dot: <code>1.5</code> is valid, <code>.5</code> and <code>5.</code> are not. Exponent notation such as <code>1.5e3</code> is not supported.</p>
+<pre><code><span class="tk">float</span> pi = 3.14159;
+<span class="tk">println</span>(pi * 2.0);
+<span class="tk">println</span>(0.1 + 0.2);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>6.28318
+0.30000000000000004</code></pre>
+<p>Floats are binary floating-point numbers, so <code>0.1 + 0.2</code> is not exactly <code>0.3</code>.</p>
+<h2 id="string">string</h2>
+<p>A <code>string</code> is text between double quotes. Single quotes are not supported.</p>
+<pre><code><span class="tk">string</span> name = <span class="ts">"Gexo"</span>;
+<span class="tk">println</span>(<span class="ts">"Hello, "</span> + name);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Hello, Gexo</code></pre>
+<p>Rules for string literals:</p>
+<ul>
+<li>A string must end on the same line it starts. A missing closing quote is a syntax error.</li>
+<li>There are <strong>no escape sequences</strong>. A backslash is an ordinary character, and <code>\n</code> is two characters.</li>
+<li>There is no way to write a double quote inside a string yet.</li>
+</ul>
+<pre><code><span class="tk">println</span>(<span class="ts">"a\nb"</span>);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>a\nb</code></pre>
+<pre><code><span class="tk">string</span> s = "no closing quote;</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Syntax error: Unterminated string starting at line 1, column 12</code></pre>
+<p>Strings can be joined with <code>+</code> and compared with <code>==</code> and <code>!=</code>. See <a href="operators.html">Operators</a>.</p>
+<h2 id="bool">bool</h2>
+<p>A <code>bool</code> is <code>true</code> or <code>false</code>. Conditions in <code>if</code>, <code>while</code> and <code>for</code> must be <code>bool</code>. Gexo has no "truthy" values.</p>
+<pre><code><span class="tk">bool</span> done = <span class="tk">false</span>;
+<span class="tk">println</span>(!done);
+<span class="tk">println</span>(3 &gt; 2);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>true
+true</code></pre>
+<h2 id="no-automatic-conversion">No automatic conversion</h2>
+<p>A value never changes type on its own when you store it. An <code>int</code> does not turn into a <code>float</code>, and a <code>bool</code> is not a number.</p>
+<pre><code><span class="tk">float</span> y = 2;</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: Cannot assign INT_TYPE to variable 'y' of type FLOAT_TYPE at line 1, column 1</code></pre>
+<p>Write <code>2.0</code> instead:</p>
+<pre><code><span class="tk">float</span> y = 2.0;
+<span class="tk">println</span>(y);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>2.0</code></pre>
+<p>The same rule applies to function arguments and return values. See <a href="functions.html">Functions</a>.</p>
+<p>The only mixing the language allows is in arithmetic and comparison: an <code>int</code> and a <code>float</code> in the same expression give a <code>float</code> result. See <a href="operators.html">Operators</a>.</p>
+<h2 id="default-values">Default values</h2>
+<p>A variable declared without a value gets the default of its type. See <a href="variables.html">Variables</a>.</p>
+<pre><code><span class="tk">int</span> i;
+<span class="tk">float</span> f;
+<span class="tk">string</span> s;
+<span class="tk">bool</span> b;
+<span class="tk">println</span>(i);
+<span class="tk">println</span>(f);
+<span class="tk">println</span>(<span class="ts">"["</span> + s + <span class="ts">"]"</span>);
+<span class="tk">println</span>(b);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>0
+0.0
+[]
+false</code></pre>
+<p>Next: <a href="variables.html">Variables</a></p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../tutorial.html" rel="prev"><span class="muted">Previous</span> Tutorial</a><a class="next" href="variables.html" rel="next"><span class="muted">Next</span> Variables</a></nav>
+<footer>
+<p>Gexo is released under the Apache License 2.0. <a href="https://github.com/danielaufnahme-cmd/Gexo">Source on GitHub</a>.</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

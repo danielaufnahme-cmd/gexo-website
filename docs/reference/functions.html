@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Functions · Gexo</title>
+<meta name="description" content="A function is a named, reusable block of code with typed parameters and a return type.">
+<link rel="icon" type="image/png" href="../../assets/favicon.png">
+<script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a href="../../index.html" class="home"><img src="../../assets/logo.png" alt="" width="22" height="22">Gexo</a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../../docs/index.html">Guide</a>
+      <a href="../../docs/reference/types-and-values.html">Reference</a>
+      <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
+    </nav>
+    <form class="search" role="search" data-root="../../" onsubmit="return false">
+      <input type="search" class="search-input" placeholder="Search" aria-label="Search the docs" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-keyshortcuts="/">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-panel">
+        <p class="search-status" aria-live="polite"></p>
+        <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+      </div>
+    </form>
+    <button type="button" class="theme-toggle" hidden>Dark</button>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="pages" aria-label="Pages">
+<p class="nav-head">Guide</p>
+<ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../getting-started.html">Getting started</a></li>
+<li><a href="../tutorial.html">Tutorial</a></li>
+<li><a href="../compared-to-other-languages.html">Language comparison</a></li>
+<li><a href="../cli.html">Command line</a></li>
+<li><a href="../running-and-debugging.html">Running and debugging</a></li>
+<li><a href="../how-it-works.html">How it works</a></li>
+<li><a href="../roadmap-and-limits.html">Roadmap &amp; limits</a></li>
+</ul>
+<p class="nav-head">Reference</p>
+<ul>
+<li><a href="types-and-values.html">Types and values</a></li>
+<li><a href="variables.html">Variables</a></li>
+<li><a href="operators.html">Operators</a></li>
+<li><a href="control-flow.html">Control flow</a></li>
+<li><a href="functions.html" aria-current="page">Functions</a></li>
+<li><a href="globals-and-scope.html">Globals and scope</a></li>
+<li><a href="printing.html">Printing</a></li>
+<li><a href="comments.html">Comments</a></li>
+<li><a href="errors.html">Errors</a></li>
+</ul>
+</nav>
+<main id="content">
+<h1 id="functions">Functions</h1>
+<p>A function is a named, reusable block of code with typed parameters and a return type.</p>
+<h2 id="defining-and-calling">Defining and calling</h2>
+<pre><code>returnType name(type param, type param) {
+    body
+}</code></pre>
+<pre><code><span class="tk">int</span> add(<span class="tk">int</span> a, <span class="tk">int</span> b) {
+    <span class="tk">return</span> a + b;
+}
+
+<span class="tk">println</span>(add(2, 3));
+<span class="tk">int</span> total = add(10, 20) + 1;
+<span class="tk">println</span>(total);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>5
+31</code></pre>
+<ul>
+<li>The return type is required. Use <code>int</code>, <code>float</code>, <code>string</code>, <code>bool</code> or <code>void</code>.</li>
+<li>Every parameter has a type. Parameters are separated by commas.</li>
+<li>A call is <code>name(arguments)</code>. It can be used as a statement or inside any expression.</li>
+<li>Arguments are checked: the count and every type must match exactly.</li>
+</ul>
+<pre><code><span class="tk">int</span> add(<span class="tk">int</span> a, <span class="tk">int</span> b) {
+    <span class="tk">return</span> a + b;
+}
+<span class="tk">println</span>(add(1));
+<span class="tk">println</span>(add(1, <span class="ts">"2"</span>));</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: Function 'add' expects 2 argument(s), but got 1 at line 4, column 9</code></pre>
+<pre><code><span class="tk">float</span> half(<span class="tk">float</span> x) {
+    <span class="tk">return</span> x / 2.0;
+}
+<span class="tk">println</span>(half(5));</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: Function 'half' expects FLOAT_TYPE, but got INT_TYPE at line 4, column 14</code></pre>
+<p>An <code>int</code> is not accepted where a <code>float</code> is expected. Pass <code>5.0</code>.</p>
+<h2 id="void-functions">void functions</h2>
+<p>A <code>void</code> function returns no value. It may end with <code>return;</code> to leave early. A <code>void</code> call can only be used as a statement.</p>
+<pre><code><span class="tk">void</span> greet(<span class="tk">string</span> name) {
+    <span class="tk">if</span> (name == <span class="ts">""</span>) {
+        <span class="tk">println</span>(<span class="ts">"Hello, stranger"</span>);
+        <span class="tk">return</span>;
+    }
+    <span class="tk">println</span>(<span class="ts">"Hello, "</span> + name);
+}
+
+greet(<span class="ts">"Ada"</span>);
+greet(<span class="ts">""</span>);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Hello, Ada
+Hello, stranger</code></pre>
+<pre><code><span class="tk">void</span> nothing() {
+}
+<span class="tk">int</span> x = nothing();</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: Void function 'nothing' cannot be used as a value at line 3, column 9</code></pre>
+<pre><code><span class="tk">void</span> f() {
+    <span class="tk">return</span> 1;
+}</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: A void function cannot return a value at line 2, column 5</code></pre>
+<h2 id="returning-values">Returning values</h2>
+<p>A function with a return type must return a value of that type on <strong>every path</strong>. The checker rejects a function that can reach its end without returning.</p>
+<pre><code><span class="tk">int</span> sign(<span class="tk">int</span> n) {
+    <span class="tk">if</span> (n &lt; 0) {
+        <span class="tk">return</span> -1;
+    }
+    <span class="tk">if</span> (n &gt; 0) {
+        <span class="tk">return</span> 1;
+    }
+    <span class="tk">return</span> 0;
+}
+<span class="tk">println</span>(sign(-9));
+<span class="tk">println</span>(sign(0));</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>-1
+0</code></pre>
+<pre><code><span class="tk">int</span> bad(<span class="tk">int</span> n) {
+    <span class="tk">if</span> (n &gt; 0) {
+        <span class="tk">return</span> 1;
+    }
+}</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: Function 'bad' must return a value on all paths at line 1, column 1</code></pre>
+<p>An <code>if</code> with <code>else</code> where both branches return counts as returning on all paths. A <code>while</code> loop does not, even <code>while (true)</code>, so put a <code>return</code> after the loop.</p>
+<p>The returned value must match the declared type exactly:</p>
+<pre><code><span class="tk">float</span> f() {
+    <span class="tk">return</span> 1;
+}</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: Return type mismatch: expected FLOAT_TYPE, but got INT_TYPE at line 2, column 5</code></pre>
+<h2 id="order-of-definition">Order of definition</h2>
+<p>Functions can be called before the place where they are defined, and they can call each other.</p>
+<pre><code><span class="tk">println</span>(double(21));
+
+<span class="tk">int</span> double(<span class="tk">int</span> n) {
+    <span class="tk">return</span> n * 2;
+}</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>42</code></pre>
+<h2 id="recursion">Recursion</h2>
+<p>A function may call itself.</p>
+<pre><code><span class="tk">int</span> factorial(<span class="tk">int</span> n) {
+    <span class="tk">if</span> (n &lt;= 1) {
+        <span class="tk">return</span> 1;
+    }
+    <span class="tk">return</span> n * factorial(n - 1);
+}
+
+<span class="tk">int</span> fib(<span class="tk">int</span> n) {
+    <span class="tk">if</span> (n &lt; 2) {
+        <span class="tk">return</span> n;
+    }
+    <span class="tk">return</span> fib(n - 1) + fib(n - 2);
+}
+
+<span class="tk">println</span>(factorial(10));
+<span class="tk">println</span>(fib(15));</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>3628800
+610</code></pre>
+<p>Recursion that never stops ends with a runtime error at a depth of 1000 calls:</p>
+<pre><code><span class="tk">int</span> forever(<span class="tk">int</span> n) {
+    <span class="tk">return</span> forever(n + 1);
+}
+<span class="tk">println</span>(forever(0));</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Runtime error: Maximum call depth exceeded</code></pre>
+<h2 id="restrictions">Restrictions</h2>
+<ul>
+<li>Nested functions (a function inside a function) are not allowed.</li>
+<li>Two functions cannot have the same name. Overloading does not exist.</li>
+<li>Parameter names in one function must be unique.</li>
+<li>Functions are not values. You cannot store them in variables or pass them as arguments.</li>
+</ul>
+<pre><code><span class="tk">void</span> outer() {
+    <span class="tk">void</span> inner() {
+    }
+}</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: Nested functions are not allowed at line 2, column 5</code></pre>
+<h2 id="top-level-code">Top-level code</h2>
+<p>Statements outside any function run in order, from top to bottom. That is where a Gexo program starts. See <a href="globals-and-scope.html">Globals and scope</a>.</p>
+<p>Next: <a href="globals-and-scope.html">Globals and scope</a></p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="control-flow.html" rel="prev"><span class="muted">Previous</span> Control flow</a><a class="next" href="globals-and-scope.html" rel="next"><span class="muted">Next</span> Globals and scope</a></nav>
+<footer>
+<p>Gexo is released under the Apache License 2.0. <a href="https://github.com/danielaufnahme-cmd/Gexo">Source on GitHub</a>.</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

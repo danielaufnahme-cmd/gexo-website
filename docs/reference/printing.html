@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Printing · Gexo</title>
+<meta name="description" content="print and println write values to the terminal.">
+<link rel="icon" type="image/png" href="../../assets/favicon.png">
+<script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a href="../../index.html" class="home"><img src="../../assets/logo.png" alt="" width="22" height="22">Gexo</a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../../docs/index.html">Guide</a>
+      <a href="../../docs/reference/types-and-values.html">Reference</a>
+      <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
+    </nav>
+    <form class="search" role="search" data-root="../../" onsubmit="return false">
+      <input type="search" class="search-input" placeholder="Search" aria-label="Search the docs" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-keyshortcuts="/">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-panel">
+        <p class="search-status" aria-live="polite"></p>
+        <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+      </div>
+    </form>
+    <button type="button" class="theme-toggle" hidden>Dark</button>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="pages" aria-label="Pages">
+<p class="nav-head">Guide</p>
+<ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../getting-started.html">Getting started</a></li>
+<li><a href="../tutorial.html">Tutorial</a></li>
+<li><a href="../compared-to-other-languages.html">Language comparison</a></li>
+<li><a href="../cli.html">Command line</a></li>
+<li><a href="../running-and-debugging.html">Running and debugging</a></li>
+<li><a href="../how-it-works.html">How it works</a></li>
+<li><a href="../roadmap-and-limits.html">Roadmap &amp; limits</a></li>
+</ul>
+<p class="nav-head">Reference</p>
+<ul>
+<li><a href="types-and-values.html">Types and values</a></li>
+<li><a href="variables.html">Variables</a></li>
+<li><a href="operators.html">Operators</a></li>
+<li><a href="control-flow.html">Control flow</a></li>
+<li><a href="functions.html">Functions</a></li>
+<li><a href="globals-and-scope.html">Globals and scope</a></li>
+<li><a href="printing.html" aria-current="page">Printing</a></li>
+<li><a href="comments.html">Comments</a></li>
+<li><a href="errors.html">Errors</a></li>
+</ul>
+</nav>
+<main id="content">
+<h1 id="printing">Printing</h1>
+<p><code>print</code> and <code>println</code> write values to the terminal.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Statement</th>
+<th>Behaviour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>print(x);</code></td>
+<td>writes <code>x</code>, no line break</td>
+</tr>
+<tr>
+<td><code>println(x);</code></td>
+<td>writes <code>x</code>, then a line break</td>
+</tr>
+<tr>
+<td><code>println();</code></td>
+<td>writes an empty line</td>
+</tr>
+</tbody>
+</table></div>
+<p>They take exactly one expression of any type. They are statements built into the language, not functions, so <code>print</code> and <code>println</code> are reserved words.</p>
+<pre><code><span class="tk">print</span>(<span class="ts">"Hello"</span>);
+<span class="tk">print</span>(<span class="ts">", "</span>);
+<span class="tk">println</span>(<span class="ts">"world"</span>);
+<span class="tk">println</span>();
+<span class="tk">println</span>(<span class="ts">"after an empty line"</span>);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Hello, world
+
+after an empty line</code></pre>
+<h2 id="printing-each-type">Printing each type</h2>
+<pre><code><span class="tk">println</span>(42);
+<span class="tk">println</span>(1.5);
+<span class="tk">println</span>(<span class="ts">"text"</span>);
+<span class="tk">println</span>(<span class="tk">true</span>);
+<span class="tk">println</span>(10 &gt; 3);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>42
+1.5
+text
+true
+true</code></pre>
+<ul>
+<li>A <code>float</code> always shows a decimal point, such as <code>1.0</code> or <code>10.0</code>.</li>
+<li>A <code>bool</code> prints <code>true</code> or <code>false</code>.</li>
+<li>There are no format codes. To combine text and numbers, print them separately:</li>
+</ul>
+<pre><code><span class="tk">int</span> apples = 3;
+<span class="tk">print</span>(<span class="ts">"apples: "</span>);
+<span class="tk">println</span>(apples);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>apples: 3</code></pre>
+<p>Joining a string and a number with <code>+</code> is an error:</p>
+<pre><code><span class="tk">println</span>(<span class="ts">"apples: "</span> + 3);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: Operator 'PLUS' cannot be applied to STRING_TYPE and INT_TYPE at line 1, column 20</code></pre>
+<p>Several arguments in one call are not supported:</p>
+<pre><code><span class="tk">println</span>(<span class="ts">"a"</span>, <span class="ts">"b"</span>);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Syntax error: Expected RPAREN, but got COMMA at line 1, column 12</code></pre>
+<p>Next: <a href="comments.html">Comments</a></p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="globals-and-scope.html" rel="prev"><span class="muted">Previous</span> Globals and scope</a><a class="next" href="comments.html" rel="next"><span class="muted">Next</span> Comments</a></nav>
+<footer>
+<p>Gexo is released under the Apache License 2.0. <a href="https://github.com/danielaufnahme-cmd/Gexo">Source on GitHub</a>.</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

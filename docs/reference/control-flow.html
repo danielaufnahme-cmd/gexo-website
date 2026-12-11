@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control flow · Gexo</title>
+<meta name="description" content="if, while and for decide which statements run and how often.">
+<link rel="icon" type="image/png" href="../../assets/favicon.png">
+<script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a href="../../index.html" class="home"><img src="../../assets/logo.png" alt="" width="22" height="22">Gexo</a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../../docs/index.html">Guide</a>
+      <a href="../../docs/reference/types-and-values.html">Reference</a>
+      <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
+    </nav>
+    <form class="search" role="search" data-root="../../" onsubmit="return false">
+      <input type="search" class="search-input" placeholder="Search" aria-label="Search the docs" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-keyshortcuts="/">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-panel">
+        <p class="search-status" aria-live="polite"></p>
+        <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+      </div>
+    </form>
+    <button type="button" class="theme-toggle" hidden>Dark</button>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="pages" aria-label="Pages">
+<p class="nav-head">Guide</p>
+<ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../getting-started.html">Getting started</a></li>
+<li><a href="../tutorial.html">Tutorial</a></li>
+<li><a href="../compared-to-other-languages.html">Language comparison</a></li>
+<li><a href="../cli.html">Command line</a></li>
+<li><a href="../running-and-debugging.html">Running and debugging</a></li>
+<li><a href="../how-it-works.html">How it works</a></li>
+<li><a href="../roadmap-and-limits.html">Roadmap &amp; limits</a></li>
+</ul>
+<p class="nav-head">Reference</p>
+<ul>
+<li><a href="types-and-values.html">Types and values</a></li>
+<li><a href="variables.html">Variables</a></li>
+<li><a href="operators.html">Operators</a></li>
+<li><a href="control-flow.html" aria-current="page">Control flow</a></li>
+<li><a href="functions.html">Functions</a></li>
+<li><a href="globals-and-scope.html">Globals and scope</a></li>
+<li><a href="printing.html">Printing</a></li>
+<li><a href="comments.html">Comments</a></li>
+<li><a href="errors.html">Errors</a></li>
+</ul>
+</nav>
+<main id="content">
+<h1 id="control-flow">Control flow</h1>
+<p><code>if</code>, <code>while</code> and <code>for</code> decide which statements run and how often.</p>
+<div class="callout"><p>Important: Conditions must be <code>bool</code>, and the body must always be written in braces <code>{ }</code>. There is no truthiness and no one-line form without braces.</p></div>
+<h2 id="if-else-if-else">if, else if, else</h2>
+<pre><code><span class="tk">int</span> score = 72;
+<span class="tk">if</span> (score &gt;= 90) {
+    <span class="tk">println</span>(<span class="ts">"A"</span>);
+} <span class="tk">else</span> <span class="tk">if</span> (score &gt;= 70) {
+    <span class="tk">println</span>(<span class="ts">"B"</span>);
+} <span class="tk">else</span> {
+    <span class="tk">println</span>(<span class="ts">"C"</span>);
+}</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>B</code></pre>
+<p><code>else if</code> and <code>else</code> are optional. Only the first branch whose condition is true runs.</p>
+<p>A condition that is not a <code>bool</code> is an error:</p>
+<pre><code><span class="tk">int</span> x = 1;
+<span class="tk">if</span> (x) {
+    <span class="tk">println</span>(<span class="ts">"yes"</span>);
+}</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: 'if' condition must be BOOL_TYPE, but got INT_TYPE at line 2, column 1</code></pre>
+<p>Write the comparison explicitly: <code>if (x != 0)</code>.</p>
+<p>Braces are required:</p>
+<pre><code><span class="tk">if</span> (<span class="tk">true</span>) <span class="tk">println</span>(<span class="ts">"x"</span>);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Syntax error: Expected LBRACE, but got PRINTLN at line 1, column 11</code></pre>
+<h2 id="while">while</h2>
+<p><code>while</code> repeats its body as long as the condition is true. The condition is checked before every round.</p>
+<pre><code><span class="tk">int</span> n = 3;
+<span class="tk">while</span> (n &gt; 0) {
+    <span class="tk">println</span>(n);
+    n--;
+}
+<span class="tk">println</span>(<span class="ts">"liftoff"</span>);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>3
+2
+1
+liftoff</code></pre>
+<h2 id="for">for</h2>
+<pre><code>for (initialiser; condition; update) { body }</code></pre>
+<ul>
+<li>The <strong>initialiser</strong> is a variable declaration (<code>int i = 0</code>) or an assignment (<code>i = 0</code>). It runs once.</li>
+<li>The <strong>condition</strong> is checked before each round.</li>
+<li>The <strong>update</strong> runs after each round. It is an assignment, a compound assignment, <code>++</code> or <code>--</code>.</li>
+</ul>
+<p>All three parts are required.</p>
+<pre><code><span class="tk">for</span> (<span class="tk">int</span> i = 0; i &lt; 3; i++) {
+    <span class="tk">println</span>(i);
+}</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>0
+1
+2</code></pre>
+<p>A variable declared in the initialiser only exists inside the loop:</p>
+<pre><code><span class="tk">for</span> (<span class="tk">int</span> i = 0; i &lt; 2; i++) {
+    <span class="tk">print</span>(i);
+}
+<span class="tk">println</span>(i);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: Variable 'i' does not exist at line 4, column 9</code></pre>
+<p>You can step by other amounts, or count down:</p>
+<pre><code><span class="tk">for</span> (<span class="tk">int</span> i = 10; i &gt; 0; i -= 4) {
+    <span class="tk">print</span>(i);
+    <span class="tk">print</span>(<span class="ts">" "</span>);
+}
+<span class="tk">println</span>();</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>10 6 2 </code></pre>
+<p>If the initialiser assigns an existing variable, it keeps its value after the loop:</p>
+<pre><code><span class="tk">int</span> i = 0;
+<span class="tk">for</span> (i = 0; i &lt; 3; i++) {
+    <span class="tk">print</span>(i);
+}
+<span class="tk">println</span>();
+<span class="tk">println</span>(i);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>012
+3</code></pre>
+<h2 id="nesting">Nesting</h2>
+<p>Loops and conditions can be nested inside each other and inside functions.</p>
+<pre><code><span class="tk">for</span> (<span class="tk">int</span> row = 1; row &lt;= 3; row++) {
+    <span class="tk">for</span> (<span class="tk">int</span> col = 1; col &lt;= 3; col++) {
+        <span class="tk">print</span>(row * col);
+        <span class="tk">print</span>(<span class="ts">" "</span>);
+    }
+    <span class="tk">println</span>();
+}</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>1 2 3 
+2 4 6 
+3 6 9 </code></pre>
+<div class="callout"><p>Note: <code>break</code> and <code>continue</code> do not exist in the alpha. See <a href="../roadmap-and-limits.html">Roadmap and limits</a>.</p></div>
+<p>Next: <a href="functions.html">Functions</a></p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="operators.html" rel="prev"><span class="muted">Previous</span> Operators</a><a class="next" href="functions.html" rel="next"><span class="muted">Next</span> Functions</a></nav>
+<footer>
+<p>Gexo is released under the Apache License 2.0. <a href="https://github.com/danielaufnahme-cmd/Gexo">Source on GitHub</a>.</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

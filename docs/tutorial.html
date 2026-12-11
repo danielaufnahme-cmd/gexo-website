@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutorial · Gexo</title>
+<meta name="description" content="A guided tour of Gexo. You build small programs and learn one idea at a time.">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a href="../index.html" class="home"><img src="../assets/logo.png" alt="" width="22" height="22">Gexo</a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../docs/index.html">Guide</a>
+      <a href="../docs/reference/types-and-values.html">Reference</a>
+      <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
+    </nav>
+    <form class="search" role="search" data-root="../" onsubmit="return false">
+      <input type="search" class="search-input" placeholder="Search" aria-label="Search the docs" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-keyshortcuts="/">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-panel">
+        <p class="search-status" aria-live="polite"></p>
+        <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+      </div>
+    </form>
+    <button type="button" class="theme-toggle" hidden>Dark</button>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="pages" aria-label="Pages">
+<p class="nav-head">Guide</p>
+<ul>
+<li><a href="index.html">Overview</a></li>
+<li><a href="getting-started.html">Getting started</a></li>
+<li><a href="tutorial.html" aria-current="page">Tutorial</a></li>
+<li><a href="compared-to-other-languages.html">Language comparison</a></li>
+<li><a href="cli.html">Command line</a></li>
+<li><a href="running-and-debugging.html">Running and debugging</a></li>
+<li><a href="how-it-works.html">How it works</a></li>
+<li><a href="roadmap-and-limits.html">Roadmap &amp; limits</a></li>
+</ul>
+<p class="nav-head">Reference</p>
+<ul>
+<li><a href="reference/types-and-values.html">Types and values</a></li>
+<li><a href="reference/variables.html">Variables</a></li>
+<li><a href="reference/operators.html">Operators</a></li>
+<li><a href="reference/control-flow.html">Control flow</a></li>
+<li><a href="reference/functions.html">Functions</a></li>
+<li><a href="reference/globals-and-scope.html">Globals and scope</a></li>
+<li><a href="reference/printing.html">Printing</a></li>
+<li><a href="reference/comments.html">Comments</a></li>
+<li><a href="reference/errors.html">Errors</a></li>
+</ul>
+</nav>
+<main id="content">
+<h1 id="tutorial">Tutorial</h1>
+<p>A guided tour of Gexo. You build small programs and learn one idea at a time.</p>
+<p>Save each example in a <code>.gx</code> file and run it with <code>python gexo.py run file.gx</code>. The output shown under every example is what the program really prints. If you have not installed Gexo yet, start with <a href="getting-started.html">Getting started</a>.</p>
+<h2 id="1-printing">1. Printing</h2>
+<p><code>println</code> prints a value and then starts a new line. <code>print</code> does not start a new line.</p>
+<pre><code><span class="tk">println</span>(<span class="ts">"Hello!"</span>);
+<span class="tk">print</span>(<span class="ts">"one "</span>);
+<span class="tk">print</span>(<span class="ts">"two "</span>);
+<span class="tk">println</span>(<span class="ts">"three"</span>);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Hello!
+one two three</code></pre>
+<p>Every statement ends with a semicolon.</p>
+<h2 id="2-values-and-variables">2. Values and variables</h2>
+<p>Gexo has four types: <code>int</code>, <code>float</code>, <code>string</code> and <code>bool</code>. A variable has a type, a name and a value.</p>
+<pre><code><span class="tk">int</span> age = 14;
+<span class="tk">float</span> height = 1.80;
+<span class="tk">string</span> name = <span class="ts">"Daniel"</span>;
+<span class="tk">bool</span> member = <span class="tk">true</span>;
+
+<span class="tk">println</span>(name);
+<span class="tk">println</span>(age);
+<span class="tk">println</span>(height);
+<span class="tk">println</span>(member);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Daniel
+14
+1.8
+true</code></pre>
+<p>The type of a variable never changes. This is what "statically typed" means: Gexo checks types <strong>before</strong> the program runs.</p>
+<pre><code><span class="tk">int</span> age = 14;
+age = <span class="ts">"fourteen"</span>;
+<span class="tk">println</span>(<span class="ts">"this is never reached"</span>);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: Cannot assign STRING_TYPE to variable 'age' of type INT_TYPE at line 2, column 1</code></pre>
+<h2 id="3-calculating">3. Calculating</h2>
+<pre><code><span class="tk">int</span> a = 7;
+<span class="tk">int</span> b = 2;
+<span class="tk">println</span>(a + b);
+<span class="tk">println</span>(a - b);
+<span class="tk">println</span>(a * b);
+<span class="tk">println</span>(a / b);
+<span class="tk">println</span>(a % b);
+<span class="tk">println</span>(a / 2.0);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>9
+5
+14
+3
+1
+3.5</code></pre>
+<p>Two <code>int</code>s give an <code>int</code>, so <code>7 / 2</code> is <code>3</code>. Make one side a <code>float</code> to get <code>3.5</code>.</p>
+<p>Update a variable from its own value with <code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>++</code> and <code>--</code>:</p>
+<pre><code><span class="tk">int</span> score = 10;
+score += 5;
+score *= 2;
+score++;
+<span class="tk">println</span>(score);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>31</code></pre>
+<p>Join strings with <code>+</code>:</p>
+<pre><code><span class="tk">string</span> first = <span class="ts">"Ada"</span>;
+<span class="tk">string</span> last = <span class="ts">"Lovelace"</span>;
+<span class="tk">println</span>(first + <span class="ts">" "</span> + last);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Ada Lovelace</code></pre>
+<h2 id="4-making-decisions">4. Making decisions</h2>
+<p>An <code>if</code> needs a <code>bool</code> in parentheses and a body in braces. Compare values with <code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code> and <code>&gt;=</code>. Combine tests with <code>&amp;&amp;</code> (and), <code>||</code> (or) and <code>!</code> (not).</p>
+<pre><code><span class="tk">int</span> age = 15;
+<span class="tk">bool</span> member = <span class="tk">true</span>;
+
+<span class="tk">if</span> (age &gt;= 18) {
+    <span class="tk">println</span>(<span class="ts">"adult"</span>);
+} <span class="tk">else</span> <span class="tk">if</span> (age &gt;= 13 &amp;&amp; member) {
+    <span class="tk">println</span>(<span class="ts">"teen member"</span>);
+} <span class="tk">else</span> {
+    <span class="tk">println</span>(<span class="ts">"other"</span>);
+}</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>teen member</code></pre>
+<h2 id="5-repeating">5. Repeating</h2>
+<p><code>while</code> repeats as long as its condition is true:</p>
+<pre><code><span class="tk">int</span> n = 1;
+<span class="tk">while</span> (n &lt;= 4) {
+    <span class="tk">println</span>(n * n);
+    n++;
+}</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>1
+4
+9
+16</code></pre>
+<p><code>for</code> puts the start, the test and the step in one line:</p>
+<pre><code><span class="tk">int</span> sum = 0;
+<span class="tk">for</span> (<span class="tk">int</span> i = 1; i &lt;= 10; i++) {
+    sum += i;
+}
+<span class="tk">println</span>(<span class="ts">"sum of 1 to 10: "</span>);
+<span class="tk">println</span>(sum);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>sum of 1 to 10: 
+55</code></pre>
+<h2 id="6-functions">6. Functions</h2>
+<p>A function has a return type, a name, typed parameters and a body. <code>return</code> hands a value back.</p>
+<pre><code><span class="tk">int</span> max(<span class="tk">int</span> a, <span class="tk">int</span> b) {
+    <span class="tk">if</span> (a &gt; b) {
+        <span class="tk">return</span> a;
+    }
+    <span class="tk">return</span> b;
+}
+
+<span class="tk">println</span>(max(3, 9));
+<span class="tk">println</span>(max(12, 4));</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>9
+12</code></pre>
+<p>A function that gives nothing back is <code>void</code>:</p>
+<pre><code><span class="tk">void</span> banner(<span class="tk">string</span> text) {
+    <span class="tk">println</span>(<span class="ts">"====="</span>);
+    <span class="tk">println</span>(text);
+    <span class="tk">println</span>(<span class="ts">"====="</span>);
+}
+
+banner(<span class="ts">"Gexo"</span>);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>=====
+Gexo
+=====</code></pre>
+<p>A function can call itself. This is called recursion:</p>
+<pre><code><span class="tk">int</span> factorial(<span class="tk">int</span> n) {
+    <span class="tk">if</span> (n &lt;= 1) {
+        <span class="tk">return</span> 1;
+    }
+    <span class="tk">return</span> n * factorial(n - 1);
+}
+
+<span class="tk">println</span>(factorial(5));
+<span class="tk">println</span>(factorial(10));</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>120
+3628800</code></pre>
+<h2 id="7-scope">7. Scope</h2>
+<p>A variable lives inside the braces where it was declared.</p>
+<pre><code><span class="tk">void</span> f() {
+    <span class="tk">int</span> secret = 42;
+    <span class="tk">println</span>(secret);
+}
+
+f();
+<span class="tk">println</span>(secret);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: Variable 'secret' does not exist at line 7, column 9</code></pre>
+<p>Variables declared outside every function can be used by functions defined after them. A <code>global</code> variable can be declared anywhere and lives for the whole program.</p>
+<pre><code><span class="tk">int</span> calls = 0;
+
+<span class="tk">void</span> hit() {
+    calls++;
+    <span class="tk">global</span> <span class="tk">string</span> last = <span class="ts">"hit was called"</span>;
+}
+
+hit();
+hit();
+<span class="tk">println</span>(calls);
+<span class="tk">println</span>(last);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>2
+hit was called</code></pre>
+<h2 id="8-putting-it-together">8. Putting it together</h2>
+<p>A program that prints a multiplication table and checks for primes. It uses functions, loops, conditions and booleans.</p>
+<pre><code><span class="tk">bool</span> isPrime(<span class="tk">int</span> n) {
+    <span class="tk">if</span> (n &lt; 2) {
+        <span class="tk">return</span> <span class="tk">false</span>;
+    }
+    <span class="tk">for</span> (<span class="tk">int</span> d = 2; d * d &lt;= n; d++) {
+        <span class="tk">if</span> (n % d == 0) {
+            <span class="tk">return</span> <span class="tk">false</span>;
+        }
+    }
+    <span class="tk">return</span> <span class="tk">true</span>;
+}
+
+<span class="tk">void</span> table(<span class="tk">int</span> size) {
+    <span class="tk">for</span> (<span class="tk">int</span> row = 1; row &lt;= size; row++) {
+        <span class="tk">for</span> (<span class="tk">int</span> col = 1; col &lt;= size; col++) {
+            <span class="tk">print</span>(row * col);
+            <span class="tk">print</span>(<span class="ts">" "</span>);
+        }
+        <span class="tk">println</span>();
+    }
+}
+
+table(4);
+<span class="tk">println</span>(<span class="ts">"primes below 30:"</span>);
+<span class="tk">for</span> (<span class="tk">int</span> n = 2; n &lt; 30; n++) {
+    <span class="tk">if</span> (isPrime(n)) {
+        <span class="tk">print</span>(n);
+        <span class="tk">print</span>(<span class="ts">" "</span>);
+    }
+}
+<span class="tk">println</span>();</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>1 2 3 4 
+2 4 6 8 
+3 6 9 12 
+4 8 12 16 
+primes below 30:
+2 3 5 7 11 13 17 19 23 29 </code></pre>
+<h2 id="9-reading-errors">9. Reading errors</h2>
+<p>Gexo reports the kind of error, the problem, and the line and column.</p>
+<pre><code><span class="tk">int</span> total = 0;
+<span class="tk">for</span> (<span class="tk">int</span> i = 0; i &lt; 3; i++) {
+    total += 1.5;
+}</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: Operator 'PLUS_EQUALS' cannot assign FLOAT_TYPE to 'total' of type INT_TYPE at line 3, column 5</code></pre>
+<p>Fix it by using a matching type:</p>
+<pre><code><span class="tk">float</span> total = 0.0;
+<span class="tk">for</span> (<span class="tk">int</span> i = 0; i &lt; 3; i++) {
+    total += 1.5;
+}
+<span class="tk">println</span>(total);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>4.5</code></pre>
+<p>See <a href="reference/errors.html">Errors</a> for all three kinds of error.</p>
+<h2 id="what-next">What next</h2>
+<p>The <a href="index.html#language-reference">reference pages</a> describe each feature in detail. <a href="how-it-works.html">How it works</a> shows what happens between your source file and the output.</p>
+<p>Next: <a href="reference/types-and-values.html">Types and values</a></p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="getting-started.html" rel="prev"><span class="muted">Previous</span> Getting started</a><a class="next" href="reference/types-and-values.html" rel="next"><span class="muted">Next</span> Types and values</a></nav>
+<footer>
+<p>Gexo is released under the Apache License 2.0. <a href="https://github.com/danielaufnahme-cmd/Gexo">Source on GitHub</a>.</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

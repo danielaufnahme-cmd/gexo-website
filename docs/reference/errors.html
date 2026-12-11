@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Errors · Gexo</title>
+<meta name="description" content="Gexo reports problems in three stages. An error stops the program and the process exits with code 1.">
+<link rel="icon" type="image/png" href="../../assets/favicon.png">
+<script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a href="../../index.html" class="home"><img src="../../assets/logo.png" alt="" width="22" height="22">Gexo</a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../../docs/index.html">Guide</a>
+      <a href="../../docs/reference/types-and-values.html">Reference</a>
+      <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
+    </nav>
+    <form class="search" role="search" data-root="../../" onsubmit="return false">
+      <input type="search" class="search-input" placeholder="Search" aria-label="Search the docs" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-keyshortcuts="/">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-panel">
+        <p class="search-status" aria-live="polite"></p>
+        <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+      </div>
+    </form>
+    <button type="button" class="theme-toggle" hidden>Dark</button>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="pages" aria-label="Pages">
+<p class="nav-head">Guide</p>
+<ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../getting-started.html">Getting started</a></li>
+<li><a href="../tutorial.html">Tutorial</a></li>
+<li><a href="../compared-to-other-languages.html">Language comparison</a></li>
+<li><a href="../cli.html">Command line</a></li>
+<li><a href="../running-and-debugging.html">Running and debugging</a></li>
+<li><a href="../how-it-works.html">How it works</a></li>
+<li><a href="../roadmap-and-limits.html">Roadmap &amp; limits</a></li>
+</ul>
+<p class="nav-head">Reference</p>
+<ul>
+<li><a href="types-and-values.html">Types and values</a></li>
+<li><a href="variables.html">Variables</a></li>
+<li><a href="operators.html">Operators</a></li>
+<li><a href="control-flow.html">Control flow</a></li>
+<li><a href="functions.html">Functions</a></li>
+<li><a href="globals-and-scope.html">Globals and scope</a></li>
+<li><a href="printing.html">Printing</a></li>
+<li><a href="comments.html">Comments</a></li>
+<li><a href="errors.html" aria-current="page">Errors</a></li>
+</ul>
+</nav>
+<main id="content">
+<h1 id="errors">Errors</h1>
+<p>Gexo reports problems in three stages. An error stops the program and the process exits with code 1.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Message starts with</th>
+<th>Stage</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Syntax error:</code></td>
+<td>lexer and parser</td>
+<td>before anything runs</td>
+</tr>
+<tr>
+<td><code>Semantic error:</code></td>
+<td>semantic analysis</td>
+<td>before anything runs</td>
+</tr>
+<tr>
+<td><code>Runtime error:</code></td>
+<td>the GVM</td>
+<td>while the program runs</td>
+</tr>
+</tbody>
+</table></div>
+<p>Syntax and semantic errors are found before the program starts, so a program with one of them prints nothing. Only the first error is reported. Most messages include the <code>line</code> and <code>column</code> where the problem was found.</p>
+<h2 id="syntax-errors">Syntax errors</h2>
+<p>The code is not valid Gexo.</p>
+<pre><code><span class="tk">int</span> x = 5
+<span class="tk">println</span>(x);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Syntax error: Expected SEMICOLON, but got PRINTLN at line 2, column 1</code></pre>
+<p>The location is where the parser noticed the problem, which can be the line after the real mistake.</p>
+<pre><code><span class="tk">int</span> x = 5 @ 2;</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Syntax error: Unknown character '@' at line 1, column 11</code></pre>
+<pre><code><span class="tk">string</span> s = "open;</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Syntax error: Unterminated string starting at line 1, column 12</code></pre>
+<h2 id="semantic-errors">Semantic errors</h2>
+<p>The code is valid but breaks a language rule: wrong types, unknown names, wrong argument counts, missing returns and so on.</p>
+<pre><code><span class="tk">int</span> age = <span class="ts">"ten"</span>;</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: Cannot assign STRING_TYPE to variable 'age' of type INT_TYPE at line 1, column 1</code></pre>
+<pre><code><span class="tk">println</span>(missing);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: Variable 'missing' does not exist at line 1, column 9</code></pre>
+<pre><code><span class="tk">int</span> twice(<span class="tk">int</span> n) {
+    <span class="tk">return</span> n * 2;
+}
+<span class="tk">println</span>(twice(1, 2));</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: Function 'twice' expects 1 argument(s), but got 2 at line 4, column 9</code></pre>
+<p>Type names in messages are shown as <code>INT_TYPE</code>, <code>FLOAT_TYPE</code>, <code>STRING_TYPE</code>, <code>BOOL_TYPE</code> and <code>VOID_TYPE</code>.</p>
+<p>Common semantic errors:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Variable 'x' does not exist</code></td>
+<td>used before declaration, or out of scope</td>
+</tr>
+<tr>
+<td><code>Variable 'x' is already declared</code></td>
+<td>duplicate name in scope</td>
+</tr>
+<tr>
+<td><code>Cannot assign A to variable 'x' of type B</code></td>
+<td>type mismatch</td>
+</tr>
+<tr>
+<td><code>Operator '...' cannot be applied to A and B</code></td>
+<td>wrong operand types</td>
+</tr>
+<tr>
+<td><code>'if' condition must be BOOL_TYPE</code></td>
+<td>non-bool condition (also <code>while</code>, <code>for</code>)</td>
+</tr>
+<tr>
+<td><code>Function 'f' is not defined</code></td>
+<td>unknown function</td>
+</tr>
+<tr>
+<td><code>Function 'f' expects N argument(s), but got M</code></td>
+<td>wrong argument count</td>
+</tr>
+<tr>
+<td><code>Function 'f' expects A, but got B</code></td>
+<td>wrong argument type</td>
+</tr>
+<tr>
+<td><code>Function 'f' must return a value on all paths</code></td>
+<td>missing <code>return</code></td>
+</tr>
+<tr>
+<td><code>Return type mismatch: expected A, but got B</code></td>
+<td>wrong returned type</td>
+</tr>
+<tr>
+<td><code>A void function cannot return a value</code></td>
+<td><code>return value;</code> in <code>void</code></td>
+</tr>
+<tr>
+<td><code>Void function 'f' cannot be used as a value</code></td>
+<td>using a <code>void</code> call in an expression</td>
+</tr>
+<tr>
+<td><code>Nested functions are not allowed</code></td>
+<td>function inside function</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="runtime-errors">Runtime errors</h2>
+<p>The program was valid but failed while running. Output printed before the error is kept.</p>
+<pre><code><span class="tk">println</span>(<span class="ts">"before"</span>);
+<span class="tk">int</span> zero = 0;
+<span class="tk">println</span>(10 / zero);
+<span class="tk">println</span>(<span class="ts">"never printed"</span>);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>before
+Runtime error: Division by zero</code></pre>
+<p>There are two runtime errors in the alpha:</p>
+<ul>
+<li><code>Division by zero</code>: <code>/</code> or <code>%</code> with a zero right side.</li>
+<li><code>Maximum call depth exceeded</code>: more than 1000 nested calls, usually endless recursion.</li>
+</ul>
+<p>Running a damaged or outdated <code>.gxb</code> file also gives a <code>Runtime error:</code>. See <a href="../cli.html">Command line</a>.</p>
+<p>Next: <a href="../compared-to-other-languages.html">Gexo compared to Python, Java and C++</a></p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="comments.html" rel="prev"><span class="muted">Previous</span> Comments</a><a class="next" href="../compared-to-other-languages.html" rel="next"><span class="muted">Next</span> Language comparison</a></nav>
+<footer>
+<p>Gexo is released under the Apache License 2.0. <a href="https://github.com/danielaufnahme-cmd/Gexo">Source on GitHub</a>.</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

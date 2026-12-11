@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works · Gexo</title>
+<meta name="description" content="What happens between your .gx file and the output on screen.">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a href="../index.html" class="home"><img src="../assets/logo.png" alt="" width="22" height="22">Gexo</a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../docs/index.html">Guide</a>
+      <a href="../docs/reference/types-and-values.html">Reference</a>
+      <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
+    </nav>
+    <form class="search" role="search" data-root="../" onsubmit="return false">
+      <input type="search" class="search-input" placeholder="Search" aria-label="Search the docs" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-keyshortcuts="/">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-panel">
+        <p class="search-status" aria-live="polite"></p>
+        <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+      </div>
+    </form>
+    <button type="button" class="theme-toggle" hidden>Dark</button>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="pages" aria-label="Pages">
+<p class="nav-head">Guide</p>
+<ul>
+<li><a href="index.html">Overview</a></li>
+<li><a href="getting-started.html">Getting started</a></li>
+<li><a href="tutorial.html">Tutorial</a></li>
+<li><a href="compared-to-other-languages.html">Language comparison</a></li>
+<li><a href="cli.html">Command line</a></li>
+<li><a href="running-and-debugging.html">Running and debugging</a></li>
+<li><a href="how-it-works.html" aria-current="page">How it works</a></li>
+<li><a href="roadmap-and-limits.html">Roadmap &amp; limits</a></li>
+</ul>
+<p class="nav-head">Reference</p>
+<ul>
+<li><a href="reference/types-and-values.html">Types and values</a></li>
+<li><a href="reference/variables.html">Variables</a></li>
+<li><a href="reference/operators.html">Operators</a></li>
+<li><a href="reference/control-flow.html">Control flow</a></li>
+<li><a href="reference/functions.html">Functions</a></li>
+<li><a href="reference/globals-and-scope.html">Globals and scope</a></li>
+<li><a href="reference/printing.html">Printing</a></li>
+<li><a href="reference/comments.html">Comments</a></li>
+<li><a href="reference/errors.html">Errors</a></li>
+</ul>
+</nav>
+<main id="content">
+<h1 id="how-it-works">How it works</h1>
+<p>What happens between your <code>.gx</code> file and the output on screen.</p>
+<p>A Gexo program goes through a pipeline of stages. Each stage reads the output of the one before it.</p>
+<pre><code>source (.gx)
+   |  lexer      compiler/lexer.py
+   v
+tokens
+   |  parser     compiler/parser.py     (node types in compiler/ast_nodes.py)
+   v
+AST
+   |  semantic   compiler/semantic.py
+   v
+checked AST
+   |  codegen    compiler/codegen.py
+   v
+bytecode  ---- optional: saved as a .gxb file
+   |  GVM        gvm/gvm.py
+   v
+output</code></pre>
+<p><code>gexo.py</code> ties the stages together. <code>check</code> stops after the semantic stage, <code>build</code> stops after code generation and writes the bytecode, and <code>run</code> goes all the way. See <a href="cli.html">Command line</a>.</p>
+<p>We follow this small program through every stage:</p>
+<pre><code><span class="tk">int</span> add(<span class="tk">int</span> a, <span class="tk">int</span> b) {
+    <span class="tk">return</span> a + b;
+}
+<span class="tk">println</span>(add(2, 3));</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>5</code></pre>
+<h2 id="1-lexer">1. Lexer</h2>
+<p>The lexer reads characters and groups them into <strong>tokens</strong>: keywords, names, numbers, strings, operators and punctuation. Every token remembers its line and column. Whitespace and comments are dropped.</p>
+<p>For the first line, the tokens are:</p>
+<pre><code>INT_TYPE    'int'  line 1 col 1
+IDENTIFIER  'add'  line 1 col 5
+LPAREN      '('    line 1 col 8
+INT_TYPE    'int'  line 1 col 9
+IDENTIFIER  'a'    line 1 col 13
+COMMA       ','    line 1 col 14
+...</code></pre>
+<p>The lexer reports <code>Syntax error</code> for unknown characters, unterminated strings and malformed numbers.</p>
+<h2 id="2-parser-and-ast">2. Parser and AST</h2>
+<p>The parser checks that the tokens follow the grammar and builds an <strong>abstract syntax tree</strong> (AST): a tree of nodes such as a variable declaration, a binary operation or an <code>if</code>. The node classes live in <code>compiler/ast_nodes.py</code>.</p>
+<p>For <code>int x = 1 + 2;</code> the parser builds:</p>
+<pre><code>VariableDeclaration(
+    type='INT_TYPE', name='x',
+    value=BinaryOp(left=Literal(1), operator='PLUS', right=Literal(2)))</code></pre>
+<p>Grammar mistakes, such as a missing semicolon, are <code>Syntax error</code>s.</p>
+<h2 id="3-semantic-analysis">3. Semantic analysis</h2>
+<p>The semantic analyser walks the AST and checks the rules that the grammar cannot: names exist, types match, conditions are <code>bool</code>, calls have the right arguments, and non-void functions return on all paths. It also tracks scopes. Problems are <code>Semantic error</code>s.</p>
+<p>Because this stage runs before anything executes, type mistakes are found before the program starts. That is what makes Gexo statically typed.</p>
+<h2 id="4-code-generation">4. Code generation</h2>
+<p>The code generator turns the checked AST into <strong>bytecode</strong>: a flat list of small instructions for each function. The top-level statements become a function named <code>&lt;main&gt;</code>. The <code>&lt;</code> and <code>&gt;</code> make sure it can never clash with a Gexo function, because Gexo names can't contain them.</p>
+<p>For the program above, the generated code is (shown in a simplified form; <code>RETURN</code> really carries a flag, <code>True</code> when it returns a value, and <code>CALL</code> carries the pair <code>('add', 2)</code>):</p>
+<pre><code>add(a, b):
+    0: LOAD_LOCAL a
+    1: LOAD_LOCAL b
+    2: ADD
+    3: RETURN
+&lt;main&gt;():
+    0: PUSH 2
+    1: PUSH 3
+    2: CALL add, 2
+    3: PRINTLN
+    4: HALT</code></pre>
+<h2 id="5-the-gvm">5. The GVM</h2>
+<p>The Gexo Virtual Machine (GVM) runs bytecode. It is a <strong>stack machine</strong> with call frames: instructions take their inputs from a stack and push their result back. <code>PUSH 2</code>, <code>PUSH 3</code> puts both numbers on the stack. <code>CALL add, 2</code> makes a new frame, moves two values into the parameters <code>a</code> and <code>b</code>, and runs <code>add</code>. <code>ADD</code> takes the top two values and pushes their sum. <code>RETURN</code> returns to the caller with the result on the stack, and <code>PRINTLN</code> prints it.</p>
+<p>The GVM raises the <code>Runtime error</code>s: division by zero and call depth above 1000.</p>
+<p>The compiler and the GVM are both written in Python. Python frees memory for the program, so Gexo has no garbage collector yet.</p>
+<p>Full instruction list, argument formats and translation rules: <a href="https://github.com/danielaufnahme-cmd/Gexo/blob/main/docs/language/bytecode.md">Gexo bytecode</a>.</p>
+<h2 id="the-gxb-file">The .gxb file</h2>
+<p><code>python gexo.py build file.gx</code> writes <code>file.gxb</code>. It is a JSON text file. For <code>println("Hello, Gexo!");</code> it contains:</p>
+<pre><code>{
+ "format": "gxb",
+ "version": 2,
+ "functions": {
+  "&lt;main&gt;": {
+   "params": [],
+   "code": [
+    ["PUSH", "Hello, Gexo!"],
+    ["PRINTLN", null],
+    ["HALT", null]
+   ]
+  }
+ }
+}</code></pre>
+<p>(The real file spreads each instruction over several lines. The content is the same.)</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>format</code></td>
+<td>always <code>"gxb"</code>. Anything else is rejected.</td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>the bytecode version, currently <code>1</code>. A different number is rejected.</td>
+</tr>
+<tr>
+<td><code>functions</code></td>
+<td>maps each function name to its <code>params</code> and its <code>code</code>.</td>
+</tr>
+<tr>
+<td><code>code</code></td>
+<td>a list of <code>[instruction, argument]</code> pairs. The argument is <code>null</code> when unused.</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>python gexo.py run file.gxb</code> loads the file and starts the GVM directly. It skips the lexer, parser, semantic check and code generator, so the type check is not repeated. Only run <code>.gxb</code> files that you built yourself or trust.</p>
+<div class="callout"><p>Note: The bytecode version will change when instructions change. Rebuild old <code>.gxb</code> files from source if the GVM says the version does not match.</p></div>
+<h2 id="running-a-single-stage">Running a single stage</h2>
+<p>Every stage file can be run by itself and shows its result for <code>examples/hello.gx</code>. See <a href="cli.html#running-one-stage-alone">Command line</a>.</p>
+<p>Next: <a href="roadmap-and-limits.html">Roadmap and limits</a></p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="running-and-debugging.html" rel="prev"><span class="muted">Previous</span> Running and debugging</a><a class="next" href="roadmap-and-limits.html" rel="next"><span class="muted">Next</span> Roadmap &amp; limits</a></nav>
+<footer>
+<p>Gexo is released under the Apache License 2.0. <a href="https://github.com/danielaufnahme-cmd/Gexo">Source on GitHub</a>.</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

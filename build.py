@@ -1,0 +1,332 @@
+"""Build the Gexo documentation website from the Markdown docs.
+
+The Markdown lives in the gexo repository's docs/ folder, which is
+expected at ../docs relative to this website folder.
+
+Run from anywhere:
+
+    uv run --with markdown python build.py
+
+Output (next to this file): index.html, docs/**/*.html, assets/,
+search-index.json and search-index.js.
+"""
+
+import html
+import json
+import posixpath
+import re
+import shutil
+import sys
+from pathlib import Path
+
+try:
+    import markdown
+except ImportError:
+    sys.exit("build.py needs the 'markdown' package. Run: uv run --with markdown python build.py")
+
+SITE = Path(__file__).resolve().parent
+SRC = SITE / "src"
+DOCS = SITE.parent / "docs"
+REPO_URL = "https://github.com/danielaufnahme-cmd/Gexo"
+BLOB_URL = REPO_URL + "/blob/main/"
+
+# (Markdown file relative to docs/, sidebar label). Order = sidebar and prev/next order.
+GUIDE = [
+    ("README.md", "Overview"),
+    ("getting-started.md", "Getting started"),
+    ("tutorial.md", "Tutorial"),
+    ("compared-to-other-languages.md", "Language comparison"),
+    ("cli.md", "Command line"),
+    ("running-and-debugging.md", "Running and debugging"),
+    ("how-it-works.md", "How it works"),
+    ("roadmap-and-limits.md", "Roadmap & limits"),
+]
+REFERENCE = [
+    ("reference/types-and-values.md", "Types and values"),
+    ("reference/variables.md", "Variables"),
+    ("reference/operators.md", "Operators"),
+    ("reference/control-flow.md", "Control flow"),
+    ("reference/functions.md", "Functions"),
+    ("reference/globals-and-scope.md", "Globals and scope"),
+    ("reference/printing.md", "Printing"),
+    ("reference/comments.md", "Comments"),
+    ("reference/errors.md", "Errors"),
+]
+# Pages that may not exist yet; they are left out of the site (with a note) instead of failing the build.
+OPTIONAL = {"running-and-debugging.md", "compared-to-other-languages.md"}
+SKIPPED = [m for m in OPTIONAL if not (DOCS / m).is_file()]
+GUIDE = [p for p in GUIDE if p[0] not in SKIPPED]
+SECTIONS = [("Guide", GUIDE), ("Reference", REFERENCE)]
+PAGES = GUIDE + REFERENCE
+# Prev/next order follows the docs' own "Next:" links: guide basics, the reference, then tools and internals.
+READING_ORDER = GUIDE[:3] + REFERENCE + GUIDE[3:]
+
+CALLOUTS = {"NOTE": "Note", "TIP": "Tip", "IMPORTANT": "Important", "WARNING": "Warning", "CAUTION": "Caution"}
+
+
+# ---------------------------------------------------------------- paths
+
+def out_path(md_rel):
+    """docs-relative Markdown path -> site-relative HTML path."""
+    if md_rel == "README.md":
+        return "docs/index.html"
+    return "docs/" + md_rel[:-3] + ".html"
+
+
+def rel_link(from_page, to_page):
+    """Relative URL from one site-relative file to another."""
+    return posixpath.relpath(to_page, posixpath.dirname(from_page) or ".")
+
+
+def root_of(page):
+    depth = page.count("/")
+    return "../" * depth if depth else "./"
+
+
+# ---------------------------------------------------------------- code blocks
+
+CODE_BLOCK = re.compile(r'<pre><code(?: class="language-(\w+)")?>(.*?)</code></pre>', re.S)
+
+
+GEXO_LANGS = {"java", "gnx", "gexo"}
+KEYWORDS = ("global void string int float bool if else true false print println while for return").split()
+TOKEN = re.compile(r'(?P<c>//[^\n]*|/\*.*?\*/)|(?P<s>"(?:\\.|[^"\\\n])*")|(?P<k>\b(?:' + "|".join(KEYWORDS) + r')\b)', re.S)
+
+
+def highlight(code):
+    """Gexo source -> HTML with muted colours for comments, strings and keywords."""
+    out, pos = [], 0
+    for m in TOKEN.finditer(code):
+        out.append(html.escape(code[pos:m.start()], quote=False))
+        out.append(f'<span class="t{m.lastgroup}">{html.escape(m.group(0), quote=False)}</span>')
+        pos = m.end()
+    out.append(html.escape(code[pos:], quote=False))
+    return "".join(out)
+
+
+def code_block_html(lang, code, after_code):
+    """Render one fenced block as preformatted text. `code` is plain text (not escaped)."""
+    code = code.rstrip(chr(10))
+    if lang == "text" and after_code:
+        return f'<p class="out-label">Output</p><pre class="output"><code>{html.escape(code, quote=False)}</code></pre>'
+    body = highlight(code) if lang in GEXO_LANGS else html.escape(code, quote=False)
+    return f'<pre><code>{body}</code></pre>'
+
+
+def render_code_blocks(body):
+    parts, pos, prev_end, prev_kind = [], 0, -1, None
+    for m in CODE_BLOCK.finditer(body):
+        lang = m.group(1)
+        between = body[max(prev_end, 0):m.start()]
+        # Output = right after a code block, or introduced by a sentence like "... prints the usage text:".
+        intro = re.sub(r"<[^>]+>", "", between).strip()
+        after_code = (prev_kind not in (None, "text") and intro == "") or (intro.endswith(":") and "print" in intro.split("\n")[-1])
+        parts.append(body[pos:m.start()])
+        # "Java:" right before a java block means real Java (comparison page), not Gexo: no Gexo colours.
+        shown = "java-real" if lang == "java" and intro.split("\n")[-1].strip() == "Java:" else lang
+        parts.append(code_block_html(shown, html.unescape(m.group(2)), after_code))
+        pos = prev_end = m.end()
+        prev_kind = lang
+    parts.append(body[pos:])
+    return "".join(parts)
+
+
+# ---------------------------------------------------------------- Markdown post-processing
+
+def github_slug(value, separator="-"):
+    value = value.strip().lower()
+    value = re.sub(r"[^\w\- ]", "", value)
+    return value.replace(" ", separator)
+
+
+def render_callouts(body):
+    def repl(m):
+        inner = m.group(1)
+        c = re.match(r"\s*<p>\[!(\w+)\]\s*", inner)
+        if not c or c.group(1).upper() not in CALLOUTS:
+            return m.group(0)
+        kind = c.group(1).upper()
+        rest = "<p>" + inner[c.end():]
+        rest = re.sub(r"^<p>\s*</p>\s*", "", rest)
+        return '<div class="callout">' + re.sub(r"^<p>", f"<p>{CALLOUTS[kind]}: ", rest.strip(), count=1) + "</div>"
+    return re.sub(r"<blockquote>(.*?)</blockquote>", repl, body, flags=re.S)
+
+
+def make_link_rewriter(md_rel, page, md_to_page):
+    def repl(m):
+        href = html.unescape(m.group(1))
+        if re.match(r"^[a-z][a-z0-9+.-]*:", href, re.I) or href.startswith("#") or href.startswith("//"):
+            return m.group(0)
+        path, _, frag = href.partition("#")
+        target = posixpath.normpath(posixpath.join(posixpath.dirname(md_rel), path))
+        if target in md_to_page:
+            new = rel_link(page, md_to_page[target])
+        else:
+            repo_path = posixpath.normpath(posixpath.join("docs", target))
+            new = BLOB_URL + repo_path
+        if frag:
+            new += "#" + frag
+        return f'href="{html.escape(new)}"'
+    return repl
+
+
+def wrap_tables(body):
+    # GitHub turns an escaped pipe (\|) inside a table cell into |, also inside code spans.
+    def repl(m):
+        return '<div class="table-wrap">' + m.group(1).replace("\\|", "|") + "</div>"
+    return re.sub(r"(<table>.*?</table>)", repl, body, flags=re.S)
+
+
+def strip_tags(s):
+    s = re.sub(r'<a class="headerlink".*?</a>', "", s)
+    return html.unescape(re.sub(r"<[^>]+>", "", s))
+
+
+def search_sections(body, title):
+    """Split rendered page HTML at h2/h3 into (heading, anchor, text) records."""
+    pieces = re.split(r'(<h[23] id="[^"]+">.*?</h[23]>)', body, flags=re.S)
+    sections, heading, anchor = [], title, ""
+    for piece in pieces:
+        h = re.match(r'<h[23] id="([^"]+)">(.*?)</h[23]>', piece, re.S)
+        if h:
+            anchor, heading = h.group(1), strip_tags(h.group(2)).strip()
+            continue
+        text = re.sub(r'<h1[^>]*>.*?</h1>', "", piece, flags=re.S)
+        text = re.sub(r'<p class="out-label">.*?</p>', "", text, flags=re.S)
+        text = re.sub(r"</(p|li|td|th|pre|div|aside|h4)>", " ", text)
+        text = re.sub(r"\s+", " ", strip_tags(text)).strip()
+        if text or anchor:
+            sections.append({"h": heading, "a": anchor, "x": text[:1200]})
+    return sections
+
+
+# ---------------------------------------------------------------- templates
+
+def read_src(name):
+    return (SRC / name).read_text(encoding="utf-8")
+
+
+def fill(template, **values):
+    for key, val in values.items():
+        template = template.replace("{{" + key + "}}", val)
+    leftover = re.findall(r"\{\{\w+\}\}", template)
+    if leftover:
+        sys.exit(f"build.py: template placeholder(s) not filled: {sorted(set(leftover))}")
+    return template
+
+
+def header_html(page):
+    root = root_of(page)
+    return fill(read_src("header.html"), root=root, repo=REPO_URL,
+                docs_href=root + "docs/index.html", ref_href=root + "docs/reference/types-and-values.html")
+
+
+def sidebar_html(page):
+    out = []
+    for name, items in SECTIONS:
+        out.append(f'<p class="nav-head">{name}</p>\n<ul>')
+        for md_rel, label in items:
+            target = out_path(md_rel)
+            current = ' aria-current="page"' if target == page else ""
+            out.append(f'<li><a href="{rel_link(page, target)}"{current}>{html.escape(label)}</a></li>')
+        out.append("</ul>")
+    return "\n".join(out)
+
+
+def pager_html(page, md_rel_current):
+    index = [m for m, _ in READING_ORDER].index(md_rel_current)
+
+    def link(i, rel, label_dir):
+        md_rel, label = READING_ORDER[i]
+        return (f'<a class="{rel}" href="{rel_link(page, out_path(md_rel))}" rel="{rel}">'
+                f'<span class="muted">{label_dir}</span> {html.escape(label)}</a>')
+    prev_ = link(index - 1, "prev", "Previous") if index > 0 else ""
+    next_ = link(index + 1, "next", "Next") if index < len(READING_ORDER) - 1 else ""
+    return f'<nav class="pager" aria-label="Previous and next page">{prev_}{next_}</nav>'
+
+
+# ---------------------------------------------------------------- build
+
+def build_page(md_rel, index, md_to_page):
+    source = (DOCS / md_rel).read_text(encoding="utf-8")
+    md = markdown.Markdown(extensions=["fenced_code", "tables", "toc", "sane_lists"], extension_configs={
+        "toc": {"slugify": github_slug, "toc_depth": "1-3"}})
+    body = md.convert(source)
+    title_m = re.search(r"<h1[^>]*>(.*?)</h1>", body, re.S)
+    title = strip_tags(title_m.group(1)).strip() if title_m else PAGES[index][1]
+
+    page = out_path(md_rel)
+    body = re.sub(r'href="([^"]*)"', make_link_rewriter(md_rel, page, md_to_page), body)
+    body = render_code_blocks(body)
+    body = render_callouts(body)
+    body = wrap_tables(body)
+
+    section = "Reference" if md_rel.startswith("reference/") else "Guide"
+    desc_m = re.search(r"</h1>\s*<p>(.*?)</p>", body, re.S)
+    desc = strip_tags(desc_m.group(1)).strip() if desc_m else title
+    doc = fill(read_src("page.html"), title=html.escape(title), description=html.escape(desc, quote=True),
+               root=root_of(page), header=header_html(page), sidebar=sidebar_html(page),
+               content=body, pager=pager_html(page, md_rel), repo=REPO_URL)
+    write(page, doc)
+    return {"t": title, "u": page, "g": section, "s": search_sections(body, title)}
+
+
+def build_landing():
+    readme = (DOCS / "README.md").read_text(encoding="utf-8")
+    m = re.search(r"```java\n(.*?)```\s*```text\n(.*?)```", readme, re.S)
+    if not m:
+        sys.exit("build.py: docs/README.md has no ```java sample followed by ```text output for the landing page")
+    intro_m = re.search(r"^Gexo is .*$", readme, re.M)
+    sample = code_block_html("java", m.group(1), False) + code_block_html("text", m.group(2), True)
+    page = "index.html"
+    doc = fill(read_src("index.html"), root="./", header=header_html(page),
+               repo=REPO_URL, sample=sample,
+               intro=html.escape(intro_m.group(0)) if intro_m else "")
+    write(page, doc)
+
+
+def write(rel, text):
+    path = SITE / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def main():
+    if not DOCS.is_dir():
+        sys.exit(f"build.py: Markdown docs folder not found at {DOCS}\n"
+                 "This site expects the gexo repository's docs/ folder at ../docs "
+                 "(the website folder must sit inside the gexo checkout).")
+    missing = [m for m, _ in PAGES if not (DOCS / m).is_file()]
+    if missing:
+        sys.exit(f"build.py: missing Markdown file(s) in {DOCS}: {', '.join(missing)}")
+
+    readme = (DOCS / "README.md").read_text(encoding="utf-8")
+    v = re.search(r"version `([^`]+)`", readme)
+    version = v.group(1) if v else "unknown"
+
+    # Remove previous output (only folders this script generates).
+    if (SITE / "docs").exists():
+        shutil.rmtree(SITE / "docs")
+    if (SITE / "assets").exists():
+        shutil.rmtree(SITE / "assets")
+    shutil.copytree(SRC / "assets", SITE / "assets")
+    if (SRC / "CNAME").exists():
+        shutil.copy2(SRC / "CNAME", SITE / "CNAME")
+    for name in ("style.css", "app.js"):
+        shutil.copy2(SRC / name, SITE / "assets" / name)
+
+    md_to_page = {m: out_path(m) for m, _ in PAGES}
+    index = [build_page(m, i, md_to_page) for i, (m, _) in enumerate(PAGES)]
+    build_landing()
+
+    data = json.dumps(index, ensure_ascii=False, separators=(",", ":"))
+    write("search-index.json", data)
+    # Same data as a script, so search also works when pages are opened from disk (file://).
+    write("search-index.js", "window.GEXO_SEARCH_INDEX=" + data + ";\n")
+    for m in SKIPPED:
+        print(f"Note: docs/{m} not found, left out of the site.")
+    print(f"Built {len(PAGES)} docs pages + index.html (Gexo {version}) into {SITE}")
+
+
+if __name__ == "__main__":
+    main()

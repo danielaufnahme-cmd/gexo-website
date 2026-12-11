@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Globals and scope · Gexo</title>
+<meta name="description" content="Scope decides where a name can be used. Gexo scopes follow braces { }.">
+<link rel="icon" type="image/png" href="../../assets/favicon.png">
+<script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a href="../../index.html" class="home"><img src="../../assets/logo.png" alt="" width="22" height="22">Gexo</a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../../docs/index.html">Guide</a>
+      <a href="../../docs/reference/types-and-values.html">Reference</a>
+      <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
+    </nav>
+    <form class="search" role="search" data-root="../../" onsubmit="return false">
+      <input type="search" class="search-input" placeholder="Search" aria-label="Search the docs" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-keyshortcuts="/">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-panel">
+        <p class="search-status" aria-live="polite"></p>
+        <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+      </div>
+    </form>
+    <button type="button" class="theme-toggle" hidden>Dark</button>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="pages" aria-label="Pages">
+<p class="nav-head">Guide</p>
+<ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../getting-started.html">Getting started</a></li>
+<li><a href="../tutorial.html">Tutorial</a></li>
+<li><a href="../compared-to-other-languages.html">Language comparison</a></li>
+<li><a href="../cli.html">Command line</a></li>
+<li><a href="../running-and-debugging.html">Running and debugging</a></li>
+<li><a href="../how-it-works.html">How it works</a></li>
+<li><a href="../roadmap-and-limits.html">Roadmap &amp; limits</a></li>
+</ul>
+<p class="nav-head">Reference</p>
+<ul>
+<li><a href="types-and-values.html">Types and values</a></li>
+<li><a href="variables.html">Variables</a></li>
+<li><a href="operators.html">Operators</a></li>
+<li><a href="control-flow.html">Control flow</a></li>
+<li><a href="functions.html">Functions</a></li>
+<li><a href="globals-and-scope.html" aria-current="page">Globals and scope</a></li>
+<li><a href="printing.html">Printing</a></li>
+<li><a href="comments.html">Comments</a></li>
+<li><a href="errors.html">Errors</a></li>
+</ul>
+</nav>
+<main id="content">
+<h1 id="globals-and-scope">Globals and scope</h1>
+<p>Scope decides where a name can be used. Gexo scopes follow braces <code>{ }</code>.</p>
+<h2 id="local-variables">Local variables</h2>
+<p>A variable declared inside a function, <code>if</code>, <code>while</code> or <code>for</code> block is local to that block. It disappears at the closing brace. Function parameters are local to their function.</p>
+<pre><code><span class="tk">void</span> f() {
+    <span class="tk">int</span> local = 1;
+    <span class="tk">println</span>(local);
+}
+f();
+<span class="tk">println</span>(local);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: Variable 'local' does not exist at line 6, column 9</code></pre>
+<p>A <code>for</code> loop has its own scope for the variable in its initialiser.</p>
+<h2 id="no-redeclaring-inside-a-function">No redeclaring inside a function</h2>
+<p>Inside a function, a block may not declare a name that is already declared in an outer block of the same function, or in its parameters. This is the same rule as in Java.</p>
+<pre><code><span class="tk">void</span> f() {
+    <span class="tk">int</span> a = 1;
+    <span class="tk">if</span> (<span class="tk">true</span>) {
+        <span class="tk">int</span> a = 2;
+    }
+}</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: Variable 'a' is already declared at line 4, column 9</code></pre>
+<p>Two separate blocks may reuse a name, because neither is inside the other.</p>
+<pre><code><span class="tk">void</span> f() {
+    <span class="tk">for</span> (<span class="tk">int</span> i = 0; i &lt; 2; i++) {
+        <span class="tk">print</span>(i);
+    }
+    <span class="tk">for</span> (<span class="tk">int</span> i = 5; i &lt; 7; i++) {
+        <span class="tk">print</span>(i);
+    }
+    <span class="tk">println</span>();
+}
+f();</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>0156</code></pre>
+<h2 id="top-level-variables">Top-level variables</h2>
+<p>A variable declared outside any function is a <strong>top-level variable</strong>. Functions defined after it can read and change it.</p>
+<pre><code><span class="tk">int</span> counter = 0;
+
+<span class="tk">void</span> bump() {
+    counter++;
+}
+
+bump();
+bump();
+<span class="tk">println</span>(counter);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>2</code></pre>
+<div class="callout"><p>Note: At the top level, an inner block may re-use the name of a top-level variable. This differs from the rule inside functions and may change.</p></div>
+<pre><code><span class="tk">int</span> a = 1;
+<span class="tk">if</span> (<span class="tk">true</span>) {
+    <span class="tk">int</span> a = 2;
+    <span class="tk">println</span>(a);
+}
+<span class="tk">println</span>(a);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>2
+1</code></pre>
+<h2 id="a-local-may-share-a-name-with-a-global">A local may share a name with a global</h2>
+<p>A local variable or parameter inside a function may have the same name as a top-level or <code>global</code> variable. Inside the function, the local one wins and the outer one is left unchanged.</p>
+<pre><code><span class="tk">global</span> <span class="tk">int</span> level = 1;
+
+<span class="tk">void</span> f() {
+    <span class="tk">int</span> level = 99;
+    <span class="tk">println</span>(level);
+}
+
+f();
+<span class="tk">println</span>(level);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>99
+1</code></pre>
+<h2 id="global">global</h2>
+<p><code>global</code> declares a variable that lives for the whole program. Unlike a normal declaration, it can appear <strong>anywhere</strong>: at the top level or inside a function.</p>
+<pre><code><span class="tk">global</span> <span class="tk">int</span> total = 0;
+<span class="tk">global</span> <span class="tk">string</span> title = <span class="ts">"Report"</span>;
+<span class="tk">println</span>(title);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Report</code></pre>
+<p>Every global exists from the start of the program with the default value of its type. The <code>= value</code> part runs when the program reaches the declaration.</p>
+<pre><code><span class="tk">void</span> setup() {
+    <span class="tk">global</span> <span class="tk">int</span> ready = 5;
+}
+
+<span class="tk">println</span>(ready);
+setup();
+<span class="tk">println</span>(ready);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>0
+5</code></pre>
+<p>Reaching the declaration again runs <code>= value</code> again:</p>
+<pre><code><span class="tk">void</span> setup(<span class="tk">int</span> n) {
+    <span class="tk">global</span> <span class="tk">int</span> last = n;
+}
+setup(1);
+setup(2);
+<span class="tk">println</span>(last);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>2</code></pre>
+<p>Rules:</p>
+<ul>
+<li>A global name must not already be declared at the top level, and the reverse.</li>
+<li>A name can be used only <strong>after</strong> its declaration in the source text. A function that mentions a global declared further down the file is an error, even though the global exists at runtime.</li>
+</ul>
+<pre><code><span class="tk">void</span> show() {
+    <span class="tk">println</span>(total);
+}
+<span class="tk">global</span> <span class="tk">int</span> total = 10;
+show();</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: Variable 'total' does not exist at line 2, column 13</code></pre>
+<pre><code><span class="tk">global</span> <span class="tk">int</span> a = 1;
+<span class="tk">int</span> a = 2;</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: Variable 'a' is already declared at line 2, column 1</code></pre>
+<p>Move the declaration above the function to fix it.</p>
+<div class="callout"><p>Tip: Use parameters and return values to pass data to and from functions. Globals are best for state that really is shared by the whole program.</p></div>
+<p>Next: <a href="printing.html">Printing</a></p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="functions.html" rel="prev"><span class="muted">Previous</span> Functions</a><a class="next" href="printing.html" rel="next"><span class="muted">Next</span> Printing</a></nav>
+<footer>
+<p>Gexo is released under the Apache License 2.0. <a href="https://github.com/danielaufnahme-cmd/Gexo">Source on GitHub</a>.</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

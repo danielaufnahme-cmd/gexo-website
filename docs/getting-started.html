@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started · Gexo</title>
+<meta name="description" content="Install Gexo, write your first program, and learn the three commands: check, build and run.">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a href="../index.html" class="home"><img src="../assets/logo.png" alt="" width="22" height="22">Gexo</a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../docs/index.html">Guide</a>
+      <a href="../docs/reference/types-and-values.html">Reference</a>
+      <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
+    </nav>
+    <form class="search" role="search" data-root="../" onsubmit="return false">
+      <input type="search" class="search-input" placeholder="Search" aria-label="Search the docs" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-keyshortcuts="/">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-panel">
+        <p class="search-status" aria-live="polite"></p>
+        <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+      </div>
+    </form>
+    <button type="button" class="theme-toggle" hidden>Dark</button>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="pages" aria-label="Pages">
+<p class="nav-head">Guide</p>
+<ul>
+<li><a href="index.html">Overview</a></li>
+<li><a href="getting-started.html" aria-current="page">Getting started</a></li>
+<li><a href="tutorial.html">Tutorial</a></li>
+<li><a href="compared-to-other-languages.html">Language comparison</a></li>
+<li><a href="cli.html">Command line</a></li>
+<li><a href="running-and-debugging.html">Running and debugging</a></li>
+<li><a href="how-it-works.html">How it works</a></li>
+<li><a href="roadmap-and-limits.html">Roadmap &amp; limits</a></li>
+</ul>
+<p class="nav-head">Reference</p>
+<ul>
+<li><a href="reference/types-and-values.html">Types and values</a></li>
+<li><a href="reference/variables.html">Variables</a></li>
+<li><a href="reference/operators.html">Operators</a></li>
+<li><a href="reference/control-flow.html">Control flow</a></li>
+<li><a href="reference/functions.html">Functions</a></li>
+<li><a href="reference/globals-and-scope.html">Globals and scope</a></li>
+<li><a href="reference/printing.html">Printing</a></li>
+<li><a href="reference/comments.html">Comments</a></li>
+<li><a href="reference/errors.html">Errors</a></li>
+</ul>
+</nav>
+<main id="content">
+<h1 id="getting-started">Getting started</h1>
+<p>Install Gexo, write your first program, and learn the three commands: <code>check</code>, <code>build</code> and <code>run</code>.</p>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>Python 3.9 or newer</li>
+<li>Git</li>
+</ul>
+<p>Gexo has no other dependencies. The compiler and the virtual machine are written in Python, so there is nothing to build.</p>
+<h2 id="install">Install</h2>
+<pre><code>git clone https://github.com/danielaufnahme-cmd/Gexo.git
+cd Gexo
+python gexo.py</code></pre>
+<p>The last command prints the usage text, which shows that everything works:</p>
+<p class="out-label">Output</p><pre class="output"><code>GEXO: no file to compile given
+Usage: python gexo.py [check|build|run] &lt;file.gx&gt;
+       python gexo.py run &lt;file.gxb&gt;</code></pre>
+<div class="callout"><p>Note: On some systems the command is <code>python3</code> instead of <code>python</code>. Use whichever starts Python 3.9 or newer.</p></div>
+<h2 id="your-first-program">Your first program</h2>
+<p>Create a file named <code>hello.gx</code>:</p>
+<pre><code><span class="tk">println</span>(<span class="ts">"Hello, Gexo!"</span>);</code></pre>
+<p>Gexo source files use the extension <code>.gx</code>. Statements outside any function run from top to bottom, so a one-line file is a complete program.</p>
+<h2 id="run-it">Run it</h2>
+<pre><code>python gexo.py run hello.gx</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Hello, Gexo!</code></pre>
+<p><code>run</code> compiles the file to bytecode and runs it on the Gexo Virtual Machine (GVM).</p>
+<h2 id="check-it">Check it</h2>
+<p><code>check</code> finds errors without running the program. It also lists the functions and global variables it found.</p>
+<pre><code>python gexo.py check hello.gx</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic check passed
+functions: {}
+global variables: {}</code></pre>
+<h2 id="build-it">Build it</h2>
+<p><code>build</code> compiles the program and saves the bytecode next to the source file.</p>
+<pre><code>python gexo.py build hello.gx</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Built hello.gxb</code></pre>
+<p>Run the saved bytecode. This skips the compile step:</p>
+<pre><code>python gexo.py run hello.gxb</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Hello, Gexo!</code></pre>
+<h2 id="a-slightly-bigger-program">A slightly bigger program</h2>
+<pre><code><span class="tk">int</span> square(<span class="tk">int</span> n) {
+    <span class="tk">return</span> n * n;
+}
+
+<span class="tk">for</span> (<span class="tk">int</span> i = 1; i &lt;= 3; i++) {
+    <span class="tk">println</span>(square(i));
+}</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>1
+4
+9</code></pre>
+<p>If you make a mistake, Gexo tells you where:</p>
+<pre><code><span class="tk">int</span> x = <span class="ts">"hello"</span>;</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: Cannot assign STRING_TYPE to variable 'x' of type INT_TYPE at line 1, column 1</code></pre>
+<h2 id="where-next">Where next</h2>
+<ul>
+<li><a href="tutorial.html">Tutorial</a> teaches the language step by step.</li>
+<li><a href="index.html#language-reference">Reference</a> describes every feature.</li>
+<li><a href="cli.html">Command line</a> lists every command and option.</li>
+</ul>
+<p>Next: <a href="tutorial.html">Tutorial</a></p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="index.html" rel="prev"><span class="muted">Previous</span> Overview</a><a class="next" href="tutorial.html" rel="next"><span class="muted">Next</span> Tutorial</a></nav>
+<footer>
+<p>Gexo is released under the Apache License 2.0. <a href="https://github.com/danielaufnahme-cmd/Gexo">Source on GitHub</a>.</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

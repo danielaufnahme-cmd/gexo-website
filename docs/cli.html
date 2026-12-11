@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Command line · Gexo</title>
+<meta name="description" content="gexo.py is the one entry point for checking, building and running Gexo programs.">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a href="../index.html" class="home"><img src="../assets/logo.png" alt="" width="22" height="22">Gexo</a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../docs/index.html">Guide</a>
+      <a href="../docs/reference/types-and-values.html">Reference</a>
+      <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
+    </nav>
+    <form class="search" role="search" data-root="../" onsubmit="return false">
+      <input type="search" class="search-input" placeholder="Search" aria-label="Search the docs" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-keyshortcuts="/">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-panel">
+        <p class="search-status" aria-live="polite"></p>
+        <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+      </div>
+    </form>
+    <button type="button" class="theme-toggle" hidden>Dark</button>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="pages" aria-label="Pages">
+<p class="nav-head">Guide</p>
+<ul>
+<li><a href="index.html">Overview</a></li>
+<li><a href="getting-started.html">Getting started</a></li>
+<li><a href="tutorial.html">Tutorial</a></li>
+<li><a href="compared-to-other-languages.html">Language comparison</a></li>
+<li><a href="cli.html" aria-current="page">Command line</a></li>
+<li><a href="running-and-debugging.html">Running and debugging</a></li>
+<li><a href="how-it-works.html">How it works</a></li>
+<li><a href="roadmap-and-limits.html">Roadmap &amp; limits</a></li>
+</ul>
+<p class="nav-head">Reference</p>
+<ul>
+<li><a href="reference/types-and-values.html">Types and values</a></li>
+<li><a href="reference/variables.html">Variables</a></li>
+<li><a href="reference/operators.html">Operators</a></li>
+<li><a href="reference/control-flow.html">Control flow</a></li>
+<li><a href="reference/functions.html">Functions</a></li>
+<li><a href="reference/globals-and-scope.html">Globals and scope</a></li>
+<li><a href="reference/printing.html">Printing</a></li>
+<li><a href="reference/comments.html">Comments</a></li>
+<li><a href="reference/errors.html">Errors</a></li>
+</ul>
+</nav>
+<main id="content">
+<h1 id="command-line">Command line</h1>
+<p><code>gexo.py</code> is the one entry point for checking, building and running Gexo programs.</p>
+<pre><code>python gexo.py [check|build|run] &lt;file.gx&gt;
+python gexo.py run &lt;file.gxb&gt;</code></pre>
+<p>Run it from the folder where you cloned Gexo, or give the full path to <code>gexo.py</code>.</p>
+<h2 id="commands">Commands</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Input</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>check</code></td>
+<td><code>file.gx</code></td>
+<td>Lexes, parses and type-checks. Prints a summary. Nothing runs.</td>
+</tr>
+<tr>
+<td><code>run</code></td>
+<td><code>file.gx</code></td>
+<td>Compiles to bytecode in memory and runs it.</td>
+</tr>
+<tr>
+<td><code>build</code></td>
+<td><code>file.gx</code></td>
+<td>Compiles and writes <code>file.gxb</code> next to the source.</td>
+</tr>
+<tr>
+<td><code>run</code></td>
+<td><code>file.gxb</code></td>
+<td>Runs saved bytecode. No compile step.</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>run</code> chooses by file name: a name ending in <code>.gxb</code> is loaded as bytecode, anything else is compiled as source.</p>
+<div class="callout"><p>Note: <code>python gexo.py file.gx</code> with no command is the same as <code>check</code>.</p></div>
+<h3 id="check">check</h3>
+<pre><code>python gexo.py check examples/hello.gx</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic check passed
+functions: {'greet': {'param_types': ['STRING_TYPE'], 'return_type': 'VOID_TYPE'}, ...
+global variables: {'language': 'STRING_TYPE', ...</code></pre>
+<p>The two summary lines list every function with its parameter and return types and every variable declared outside functions. They are long for big programs. (The lines above are shortened.) For a small program:</p>
+<pre><code>python gexo.py check add.gx</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic check passed
+functions: {'add': {'param_types': ['INT_TYPE', 'INT_TYPE'], 'return_type': 'INT_TYPE'}}
+global variables: {}</code></pre>
+<h3 id="run">run</h3>
+<pre><code>python gexo.py run add.gx</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>5</code></pre>
+<h3 id="build">build</h3>
+<pre><code>python gexo.py build add.gx</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Built add.gxb</code></pre>
+<p>The output file has the same name as the source with the extension <code>.gxb</code>. An existing file with that name is overwritten. The format is described in <a href="how-it-works.html#the-gxb-file">How it works</a>.</p>
+<pre><code>python gexo.py run add.gxb</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>5</code></pre>
+<h2 id="exit-codes">Exit codes</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td>success</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>any error, including syntax, semantic and runtime errors</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="error-messages">Error messages</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Output</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Syntax error: ...</code></td>
+<td>invalid code. See <a href="reference/errors.html">Errors</a>.</td>
+</tr>
+<tr>
+<td><code>Semantic error: ...</code></td>
+<td>rule violation.</td>
+</tr>
+<tr>
+<td><code>Runtime error: ...</code></td>
+<td>failure while running.</td>
+</tr>
+<tr>
+<td><code>GEXO: file 'x' not found</code></td>
+<td>the file does not exist</td>
+</tr>
+<tr>
+<td><code>GEXO: no file to compile given</code></td>
+<td>no arguments. Prints the usage text.</td>
+</tr>
+<tr>
+<td><code>Runtime error: 'x' is not a valid .gxb file</code></td>
+<td>the file is not Gexo bytecode</td>
+</tr>
+<tr>
+<td><code>Runtime error: 'x' has bytecode version N, but this GVM runs version 3; build it again</code></td>
+<td>the file was built by a different version</td>
+</tr>
+</tbody>
+</table></div>
+<p>If you pass a file name that does not end in <code>.gxb</code>, it is read as source code. A file named <code>b1.txt</code> that does not exist gives <code>file 'b1.txt' not found</code>.</p>
+<h2 id="running-one-stage-alone">Running one stage alone</h2>
+<p>Each stage of the compiler can be run on its own. Each one processes <code>examples/hello.gx</code> and prints what it produced. This is for people working on the compiler. See <a href="how-it-works.html">How it works</a>.</p>
+<pre><code>python compiler/lexer.py       # tokens
+python compiler/parser.py      # statements of the AST
+python compiler/semantic.py    # semantic check summary
+python compiler/codegen.py     # bytecode listing
+python gvm/gvm.py              # runs the example on the GVM</code></pre>
+<p>Run these from the repository root.</p>
+<p>Next: <a href="running-and-debugging.html">Running and debugging</a></p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="compared-to-other-languages.html" rel="prev"><span class="muted">Previous</span> Language comparison</a><a class="next" href="running-and-debugging.html" rel="next"><span class="muted">Next</span> Running and debugging</a></nav>
+<footer>
+<p>Gexo is released under the Apache License 2.0. <a href="https://github.com/danielaufnahme-cmd/Gexo">Source on GitHub</a>.</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

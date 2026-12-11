@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variables · Gexo</title>
+<meta name="description" content="A variable is a named place that holds a value of one fixed type.">
+<link rel="icon" type="image/png" href="../../assets/favicon.png">
+<script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a href="../../index.html" class="home"><img src="../../assets/logo.png" alt="" width="22" height="22">Gexo</a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../../docs/index.html">Guide</a>
+      <a href="../../docs/reference/types-and-values.html">Reference</a>
+      <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
+    </nav>
+    <form class="search" role="search" data-root="../../" onsubmit="return false">
+      <input type="search" class="search-input" placeholder="Search" aria-label="Search the docs" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-keyshortcuts="/">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-panel">
+        <p class="search-status" aria-live="polite"></p>
+        <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+      </div>
+    </form>
+    <button type="button" class="theme-toggle" hidden>Dark</button>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="pages" aria-label="Pages">
+<p class="nav-head">Guide</p>
+<ul>
+<li><a href="../index.html">Overview</a></li>
+<li><a href="../getting-started.html">Getting started</a></li>
+<li><a href="../tutorial.html">Tutorial</a></li>
+<li><a href="../compared-to-other-languages.html">Language comparison</a></li>
+<li><a href="../cli.html">Command line</a></li>
+<li><a href="../running-and-debugging.html">Running and debugging</a></li>
+<li><a href="../how-it-works.html">How it works</a></li>
+<li><a href="../roadmap-and-limits.html">Roadmap &amp; limits</a></li>
+</ul>
+<p class="nav-head">Reference</p>
+<ul>
+<li><a href="types-and-values.html">Types and values</a></li>
+<li><a href="variables.html" aria-current="page">Variables</a></li>
+<li><a href="operators.html">Operators</a></li>
+<li><a href="control-flow.html">Control flow</a></li>
+<li><a href="functions.html">Functions</a></li>
+<li><a href="globals-and-scope.html">Globals and scope</a></li>
+<li><a href="printing.html">Printing</a></li>
+<li><a href="comments.html">Comments</a></li>
+<li><a href="errors.html">Errors</a></li>
+</ul>
+</nav>
+<main id="content">
+<h1 id="variables">Variables</h1>
+<p>A variable is a named place that holds a value of one fixed type.</p>
+<h2 id="declaring">Declaring</h2>
+<p>Write the type, the name, and optionally <code>= value</code>. End with a semicolon.</p>
+<pre><code><span class="tk">int</span> age = 14;
+<span class="tk">float</span> height = 1.80;
+<span class="tk">string</span> name = <span class="ts">"Daniel"</span>;
+<span class="tk">bool</span> active = <span class="tk">true</span>;
+<span class="tk">println</span>(name);
+<span class="tk">println</span>(age);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Daniel
+14</code></pre>
+<p>A declaration without a value gives the variable the default for its type (<code>0</code>, <code>0.0</code>, <code>""</code>, <code>false</code>):</p>
+<pre><code><span class="tk">int</span> count;
+<span class="tk">println</span>(count);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>0</code></pre>
+<p>The initial value can be any expression of the right type:</p>
+<pre><code><span class="tk">int</span> a = 3;
+<span class="tk">int</span> b = a * 2 + 1;
+<span class="tk">println</span>(b);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>7</code></pre>
+<h2 id="assigning">Assigning</h2>
+<p>Use <code>=</code> to give an existing variable a new value. The type must match the variable's declared type.</p>
+<pre><code><span class="tk">int</span> x = 1;
+x = 5;
+<span class="tk">println</span>(x);
+x = <span class="ts">"five"</span>;</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: Cannot assign STRING_TYPE to variable 'x' of type INT_TYPE at line 4, column 1</code></pre>
+<h2 id="compound-assignment">Compound assignment</h2>
+<p><code>+=</code>, <code>-=</code>, <code>*=</code> and <code>/=</code> change a variable using its own value. <code>x += 3;</code> means <code>x = x + 3;</code>.</p>
+<pre><code><span class="tk">int</span> n = 10;
+n += 5;
+n -= 3;
+n *= 2;
+n /= 4;
+<span class="tk">println</span>(n);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>6</code></pre>
+<p><code>+=</code> also works on strings:</p>
+<pre><code><span class="tk">string</span> s = <span class="ts">"Geo"</span>;
+s += <span class="ts">"nex"</span>;
+<span class="tk">println</span>(s);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Gexo</code></pre>
+<div class="callout"><p>Important: The value on the right must have the <strong>same type</strong> as the variable. Because <code>int</code> does not convert to <code>float</code>, <code>float f = 1.5; f += 1;</code> is an error. Write <code>f += 1.0;</code> instead.</p></div>
+<pre><code><span class="tk">float</span> f = 1.5;
+f += 1;</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: Operator 'PLUS_EQUALS' cannot assign INT_TYPE to 'f' of type FLOAT_TYPE at line 2, column 1</code></pre>
+<pre><code><span class="tk">float</span> f = 1.5;
+f += 1.0;
+<span class="tk">println</span>(f);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>2.5</code></pre>
+<h2 id="increment-and-decrement">Increment and decrement</h2>
+<p><code>x++</code> and <code>x--</code> add or subtract 1. They work on <code>int</code> and <code>float</code> variables. They are statements, not expressions, so you cannot write <code>println(x++);</code>.</p>
+<pre><code><span class="tk">int</span> i = 0;
+i++;
+i++;
+i--;
+<span class="tk">println</span>(i);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>1</code></pre>
+<pre><code><span class="tk">bool</span> b = <span class="tk">true</span>;
+b++;</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: Increment operator 'PLUS_PLUS' requires INT_TYPE or FLOAT_TYPE, but 'b' is BOOL_TYPE at line 2, column 1</code></pre>
+<h2 id="names">Names</h2>
+<p>A variable must be declared before it is used. Each name can be declared once in the same scope. The rules for where a name is visible are on the <a href="globals-and-scope.html">Globals and scope</a> page.</p>
+<pre><code><span class="tk">int</span> x = 5;
+<span class="tk">int</span> x = 6;</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: Variable 'x' is already declared at line 2, column 1</code></pre>
+<pre><code>y = 5;</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Semantic error: Variable 'y' does not exist at line 1, column 1</code></pre>
+<p>Names cannot be keywords such as <code>int</code>, <code>if</code>, <code>print</code> or <code>println</code>.</p>
+<p>Next: <a href="operators.html">Operators</a></p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="types-and-values.html" rel="prev"><span class="muted">Previous</span> Types and values</a><a class="next" href="operators.html" rel="next"><span class="muted">Next</span> Operators</a></nav>
+<footer>
+<p>Gexo is released under the Apache License 2.0. <a href="https://github.com/danielaufnahme-cmd/Gexo">Source on GitHub</a>.</p>
+</footer>
+</main>
+</div>
+</body>
+</html>
