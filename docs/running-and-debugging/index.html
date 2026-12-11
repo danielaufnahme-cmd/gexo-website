@@ -174,16 +174,13 @@ python -c "import gexo; from compiler.codegen import disassemble; print(disassem
 <pre><code><span class="tk">int</span> x = 2 + 3;
 <span class="tk">println</span>(x);</code></pre>
 <p class="out-label">Output</p><pre class="output"><code>&lt;main&gt;():
-    0: (PUSH, 0)
-    1: (STORE_GLOBAL, 'x')
-    2: (PUSH, 2)
-    3: (PUSH, 3)
-    4: (ADD)
-    5: (STORE_GLOBAL, 'x')
-    6: (LOAD_GLOBAL, 'x')
-    7: (PRINTLN)
-    8: (HALT)</code></pre>
-<p>The first two lines set every global to its default value before the program starts. See <a href="../how-it-works/">How it works</a> for what each instruction does.</p>
+  registers: 2 (r0=x)
+    0: (LOAD_CONST, (0, 0))
+    1: (LOAD_CONST, (1, 2))
+    2: (ADD_INT_K, (0, 1, 3))
+    3: (PRINTLN, 0)
+    4: (HALT)</code></pre>
+<p>The GVM is a register machine: <code>r0</code> is the variable <code>x</code>, <code>r1</code> is a temporary. The first line sets the global <code>x</code> to its default value before the program starts. <code>ADD_INT_K 0, 1, 3</code> means "r0 = r1 + 3, as whole numbers". See <a href="https://github.com/danielaufnahme-cmd/Gexo/blob/main/docs/language/bytecode.md">Gexo bytecode</a> for every instruction.</p>
 <p>Each stage of the compiler can also be run on its own to see its output. See <a href="../cli/#running-one-stage-alone">Running one stage alone</a>.</p>
 <p>Next: <a href="../how-it-works/">How it works</a></p>
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../cli/" rel="prev"><span class="muted">Previous</span> Command line</a><a class="next" href="../how-it-works/" rel="next"><span class="muted">Next</span> How it works</a></nav>

@@ -108,37 +108,98 @@ COMMA       ','    line 1 col 14
 <p>Because this stage runs before anything executes, type mistakes are found before the program starts. That is what makes Gexo statically typed.</p>
 <h2 id="4-code-generation">4. Code generation</h2>
 <p>The code generator turns the checked AST into <strong>bytecode</strong>: a flat list of small instructions for each function. The top-level statements become a function named <code>&lt;main&gt;</code>. The <code>&lt;</code> and <code>&gt;</code> make sure it can never clash with a Gexo function, because Gexo names can't contain them.</p>
-<p>For the program above, the generated code is (shown in a simplified form; <code>RETURN</code> really carries a flag, <code>True</code> when it returns a value, and <code>CALL</code> carries the pair <code>('add', 2)</code>):</p>
-<pre><code>add(a, b):
-    0: LOAD_LOCAL a
-    1: LOAD_LOCAL b
-    2: ADD
-    3: RETURN
+<p>Each function gets numbered <strong>registers</strong> (<code>r0</code>, <code>r1</code>, ...): first its parameters and variables, then temporaries. The code generator also knows every type, so it picks a typed instruction: <code>ADD_INT</code> for two ints, <code>ADD_FLOAT</code> for floats, <code>CONCAT</code> for strings. For the program above, the generated code is (shown as <code>python compiler/codegen.py file.gx</code> prints it):</p>
+<p class="out-label">Output</p><pre class="output"><code>add(a, b):
+  registers: 3 (r0=a, r1=b)
+    0: (ADD_INT, [2, 0, 1])          r2 = r0 + r1
+    1: (RETURN, 2)                   return r2
 &lt;main&gt;():
-    0: PUSH 2
-    1: PUSH 3
-    2: CALL add, 2
-    3: PRINTLN
-    4: HALT</code></pre>
+  registers: 2
+    0: (LOAD_CONST, [0, 2])          r0 = 2
+    1: (LOAD_CONST, [1, 3])          r1 = 3
+    2: (CALL, ['add', 0, 2, 0])      r0 = add(r0, r1)
+    3: (PRINTLN, 0)                  println(r0)
+    4: (HALT)</code></pre>
 <h2 id="5-the-gvm">5. The GVM</h2>
-<p>The Gexo Virtual Machine (GVM) runs bytecode. It is a <strong>stack machine</strong> with call frames: instructions take their inputs from a stack and push their result back. <code>PUSH 2</code>, <code>PUSH 3</code> puts both numbers on the stack. <code>CALL add, 2</code> makes a new frame, moves two values into the parameters <code>a</code> and <code>b</code>, and runs <code>add</code>. <code>ADD</code> takes the top two values and pushes their sum. <code>RETURN</code> returns to the caller with the result on the stack, and <code>PRINTLN</code> prints it.</p>
-<p>The GVM raises the <code>Runtime error</code>s: division by zero and call depth above 1000.</p>
-<p>The compiler is written in Python, the GVM in Rust. <code>gexo run file.gx</code> compiles in Python and hands the bytecode to the GVM program <code>gvm</code>. Before running, the GVM turns every name into a number: variables become numbered slots and calls point straight at the function, so the main loop never looks up a name. That makes it about 50 times faster than the first GVM, which was written in Python.</p>
+<p>The Gexo Virtual Machine (GVM) runs bytecode. It is a <strong>register machine</strong> with call frames, like Lua's: an instruction reads and writes numbered registers directly. <code>LOAD_CONST</code> puts 2 and 3 into registers 0 and 1. <code>CALL add</code> makes those two registers the first registers of <code>add</code>, so they already are its parameters <code>a</code> and <code>b</code>. <code>ADD_INT</code> adds two registers into a third, <code>RETURN</code> hands the result back into the caller's register 0, and <code>PRINTLN</code> prints it.</p>
+<p>The GVM raises the <code>Runtime error</code>s: division by zero, integer overflow and call depth above 1000.</p>
+<p>The compiler is written in Python, the GVM in Rust. <code>gexo run file.gx</code> compiles in Python and hands the bytecode to the GVM program <code>gvm</code>. Before running, the GVM turns every name into a number (calls point straight at the function), checks every register and jump, and proves that every typed instruction gets the right type. Then its main loop needs no name lookups, no bounds checks and no type checks.</p>
+<p>Why it is fast:</p>
+<ul>
+<li><strong>Registers instead of a stack.</strong> <code>x = x + 1</code> is one instruction (<code>ADD_INT_K [x, x, 1]</code>) instead of four pushes and pops.</li>
+<li><strong>Typed instructions.</strong> <code>ADD_INT</code> only adds two ints; the GVM never has to find out what kind of <code>+</code> it is.</li>
+<li><strong>Combined instructions</strong> for common pairs: compare-and-jump (<code>if (i &lt; 10)</code>), count-and-jump at the end of a <code>for</code> loop, maths with a constant (<code>x * 2</code>, <code>s += "ab"</code>).</li>
+<li><strong>No copying on calls.</strong> Arguments are computed straight into the registers the called function uses as its parameters.</li>
+<li><strong>Strings grow in place.</strong> <code>s += "x"</code> adds to the end of <code>s</code> when nothing else uses that string.</li>
+</ul>
+<p>Timing (<code>python gvm/bench/run.py --python</code>, AMD Ryzen 9 7900X, best of several runs):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Benchmark (<code>gvm/bench/</code>)</th>
+<th>First Rust GVM (stack)</th>
+<th>Rust GVM now</th>
+<th>Python 3.14</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fib</code>: <code>fib(32)</code>, 7 million calls</td>
+<td>0.26 s</td>
+<td>0.075 s</td>
+<td>0.17 s</td>
+</tr>
+<tr>
+<td><code>loops</code>: 50 million loop rounds with <code>%</code> and <code>+</code></td>
+<td>2.44 s</td>
+<td>0.33 s</td>
+<td>2.07 s</td>
+</tr>
+<tr>
+<td><code>floats</code>: 10 million rounds of float maths</td>
+<td>1.32 s</td>
+<td>0.21 s</td>
+<td>1.01 s</td>
+</tr>
+<tr>
+<td><code>strings</code>: 10 million <code>s += "ab"</code></td>
+<td>0.49 s</td>
+<td>0.076 s</td>
+<td>0.21 s</td>
+</tr>
+<tr>
+<td><code>calls</code>: 10 million small calls</td>
+<td>0.72 s</td>
+<td>0.12 s</td>
+<td>0.39 s</td>
+</tr>
+<tr>
+<td><code>globals</code>: 20 million rounds in top-level code</td>
+<td>1.30 s</td>
+<td>0.19 s</td>
+<td>1.56 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>So the GVM is now 3 to 7 times faster than the first Rust GVM, 2 to 8 times faster than the same program written in Python, and a few hundred times faster than the very first GVM, which was written in Python.</p>
 <p>Values are numbers, booleans and strings, and Rust frees a string as soon as nothing uses it, so Gexo needs no garbage collector yet.</p>
 <p>Full instruction list, argument formats and translation rules: <a href="https://github.com/danielaufnahme-cmd/Gexo/blob/main/docs/language/bytecode.md">Gexo bytecode</a>.</p>
 <h2 id="the-gxb-file">The .gxb file</h2>
 <p><code>gexo build file.gx</code> writes <code>file.gxb</code>. It is a JSON text file. For <code>println("Hello, Gexo!");</code> it contains:</p>
 <pre><code>{
  "format": "gxb",
- "version": 2,
+ "version": 4,
  "functions": {
   "&lt;main&gt;": {
    "params": [],
+   "locals": [],
+   "registers": 1,
    "code": [
-    ["PUSH", "Hello, Gexo!"],
-    ["PRINTLN", null],
+    ["LOAD_CONST", [0, "Hello, Gexo!"]],
+    ["PRINTLN", 0],
     ["HALT", null]
-   ]
+   ],
+   "globals": 0
   }
  }
 }</code></pre>
@@ -157,15 +218,15 @@ COMMA       ','    line 1 col 14
 </tr>
 <tr>
 <td><code>version</code></td>
-<td>the bytecode version, currently <code>1</code>. A different number is rejected.</td>
+<td>the bytecode version, currently <code>4</code>. A different number is rejected.</td>
 </tr>
 <tr>
 <td><code>functions</code></td>
-<td>maps each function name to its <code>params</code> and its <code>code</code>.</td>
+<td>maps each function name to its <code>params</code>, <code>locals</code> (names of the first registers), number of <code>registers</code> and its <code>code</code>. <code>&lt;main&gt;</code> also says how many <code>globals</code> it has.</td>
 </tr>
 <tr>
 <td><code>code</code></td>
-<td>a list of <code>[instruction, argument]</code> pairs. The argument is <code>null</code> when unused.</td>
+<td>a list of <code>[instruction, argument]</code> pairs. The argument is <code>null</code> when unused, a register number, or a list.</td>
 </tr>
 </tbody>
 </table></div>
