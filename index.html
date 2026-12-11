@@ -10,17 +10,18 @@
 <link rel="stylesheet" href="./assets/style.css">
 <script src="./assets/app.js" defer></script>
 </head>
-<body>
+<body class="landing">
 <header class="top">
   <div class="top-inner">
-    <a href="./index.html" class="home"><img src="./assets/logo.png" alt="" width="22" height="22">Gexo</a>
+    <a href="./" class="home"><img src="./assets/logo.png" alt="" width="26" height="26">Gexo</a>
     <nav class="top-nav" aria-label="Main">
-      <a href="./docs/index.html">Guide</a>
-      <a href="./docs/reference/types-and-values.html">Reference</a>
+      <a href="./docs/">Docs</a>
+      <a href="./docs/tutorial/">Tutorial</a>
+      <a href="./docs/reference/types-and-values/">Reference</a>
       <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
     </nav>
     <form class="search" role="search" data-root="./" onsubmit="return false">
-      <input type="search" class="search-input" placeholder="Search" aria-label="Search the docs" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-keyshortcuts="/">
+      <input type="search" class="search-input" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-keyshortcuts="/">
       <kbd class="search-key" aria-hidden="true">/</kbd>
       <div class="search-panel">
         <p class="search-status" aria-live="polite"></p>
@@ -31,28 +32,110 @@
   </div>
 </header>
 
-<main id="content" class="landing">
-<h1 class="brand"><img src="./assets/logo.png" alt="" width="40" height="40">Gexo</h1>
-<p>Gexo is a statically typed hobby language with a simple, readable syntax. Programs are compiled to bytecode and run on the Gexo Virtual Machine (GVM). The compiler and GVM are written in Python.</p>
-<p class="muted">A small example</p>
-<pre><code><span class="tk">int</span> square(<span class="tk">int</span> n) {
-    <span class="tk">return</span> n * n;
+<main id="content">
+
+<section class="hero">
+  <div class="wrap hero-inner">
+    <div class="hero-text">
+      <h1 class="hero-title"><img src="./assets/logo.png" alt="" width="72" height="72">Gexo</h1>
+      <p class="hero-tagline">Python's readability, with Java's and C++'s structure: fixed types, braces and semicolons.</p>
+      <p class="hero-intro">Gexo is a statically typed hobby language with a simple, readable syntax. Programs are compiled to bytecode and run on the Gexo Virtual Machine (GVM). The compiler and GVM are written in Python.</p>
+      <p class="hero-actions">
+        <a class="button button-main" href="./docs/getting-started/">Get started</a>
+        <a class="button button-outline" href="./docs/">Read the docs</a>
+      </p>
+      <p class="hero-version">Version 0.1.0-alpha</p>
+    </div>
+    <figure class="hero-code" aria-label="Example Gexo program and its output">
+      <figcaption>Functions and recursion</figcaption>
+      <pre><code><span class="tk">int</span> factorial(<span class="tk">int</span> n) {
+    <span class="tk">if</span> (n &lt;= 1) {
+        <span class="tk">return</span> 1;
+    }
+    <span class="tk">return</span> n * factorial(n - 1);
 }
 
-<span class="tk">for</span> (<span class="tk">int</span> i = 1; i &lt;= 3; i++) {
-    <span class="tk">println</span>(square(i));
-}</code></pre><p class="out-label">Output</p><pre class="output"><code>1
-4
-9</code></pre>
-<ul class="plain-links">
-<li><a href="./docs/getting-started.html">Getting started</a></li>
-<li><a href="./docs/tutorial.html">Tutorial</a></li>
-<li><a href="./docs/reference/types-and-values.html">Reference</a></li>
-<li><a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a></li>
-</ul>
-<footer>
-<p>Gexo is released under the Apache License 2.0.</p>
-</footer>
+<span class="tk">int</span> fib(<span class="tk">int</span> n) {
+    <span class="tk">if</span> (n &lt; 2) {
+        <span class="tk">return</span> n;
+    }
+    <span class="tk">return</span> fib(n - 1) + fib(n - 2);
+}
+
+<span class="tk">println</span>(factorial(10));
+<span class="tk">println</span>(fib(15));</code></pre><p class="out-label">Output</p><pre class="output"><code>3628800
+610</code></pre>
+    </figure>
+  </div>
+</section>
+
+<section class="install" aria-labelledby="install-title">
+  <div class="wrap install-inner">
+    <div class="install-text">
+      <h2 id="install-title">Install</h2>
+      <p>Copy the two commands for your system and run them in a terminal. The first downloads Gexo, the second sets up the <code>gexo</code> command.</p>
+      <p><a href="./docs/getting-started/#install">Install details in Getting started</a></p>
+    </div>
+    <div class="install-cmds"><div class="os-tabs"><div class="os-tablist" role="tablist" aria-label="Operating system" hidden><button type="button" role="tab" data-os="macos">macOS</button><button type="button" role="tab" data-os="linux">Linux</button><button type="button" role="tab" data-os="windows">Windows</button></div><div class="os-panel" role="tabpanel" data-os="macos"><p class="os-label">macOS</p><div class="cmd"><pre><code>git clone https://github.com/danielaufnahme-cmd/Gexo.git &amp;&amp; cd Gexo
+./install.sh</code></pre></div></div><div class="os-panel" role="tabpanel" data-os="linux"><p class="os-label">Linux</p><div class="cmd"><pre><code>git clone https://github.com/danielaufnahme-cmd/Gexo.git &amp;&amp; cd Gexo
+./install.sh</code></pre></div></div><div class="os-panel" role="tabpanel" data-os="windows"><p class="os-label">Windows</p><div class="cmd"><pre><code>git clone https://github.com/danielaufnahme-cmd/Gexo.git; cd Gexo
+powershell -ExecutionPolicy Bypass -File install.ps1</code></pre></div></div></div></div>
+  </div>
+</section>
+
+<section class="paths" aria-label="Where to go next">
+  <div class="wrap paths-grid">
+    <div class="path">
+      <h2>Get started</h2>
+      <p>Install Gexo, write your first program, and learn the three commands: <code>check</code>, <code>build</code> and <code>run</code>. You need Python 3.9 or newer and Git.</p>
+      <a href="./docs/getting-started/">Getting started</a>
+    </div>
+    <div class="path">
+      <h2>Learn</h2>
+      <p>A guided tour of Gexo. You build small programs and learn one idea at a time.</p>
+      <a href="./docs/tutorial/">Tutorial</a>
+    </div>
+    <div class="path">
+      <h2>Reference</h2>
+      <p>One page per topic: types, variables, operators, control flow, functions and more. Each page is short and has examples with real output.</p>
+      <a href="./docs/reference/types-and-values/">Language reference</a>
+    </div>
+    <div class="path">
+      <h2>Source and devlog</h2>
+      <p>The compiler and the GVM are written in Python. The code is on GitHub, with a devlog of what was worked on, day by day.</p>
+      <a href="https://github.com/danielaufnahme-cmd/Gexo">Gexo on GitHub</a>
+      <a href="https://github.com/danielaufnahme-cmd/Gexo/tree/main/docs/devlog">Devlog</a>
+    </div>
+  </div>
+</section>
+
+<section class="why">
+  <div class="wrap">
+    <h2 class="why-title">Why Gexo</h2>
+    <div class="why-grid">
+      <div>
+        <h3>Statically typed</h3>
+        <p>Every variable is declared with its type: <code>int</code>, <code>float</code>, <code>string</code> or <code>bool</code>. A condition must be a <code>bool</code>, so <code>if (5)</code> is an error.</p>
+      </div>
+      <div>
+        <h3>Errors before it runs</h3>
+        <p>Syntax and semantic errors are found before the program starts, and most messages give the line and column. <code>check</code> finds errors without running the program.</p>
+      </div>
+      <div>
+        <h3>Bytecode on the GVM</h3>
+        <p>Like Java, the compiler turns a <code>.gx</code> file into bytecode and the Gexo Virtual Machine runs it. Save it as a <code>.gxb</code> file with <code>build</code>, or compile and run in one step with <code>run</code>.</p>
+      </div>
+    </div>
+    <p class="why-more"><a href="./docs/compared-to-other-languages/">Gexo compared to Python, Java and C++</a></p>
+  </div>
+</section>
+
 </main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Gexo is released under the Apache License 2.0. <a href="https://github.com/danielaufnahme-cmd/Gexo">Source on GitHub</a>.</p>
+    <p>Version 0.1.0-alpha. Gexo was called Geonex until December 2026.</p>
+  </div>
+</footer>
 </body>
 </html>

@@ -10,22 +10,93 @@
 <link rel="stylesheet" href="{{root}}assets/style.css">
 <script src="{{root}}assets/app.js" defer></script>
 </head>
-<body>
+<body class="landing">
 {{header}}
-<main id="content" class="landing">
-<h1 class="brand"><img src="{{root}}assets/logo.png" alt="" width="40" height="40">Gexo</h1>
-<p>{{intro}}</p>
-<p class="muted">A small example</p>
-{{sample}}
-<ul class="plain-links">
-<li><a href="{{root}}docs/getting-started.html">Getting started</a></li>
-<li><a href="{{root}}docs/tutorial.html">Tutorial</a></li>
-<li><a href="{{root}}docs/reference/types-and-values.html">Reference</a></li>
-<li><a href="{{repo}}">GitHub</a></li>
-</ul>
-<footer>
-<p>Gexo is released under the Apache License 2.0.</p>
-</footer>
+<main id="content">
+
+<section class="hero">
+  <div class="wrap hero-inner">
+    <div class="hero-text">
+      <h1 class="hero-title"><img src="{{root}}assets/logo.png" alt="" width="72" height="72">Gexo</h1>
+      <p class="hero-tagline">Python's readability, with Java's and C++'s structure: fixed types, braces and semicolons.</p>
+      <p class="hero-intro">{{intro}}</p>
+      <p class="hero-actions">
+        <a class="button button-main" href="{{root}}docs/getting-started/">Get started</a>
+        <a class="button button-outline" href="{{root}}docs/">Read the docs</a>
+      </p>
+      <p class="hero-version">Version {{version}}</p>
+    </div>
+    <figure class="hero-code" aria-label="Example Gexo program and its output">
+      <figcaption>Functions and recursion</figcaption>
+      {{sample}}
+    </figure>
+  </div>
+</section>
+
+<section class="install" aria-labelledby="install-title">
+  <div class="wrap install-inner">
+    <div class="install-text">
+      <h2 id="install-title">Install</h2>
+      <p>Copy the two commands for your system and run them in a terminal. The first downloads Gexo, the second sets up the <code>gexo</code> command.</p>
+      <p><a href="{{root}}docs/getting-started/#install">Install details in Getting started</a></p>
+    </div>
+    <div class="install-cmds">{{install}}</div>
+  </div>
+</section>
+
+<section class="paths" aria-label="Where to go next">
+  <div class="wrap paths-grid">
+    <div class="path">
+      <h2>Get started</h2>
+      <p>Install Gexo, write your first program, and learn the three commands: <code>check</code>, <code>build</code> and <code>run</code>. You need Python 3.9 or newer and Git.</p>
+      <a href="{{root}}docs/getting-started/">Getting started</a>
+    </div>
+    <div class="path">
+      <h2>Learn</h2>
+      <p>A guided tour of Gexo. You build small programs and learn one idea at a time.</p>
+      <a href="{{root}}docs/tutorial/">Tutorial</a>
+    </div>
+    <div class="path">
+      <h2>Reference</h2>
+      <p>One page per topic: types, variables, operators, control flow, functions and more. Each page is short and has examples with real output.</p>
+      <a href="{{root}}docs/reference/types-and-values/">Language reference</a>
+    </div>
+    <div class="path">
+      <h2>Source and devlog</h2>
+      <p>The compiler and the GVM are written in Python. The code is on GitHub, with a devlog of what was worked on, day by day.</p>
+      <a href="{{repo}}">Gexo on GitHub</a>
+      <a href="{{repo}}/tree/main/docs/devlog">Devlog</a>
+    </div>
+  </div>
+</section>
+
+<section class="why">
+  <div class="wrap">
+    <h2 class="why-title">Why Gexo</h2>
+    <div class="why-grid">
+      <div>
+        <h3>Statically typed</h3>
+        <p>Every variable is declared with its type: <code>int</code>, <code>float</code>, <code>string</code> or <code>bool</code>. A condition must be a <code>bool</code>, so <code>if (5)</code> is an error.</p>
+      </div>
+      <div>
+        <h3>Errors before it runs</h3>
+        <p>Syntax and semantic errors are found before the program starts, and most messages give the line and column. <code>check</code> finds errors without running the program.</p>
+      </div>
+      <div>
+        <h3>Bytecode on the GVM</h3>
+        <p>Like Java, the compiler turns a <code>.gx</code> file into bytecode and the Gexo Virtual Machine runs it. Save it as a <code>.gxb</code> file with <code>build</code>, or compile and run in one step with <code>run</code>.</p>
+      </div>
+    </div>
+    <p class="why-more"><a href="{{root}}docs/compared-to-other-languages/">Gexo compared to Python, Java and C++</a></p>
+  </div>
+</section>
+
 </main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Gexo is released under the Apache License 2.0. <a href="{{repo}}">Source on GitHub</a>.</p>
+    <p>Version {{version}}. Gexo was called Geonex until December 2026.</p>
+  </div>
+</footer>
 </body>
 </html>

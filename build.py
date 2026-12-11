@@ -7,7 +7,7 @@ Run from anywhere:
 
     uv run --with markdown python build.py
 
-Output (next to this file): index.html, docs/**/*.html, assets/,
+Output (next to this file): index.html, docs/**/index.html, assets/,
 search-index.json and search-index.js.
 """
 
@@ -67,15 +67,24 @@ CALLOUTS = {"NOTE": "Note", "TIP": "Tip", "IMPORTANT": "Important", "WARNING": "
 # ---------------------------------------------------------------- paths
 
 def out_path(md_rel):
-    """docs-relative Markdown path -> site-relative HTML path."""
+    """docs-relative Markdown path -> site-relative HTML file. Every page is a folder with
+    an index.html, so its URL is the folder: docs/tutorial/index.html -> /docs/tutorial/."""
     if md_rel == "README.md":
         return "docs/index.html"
-    return "docs/" + md_rel[:-3] + ".html"
+    return "docs/" + md_rel[:-3] + "/index.html"
+
+
+def url_of(page):
+    """Site-relative file -> its clean URL path (no index.html)."""
+    return page[:-len("index.html")] if page.endswith("index.html") else page
 
 
 def rel_link(from_page, to_page):
-    """Relative URL from one site-relative file to another."""
-    return posixpath.relpath(to_page, posixpath.dirname(from_page) or ".")
+    """Relative clean URL from one site-relative file to another ("../tutorial/", never index.html)."""
+    rel = posixpath.relpath(to_page, posixpath.dirname(from_page) or ".")
+    if rel == "index.html" or rel.endswith("/index.html"):
+        rel = rel[:-len("index.html")] or "./"
+    return rel
 
 
 def root_of(page):
@@ -89,6 +98,7 @@ CODE_BLOCK = re.compile(r'<pre><code(?: class="language-(\w+)")?>(.*?)</code></p
 
 
 GEXO_LANGS = {"java", "gnx", "gexo"}
+SHELL_LANGS = {"sh", "bash", "shell", "console", "powershell", "ps1", "pwsh", "bat", "cmd"}
 KEYWORDS = ("global void string int float bool if else true false print println while for return").split()
 TOKEN = re.compile(r'(?P<c>//[^\n]*|/\*.*?\*/)|(?P<s>"(?:\\.|[^"\\\n])*")|(?P<k>\b(?:' + "|".join(KEYWORDS) + r')\b)', re.S)
 
@@ -110,7 +120,65 @@ def code_block_html(lang, code, after_code):
     if lang == "text" and after_code:
         return f'<p class="out-label">Output</p><pre class="output"><code>{html.escape(code, quote=False)}</code></pre>'
     body = highlight(code) if lang in GEXO_LANGS else html.escape(code, quote=False)
+    if lang in SHELL_LANGS:
+        # Shell commands get a Copy button (added by app.js).
+        return f'<div class="cmd"><pre><code>{body}</code></pre></div>'
     return f'<pre><code>{body}</code></pre>'
+
+
+# ---------------------------------------------------------------- OS tabs (macOS | Linux | Windows)
+
+OS_NAMES = {"macOS": "macos", "Linux": "linux", "Windows": "windows"}
+OS_HEADING = re.compile(r'<h3 id="([^"]+)">(macOS|Linux|Windows)</h3>')
+
+
+def os_tabs_html(panels):
+    """panels: [(os_key, label, inner_html)]. Without JS all panels show, stacked, each with its label."""
+    tabs = "".join(f'<button type="button" role="tab" data-os="{key}">{label}</button>' for key, label, _ in panels)
+    body = "".join(f'<div class="os-panel" role="tabpanel" data-os="{key}">{inner}</div>' for key, _, inner in panels)
+    return f'<div class="os-tabs"><div class="os-tablist" role="tablist" aria-label="Operating system" hidden>{tabs}</div>{body}</div>'
+
+
+def render_os_tabs(body):
+    """Turn consecutive '### macOS' / '### Linux' / '### Windows' sections into one tab group."""
+    next_heading = re.compile(r"<h[1-6][ >]")
+    spans = []  # (start, end, label) of each OS section; it ends at the next heading
+    for h in OS_HEADING.finditer(body):
+        nxt = next_heading.search(body, h.end())
+        spans.append((h.start(), nxt.start() if nxt else len(body), h.group(2)))
+    groups = []
+    for span in spans:
+        if groups and groups[-1][-1][1] == span[0]:
+            groups[-1].append(span)
+        else:
+            groups.append([span])
+    out, pos = [], 0
+    for group in groups:
+        if len(group) < 2:
+            continue
+        # The last section ends after its first code block: text below it (before the next
+        # heading) is about all systems, so it stays outside the tabs.
+        last_start, last_end, last_label = group[-1]
+        block = re.compile(r'</pre>(?:</div>)?').search(body, last_start, last_end)
+        if block:
+            group[-1] = (last_start, block.end(), last_label)
+        out.append(body[pos:group[0][0]])
+        out.append(os_tabs_html([(OS_NAMES[label], label, body[a:b]) for a, b, label in group]))
+        pos = group[-1][1]
+    out.append(body[pos:])
+    return "".join(out)
+
+
+def install_commands():
+    """[(os_key, label, lang, code)] from the '### macOS/Linux/Windows' parts of the Install section, or []."""
+    text = (DOCS / "getting-started.md").read_text(encoding="utf-8")
+    m = re.search(r"^## Install\n(.*?)(?=^## |\Z)", text, re.S | re.M)
+    found = []
+    for label, key in OS_NAMES.items():
+        c = re.search(r"^### " + label + r"\s*\n.*?```(\w+)\n(.*?)```", m.group(1) if m else "", re.S | re.M)
+        if c:
+            found.append((key, label, c.group(1), c.group(2)))
+    return found if len(found) == len(OS_NAMES) else []
 
 
 def render_code_blocks(body):
@@ -218,7 +286,7 @@ def fill(template, **values):
 def header_html(page):
     root = root_of(page)
     return fill(read_src("header.html"), root=root, repo=REPO_URL,
-                docs_href=root + "docs/index.html", ref_href=root + "docs/reference/types-and-values.html")
+                docs_href=root + "docs/", tut_href=root + "docs/tutorial/", ref_href=root + "docs/reference/types-and-values/")
 
 
 def sidebar_html(page):
@@ -258,6 +326,7 @@ def build_page(md_rel, index, md_to_page):
     page = out_path(md_rel)
     body = re.sub(r'href="([^"]*)"', make_link_rewriter(md_rel, page, md_to_page), body)
     body = render_code_blocks(body)
+    body = render_os_tabs(body)
     body = render_callouts(body)
     body = wrap_tables(body)
 
@@ -268,19 +337,28 @@ def build_page(md_rel, index, md_to_page):
                root=root_of(page), header=header_html(page), sidebar=sidebar_html(page),
                content=body, pager=pager_html(page, md_rel), repo=REPO_URL)
     write(page, doc)
-    return {"t": title, "u": page, "g": section, "s": search_sections(body, title)}
+    return {"t": title, "u": url_of(page), "g": section, "s": search_sections(body, title)}
 
 
-def build_landing():
+def build_landing(version):
     readme = (DOCS / "README.md").read_text(encoding="utf-8")
-    m = re.search(r"```java\n(.*?)```\s*```text\n(.*?)```", readme, re.S)
-    if not m:
-        sys.exit("build.py: docs/README.md has no ```java sample followed by ```text output for the landing page")
     intro_m = re.search(r"^Gexo is .*$", readme, re.M)
+    # The landing example is the recursion example from the functions reference, with its real output.
+    functions = (DOCS / "reference/functions.md").read_text(encoding="utf-8")
+    m = re.search(r"^## Recursion\n.*?```java\n(.*?)```\s*```text\n(.*?)```", functions, re.S | re.M)
+    if not m:
+        sys.exit("build.py: docs/reference/functions.md has no '## Recursion' ```java sample followed by ```text output")
     sample = code_block_html("java", m.group(1), False) + code_block_html("text", m.group(2), True)
+    commands = install_commands()
+    if commands:
+        install = os_tabs_html([(key, label, f'<p class="os-label">{label}</p>' + code_block_html(lang, code, False))
+                                for key, label, lang, code in commands])
+    else:
+        print("Note: docs/getting-started.md has no '### macOS/Linux/Windows' install commands; landing shows a link only.")
+        install = ""
     page = "index.html"
-    doc = fill(read_src("index.html"), root="./", header=header_html(page),
-               repo=REPO_URL, sample=sample,
+    doc = fill(read_src("index.html"), root="./", header=header_html(page), install=install,
+               repo=REPO_URL, sample=sample, version=html.escape(version),
                intro=html.escape(intro_m.group(0)) if intro_m else "")
     write(page, doc)
 
@@ -317,7 +395,7 @@ def main():
 
     md_to_page = {m: out_path(m) for m, _ in PAGES}
     index = [build_page(m, i, md_to_page) for i, (m, _) in enumerate(PAGES)]
-    build_landing()
+    build_landing(version)
 
     data = json.dumps(index, ensure_ascii=False, separators=(",", ":"))
     write("search-index.json", data)

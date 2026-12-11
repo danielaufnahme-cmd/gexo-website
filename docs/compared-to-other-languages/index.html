@@ -5,22 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gexo compared to Python, Java and C++ · Gexo</title>
 <meta name="description" content="How Gexo is like the languages it learns from, and where it is different.">
-<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="icon" type="image/png" href="../../assets/favicon.png">
 <script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-<link rel="stylesheet" href="../assets/style.css">
-<script src="../assets/app.js" defer></script>
+<link rel="stylesheet" href="../../assets/style.css">
+<script src="../../assets/app.js" defer></script>
 </head>
 <body>
 <header class="top">
   <div class="top-inner">
-    <a href="../index.html" class="home"><img src="../assets/logo.png" alt="" width="22" height="22">Gexo</a>
+    <a href="../../" class="home"><img src="../../assets/logo.png" alt="" width="26" height="26">Gexo</a>
     <nav class="top-nav" aria-label="Main">
-      <a href="../docs/index.html">Guide</a>
-      <a href="../docs/reference/types-and-values.html">Reference</a>
+      <a href="../../docs/">Docs</a>
+      <a href="../../docs/tutorial/">Tutorial</a>
+      <a href="../../docs/reference/types-and-values/">Reference</a>
       <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
     </nav>
-    <form class="search" role="search" data-root="../" onsubmit="return false">
-      <input type="search" class="search-input" placeholder="Search" aria-label="Search the docs" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-keyshortcuts="/">
+    <form class="search" role="search" data-root="../../" onsubmit="return false">
+      <input type="search" class="search-input" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-keyshortcuts="/">
       <kbd class="search-key" aria-hidden="true">/</kbd>
       <div class="search-panel">
         <p class="search-status" aria-live="polite"></p>
@@ -35,26 +36,26 @@
 <nav class="pages" aria-label="Pages">
 <p class="nav-head">Guide</p>
 <ul>
-<li><a href="index.html">Overview</a></li>
-<li><a href="getting-started.html">Getting started</a></li>
-<li><a href="tutorial.html">Tutorial</a></li>
-<li><a href="compared-to-other-languages.html" aria-current="page">Language comparison</a></li>
-<li><a href="cli.html">Command line</a></li>
-<li><a href="running-and-debugging.html">Running and debugging</a></li>
-<li><a href="how-it-works.html">How it works</a></li>
-<li><a href="roadmap-and-limits.html">Roadmap &amp; limits</a></li>
+<li><a href="../">Overview</a></li>
+<li><a href="../getting-started/">Getting started</a></li>
+<li><a href="../tutorial/">Tutorial</a></li>
+<li><a href="./" aria-current="page">Language comparison</a></li>
+<li><a href="../cli/">Command line</a></li>
+<li><a href="../running-and-debugging/">Running and debugging</a></li>
+<li><a href="../how-it-works/">How it works</a></li>
+<li><a href="../roadmap-and-limits/">Roadmap &amp; limits</a></li>
 </ul>
 <p class="nav-head">Reference</p>
 <ul>
-<li><a href="reference/types-and-values.html">Types and values</a></li>
-<li><a href="reference/variables.html">Variables</a></li>
-<li><a href="reference/operators.html">Operators</a></li>
-<li><a href="reference/control-flow.html">Control flow</a></li>
-<li><a href="reference/functions.html">Functions</a></li>
-<li><a href="reference/globals-and-scope.html">Globals and scope</a></li>
-<li><a href="reference/printing.html">Printing</a></li>
-<li><a href="reference/comments.html">Comments</a></li>
-<li><a href="reference/errors.html">Errors</a></li>
+<li><a href="../reference/types-and-values/">Types and values</a></li>
+<li><a href="../reference/variables/">Variables</a></li>
+<li><a href="../reference/operators/">Operators</a></li>
+<li><a href="../reference/control-flow/">Control flow</a></li>
+<li><a href="../reference/functions/">Functions</a></li>
+<li><a href="../reference/globals-and-scope/">Globals and scope</a></li>
+<li><a href="../reference/printing/">Printing</a></li>
+<li><a href="../reference/comments/">Comments</a></li>
+<li><a href="../reference/errors/">Errors</a></li>
 </ul>
 </nav>
 <main id="content">
@@ -157,7 +158,7 @@
 Java     source  -&gt;  javac     -&gt;  bytecode (.class)  -&gt;  JVM
 Python   source  -&gt;  (hidden)  -&gt;  bytecode           -&gt;  Python VM
 Gexo   source  -&gt;  gexo.py    -&gt;  bytecode (.gxb)   -&gt;  GVM</code></pre>
-<p>Today the Gexo compiler and the GVM are written in Python. See <a href="how-it-works.html">How it works</a>.</p>
+<p>Today the Gexo compiler and the GVM are written in Python. See <a href="../how-it-works/">How it works</a>.</p>
 <h2 id="hello-world">Hello world</h2>
 <p>Gexo:</p>
 <pre><code><span class="tk">println</span>(<span class="ts">"Hello, world"</span>);</code></pre>
@@ -323,15 +324,15 @@ tick();
 <span class="tk">println</span>(counter);</code></pre>
 <p class="out-label">Output</p><pre class="output"><code>2</code></pre>
 <p><code>global</code> in Gexo marks the <strong>declaration</strong>. Python's <code>global</code> works the other way round: you write it inside a function to say that you want to change an outside variable. Java has no globals (it uses <code>static</code> fields in a class). C++ globals are just variables outside any function.</p>
-<p>Like Java, a block in a Gexo function cannot declare a name that an outer block already uses. See <a href="reference/globals-and-scope.html">Globals and scope</a>.</p>
+<p>Like Java, a block in a Gexo function cannot declare a name that an outer block already uses. See <a href="../reference/globals-and-scope/">Globals and scope</a>.</p>
 <h2 id="big-numbers">Big numbers</h2>
 <pre><code><span class="tk">println</span>(9223372036854775807 + 1);</code></pre>
 <p class="out-label">Output</p><pre class="output"><code>9223372036854775808</code></pre>
 <p>Today a Gexo <code>int</code> has no size limit, like Python's, because the GVM is written in Python. In Java and C++ the same sum overflows: a Java <code>long</code> wraps around to a large negative number, and in C++ the result is undefined. This may change when the GVM is rewritten in C or Rust.</p>
 <h2 id="what-gexo-does-not-have-yet">What Gexo does not have yet</h2>
-<p>Compared to the other three, Gexo 0.1.0-alpha has no classes, arrays, imports, standard library, <code>const</code>, <code>char</code>, <code>break</code> or <code>continue</code>. See <a href="roadmap-and-limits.html">Roadmap and limits</a>.</p>
-<p>Next: <a href="cli.html">Command line</a></p>
-<nav class="pager" aria-label="Previous and next page"><a class="prev" href="reference/errors.html" rel="prev"><span class="muted">Previous</span> Errors</a><a class="next" href="cli.html" rel="next"><span class="muted">Next</span> Command line</a></nav>
+<p>Compared to the other three, Gexo 0.1.0-alpha has no classes, arrays, imports, standard library, <code>const</code>, <code>char</code>, <code>break</code> or <code>continue</code>. See <a href="../roadmap-and-limits/">Roadmap and limits</a>.</p>
+<p>Next: <a href="../cli/">Command line</a></p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../reference/errors/" rel="prev"><span class="muted">Previous</span> Errors</a><a class="next" href="../cli/" rel="next"><span class="muted">Next</span> Command line</a></nav>
 <footer>
 <p>Gexo is released under the Apache License 2.0. <a href="https://github.com/danielaufnahme-cmd/Gexo">Source on GitHub</a>.</p>
 </footer>

@@ -27,6 +27,90 @@
     if (systemDark && systemDark.addEventListener) systemDark.addEventListener("change", label);
   }
 
+  // ------------------------------------------------ OS tabs (macOS | Linux | Windows)
+  // Without JS every panel shows, stacked under its own heading.
+  var groups = document.querySelectorAll(".os-tabs");
+  function guessOS() {
+    var p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+    var s = p + " " + navigator.userAgent;
+    if (/Win/i.test(s)) return "windows";
+    if (/Mac|iPhone|iPad/i.test(s)) return "macos";
+    return "linux";
+  }
+  function showOS(os, focus) {
+    for (var g = 0; g < groups.length; g++) {
+      var tabs = groups[g].querySelectorAll('[role="tab"]');
+      var panels = groups[g].querySelectorAll(".os-panel");
+      for (var t = 0; t < tabs.length; t++) {
+        var on = tabs[t].getAttribute("data-os") === os;
+        tabs[t].setAttribute("aria-selected", String(on));
+        tabs[t].tabIndex = on ? 0 : -1;
+        panels[t].hidden = !on;
+        if (on && focus === groups[g]) tabs[t].focus();
+      }
+    }
+  }
+  if (groups.length) {
+    // A link to one of the headings (#windows) opens that tab.
+    var osFromHash = function () {
+      var target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      var panel = target && target.closest && target.closest(".os-panel");
+      return panel ? panel.getAttribute("data-os") : null;
+    };
+    var chosen = osFromHash() || guessOS();
+    window.addEventListener("hashchange", function () { var os = osFromHash(); if (os) showOS(os); });
+    for (var g = 0; g < groups.length; g++) {
+      var group = groups[g], list = group.querySelector(".os-tablist");
+      group.classList.add("js");
+      list.hidden = false;
+      var tabs = list.querySelectorAll('[role="tab"]'), panels = group.querySelectorAll(".os-panel");
+      for (var t = 0; t < tabs.length; t++) {
+        var id = "os-" + g + "-" + tabs[t].getAttribute("data-os");
+        tabs[t].id = id + "-tab"; panels[t].id = id;
+        tabs[t].setAttribute("aria-controls", id); panels[t].setAttribute("aria-labelledby", id + "-tab");
+      }
+      list.addEventListener("click", function (e) {
+        var b = e.target.closest('[role="tab"]');
+        if (b) showOS(b.getAttribute("data-os"));
+      });
+      list.addEventListener("keydown", function (e) {
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        var all = Array.prototype.slice.call(this.querySelectorAll('[role="tab"]'));
+        var i = all.indexOf(document.activeElement);
+        if (i < 0) return;
+        var n = all[(i + (e.key === "ArrowRight" ? 1 : all.length - 1)) % all.length];
+        showOS(n.getAttribute("data-os"), this.parentNode);
+      });
+    }
+    showOS(chosen);
+  }
+
+  // ------------------------------------------------ Copy button on shell commands
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {
+      var area = document.createElement("textarea");
+      area.value = text; area.setAttribute("readonly", ""); area.style.position = "fixed"; area.style.opacity = "0";
+      document.body.appendChild(area); area.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(area);
+      if (ok) resolve(); else reject(new Error("copy failed"));
+    });
+  }
+  var cmds = document.querySelectorAll(".cmd");
+  for (var c = 0; c < cmds.length; c++) {
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "copy"; btn.textContent = "Copy";
+    btn.setAttribute("aria-label", "Copy commands");
+    btn.addEventListener("click", function () {
+      var b = this, code = b.parentNode.querySelector("code");
+      copyText(code.textContent).then(function () { b.textContent = "Copied"; }, function () { b.textContent = "Press Ctrl+C"; })
+        .then(function () { clearTimeout(b._t); b._t = setTimeout(function () { b.textContent = "Copy"; }, 1600); });
+    });
+    cmds[c].appendChild(btn);
+  }
+
   // ------------------------------------------------ search
   var form = document.querySelector(".search");
   if (!form) return;
