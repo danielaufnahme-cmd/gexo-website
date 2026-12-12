@@ -48,4 +48,4 @@ Then open <http://localhost:8000/>.
 
 ## License
 
-Apache License 2.0, the same as Gexo. See [LICENSE](LICENSE).
+MIT License, the same as Gexo. See [LICENSE](LICENSE).
