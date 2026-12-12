@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gexo</title>
-<meta name="description" content="Gexo is a statically typed hobby language with a simple, readable syntax. Programs are compiled to bytecode and run on the Gexo Virtual Machine (GVM). The compiler is written in Python and the GVM in Rust.">
+<meta name="description" content="Gexo is a statically typed hobby language with a simple, readable syntax. Programs are compiled to bytecode and run on the Gexo Virtual Machine (GVM). The compiler is written in Python and the GVM in Rust. The GVM runs programs as machine code (a JIT), so number-heavy programs are about as fast as Java and C.">
 <link rel="icon" type="image/png" href="./assets/favicon.png">
 <script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="./assets/style.css">
@@ -18,6 +18,7 @@
       <a href="./docs/">Docs</a>
       <a href="./docs/tutorial/">Tutorial</a>
       <a href="./docs/reference/types-and-values/">Reference</a>
+      <a href="./playground/">Playground</a>
       <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
     </nav>
     <form class="search" role="search" data-root="./" onsubmit="return false">
@@ -38,13 +39,14 @@
   <div class="wrap hero-inner">
     <div class="hero-text">
       <h1 class="hero-title"><img src="./assets/logo.png" alt="" width="72" height="72">Gexo</h1>
-      <p class="hero-tagline">Readability, with Java's and C++'s structure: fixed types, braces and semicolons.</p>
-      <p class="hero-intro">Gexo is a statically typed hobby language with a simple, readable syntax. Programs are compiled to bytecode and run on the Gexo Virtual Machine (GVM). The compiler is written in Python and the GVM in Rust.</p>
+      <p class="hero-tagline">Python's readability, with Java's and C++'s structure: fixed types, braces and semicolons.</p>
+      <p class="hero-intro">Gexo is a statically typed hobby language with a simple, readable syntax. Programs are compiled to bytecode and run on the Gexo Virtual Machine (GVM). The compiler is written in Python and the GVM in Rust. The GVM runs programs as machine code (a JIT), so number-heavy programs are about as fast as Java and C.</p>
       <p class="hero-actions">
         <a class="button button-main" href="./docs/getting-started/">Get started</a>
+        <a class="button button-outline" href="./playground/">Try it in the browser</a>
         <a class="button button-outline" href="./docs/">Read the docs</a>
       </p>
-      <p class="hero-version">Version 0.1.0-alpha</p>
+      <p class="hero-version">Version 0.0.1 (alpha)</p>
     </div>
     <figure class="hero-code" aria-label="Example Gexo program and its output">
       <figcaption>Functions and recursion</figcaption>
@@ -134,7 +136,7 @@ powershell -ExecutionPolicy Bypass -File install.ps1</code></pre></div></div></d
 <footer class="site-footer">
   <div class="wrap">
     <p>Gexo is released under the MIT License. <a href="https://github.com/danielaufnahme-cmd/Gexo">Source on GitHub</a>.</p>
-    <p>Version 0.1.0-alpha. Gexo was called Geonex until December 2026.</p>
+    <p>Version 0.0.1 (alpha). Gexo was called Geonex until December 2026.</p>
   </div>
 </footer>
 </body>

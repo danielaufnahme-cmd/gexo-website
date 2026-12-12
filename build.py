@@ -7,10 +7,14 @@ Run from anywhere:
 
     uv run --with markdown python build.py
 
-Output (next to this file): index.html, docs/**/index.html, assets/,
-search-index.json and search-index.js.
+Output (next to this file): index.html, docs/**/index.html, playground/,
+assets/, search-index.json and search-index.js.
+
+The playground (playground/) also needs the GVM built as WebAssembly by
+../playground/build.sh; see build_playground() and README.md.
 """
 
+import hashlib
 import html
 import json
 import posixpath
@@ -27,6 +31,9 @@ except ImportError:
 SITE = Path(__file__).resolve().parent
 SRC = SITE / "src"
 DOCS = SITE.parent / "docs"
+REPO = SITE.parent
+PLAYGROUND = REPO / "playground"
+PLAYGROUND_WASM = PLAYGROUND / "target" / "wasm32-unknown-unknown" / "release" / "gexo_playground.wasm"
 REPO_URL = "https://github.com/danielaufnahme-cmd/Gexo"
 BLOB_URL = REPO_URL + "/blob/main/"
 
@@ -286,7 +293,7 @@ def fill(template, **values):
 def header_html(page):
     root = root_of(page)
     return fill(read_src("header.html"), root=root, repo=REPO_URL,
-                docs_href=root + "docs/", tut_href=root + "docs/tutorial/", ref_href=root + "docs/reference/types-and-values/")
+                docs_href=root + "docs/", play_href=root + "playground/", tut_href=root + "docs/tutorial/", ref_href=root + "docs/reference/types-and-values/")
 
 
 def sidebar_html(page):
@@ -340,6 +347,22 @@ def build_page(md_rel, index, md_to_page):
     return {"t": title, "u": url_of(page), "g": section, "s": search_sections(body, title)}
 
 
+def read_version():
+    """The version comes from pyproject.toml, the one place it is set.
+    0.0.x is alpha, 0.x (x >= 1) is beta, 1.x and up is a release."""
+    pyproject = DOCS.parent / "pyproject.toml"
+    m = re.search(r'^version\s*=\s*"([^"]+)"', pyproject.read_text(encoding="utf-8"), re.M)
+    if not m:
+        sys.exit(f"build.py: no version found in {pyproject}")
+    version = m.group(1)
+    parts = version.split(".")
+    if len(parts) != 3 or not all(p.isdigit() and int(p) <= 99 for p in parts):
+        sys.exit(f"build.py: version {version!r} must look like X.Y.Z with each number 0-99")
+    major, minor, _ = (int(p) for p in parts)
+    channel = "release" if major >= 1 else "beta" if minor >= 1 else "alpha"
+    return f"{version} ({channel})"
+
+
 def build_landing(version):
     readme = (DOCS / "README.md").read_text(encoding="utf-8")
     intro_m = re.search(r"^Gexo is .*$", readme, re.M)
@@ -363,6 +386,84 @@ def build_landing(version):
     write(page, doc)
 
 
+# ---------------------------------------------------------------- playground
+
+# (file in ../playground/presets/, label in the Presets menu). The first one is
+# what the editor shows when the page opens.
+PRESETS = [
+    ("hello-world.gx", "Hello World"),
+    ("variables-and-types.gx", "Variables and types"),
+    ("if-else.gx", "If/else"),
+    ("loops.gx", "Loops"),
+    ("functions.gx", "Functions"),
+    ("recursion.gx", "Recursion (fib)"),
+    ("strings.gx", "Strings"),
+    ("globals.gx", "Globals"),
+    ("zen.gx", "Zen of Gexo"),
+    ("error.gx", "A compile error"),
+]
+PLAY_LIMIT = 1024 * 1024   # bytes of output before a program is stopped
+PLAY_TIMEOUT = 10_000      # milliseconds before a program is stopped
+
+
+def version_tag(data):
+    """Short content hash for ?v= in URLs, so browsers fetch a file again only when it changed."""
+    return hashlib.sha256(data).hexdigest()[:10]
+
+
+def build_playground():
+    """playground/: the page, its scripts, the compiler sources (for Pyodide)
+    and the GVM as WebAssembly. The .wasm is copied from ../playground/target;
+    if it was never built, the copy already in the site is kept."""
+    out = SITE / "playground"
+    out.mkdir(exist_ok=True)
+    for name in ("playground.js", "compiler-worker.js", "run-worker.js"):
+        shutil.copy2(SRC / "playground" / name, out / name)
+
+    # The compiler: the same Python files as the repository, in one JSON file.
+    names = ["gexo.py"] + sorted("compiler/" + p.name for p in (REPO / "compiler").glob("*.py"))
+    files = {n: (REPO / n).read_text(encoding="utf-8") for n in names}
+    files["playground_compiler.py"] = (PLAYGROUND / "playground_compiler.py").read_text(encoding="utf-8")
+    write("playground/compiler.json", json.dumps(files, ensure_ascii=False, separators=(",", ":")))
+
+    wasm = out / "gvm.wasm"
+    if PLAYGROUND_WASM.is_file():
+        shutil.copy2(PLAYGROUND_WASM, wasm)
+    elif wasm.is_file():
+        print(f"Note: {PLAYGROUND_WASM} not found; keeping the gvm.wasm already in the site.\n"
+              f"      To rebuild it: {PLAYGROUND / 'build.sh'}")
+    else:
+        sys.exit(f"build.py: the playground needs the GVM as WebAssembly, and {PLAYGROUND_WASM} is missing.\n"
+                 f"Build it with: {PLAYGROUND / 'build.sh'}\n"
+                 f"(or: cargo build --release --target wasm32-unknown-unknown --manifest-path {PLAYGROUND / 'Cargo.toml'})")
+
+    presets = []
+    for file, label in PRESETS:
+        presets.append({"file": file, "label": label,
+                        "code": (PLAYGROUND / "presets" / file).read_text(encoding="utf-8")})
+    tag = {name: version_tag((out / name).read_bytes())
+           for name in ("playground.js", "compiler-worker.js", "run-worker.js", "compiler.json", "gvm.wasm")}
+    config = {
+        "presets": presets,
+        "wasm": "gvm.wasm?v=" + tag["gvm.wasm"],
+        "bundle": "compiler.json?v=" + tag["compiler.json"],
+        "compilerWorker": "compiler-worker.js?v=" + tag["compiler-worker.js"],
+        "runWorker": "run-worker.js?v=" + tag["run-worker.js"],
+        "limit": PLAY_LIMIT,
+        "timeout": PLAY_TIMEOUT,
+    }
+    if presets[0]["code"] != 'println("Hello, World!");\n':
+        sys.exit("build.py: the first playground preset must be the Hello World program the page opens with")
+    options = "\n".join(f'        <option>{html.escape(label)}</option>' for _, label in PRESETS)
+    page = "playground/index.html"
+    header = header_html(page).replace(">Playground</a>", ' aria-current="page">Playground</a>')
+    doc = fill(read_src("playground/index.html"), root=root_of(page), header=header, options=options,
+               v_js=tag["playground.js"],
+               config=json.dumps(config, ensure_ascii=False).replace("</", "<\\/"))
+    write(page, doc)
+    print(f"Playground: gvm.wasm {wasm.stat().st_size // 1024} KB, compiler.json {(out / 'compiler.json').stat().st_size // 1024} KB")
+
+
 def write(rel, text):
     path = SITE / rel
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -378,9 +479,7 @@ def main():
     if missing:
         sys.exit(f"build.py: missing Markdown file(s) in {DOCS}: {', '.join(missing)}")
 
-    readme = (DOCS / "README.md").read_text(encoding="utf-8")
-    v = re.search(r"version `([^`]+)`", readme)
-    version = v.group(1) if v else "unknown"
+    version = read_version()
 
     # Remove previous output (only folders this script generates).
     if (SITE / "docs").exists():
@@ -396,6 +495,7 @@ def main():
     md_to_page = {m: out_path(m) for m, _ in PAGES}
     index = [build_page(m, i, md_to_page) for i, (m, _) in enumerate(PAGES)]
     build_landing(version)
+    build_playground()
 
     data = json.dumps(index, ensure_ascii=False, separators=(",", ":"))
     write("search-index.json", data)
@@ -403,7 +503,7 @@ def main():
     write("search-index.js", "window.GEXO_SEARCH_INDEX=" + data + ";\n")
     for m in SKIPPED:
         print(f"Note: docs/{m} not found, left out of the site.")
-    print(f"Built {len(PAGES)} docs pages + index.html (Gexo {version}) into {SITE}")
+    print(f"Built {len(PAGES)} docs pages + index.html + playground/ (Gexo {version}) into {SITE}")
 
 
 if __name__ == "__main__":

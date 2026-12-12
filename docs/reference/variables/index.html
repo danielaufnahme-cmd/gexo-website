@@ -18,6 +18,7 @@
       <a href="../../../docs/">Docs</a>
       <a href="../../../docs/tutorial/">Tutorial</a>
       <a href="../../../docs/reference/types-and-values/">Reference</a>
+      <a href="../../../playground/">Playground</a>
       <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
     </nav>
     <form class="search" role="search" data-root="../../../" onsubmit="return false">
@@ -86,7 +87,19 @@
 x = 5;
 <span class="tk">println</span>(x);
 x = <span class="ts">"five"</span>;</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: Cannot assign STRING_TYPE to variable 'x' of type INT_TYPE at line 4, column 1</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: mismatched types: cannot assign a string to `x`, which is an int
+ --&gt; prog.gx:4:5
+  |
+4 | x = "five";
+  |     ^^^^^^ this is a string
+  |
+note: `x` is declared as int here
+ --&gt; prog.gx:1:5
+  |
+1 | int x = 1;
+  |     -
+  |
+help: use an int value, for example `x = 5;`</code></pre>
 <h2 id="compound-assignment">Compound assignment</h2>
 <p><code>+=</code>, <code>-=</code>, <code>*=</code> and <code>/=</code> change a variable using its own value. <code>x += 3;</code> means <code>x = x + 3;</code>.</p>
 <pre><code><span class="tk">int</span> n = 10;
@@ -97,14 +110,26 @@ n /= 4;
 <span class="tk">println</span>(n);</code></pre>
 <p class="out-label">Output</p><pre class="output"><code>6</code></pre>
 <p><code>+=</code> also works on strings:</p>
-<pre><code><span class="tk">string</span> s = <span class="ts">"Geo"</span>;
-s += <span class="ts">"nex"</span>;
+<pre><code><span class="tk">string</span> s = <span class="ts">"Ge"</span>;
+s += <span class="ts">"xo"</span>;
 <span class="tk">println</span>(s);</code></pre>
 <p class="out-label">Output</p><pre class="output"><code>Gexo</code></pre>
 <div class="callout"><p>Important: The value on the right must have the <strong>same type</strong> as the variable. Because <code>int</code> does not convert to <code>float</code>, <code>float f = 1.5; f += 1;</code> is an error. Write <code>f += 1.0;</code> instead.</p></div>
 <pre><code><span class="tk">float</span> f = 1.5;
 f += 1;</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: Operator 'PLUS_EQUALS' cannot assign INT_TYPE to 'f' of type FLOAT_TYPE at line 2, column 1</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: mismatched types: cannot add an int to `f` with `+=`, because `f` is a float
+ --&gt; prog.gx:2:6
+  |
+2 | f += 1;
+  |      ^ this is an int
+  |
+note: `f` is declared as float here
+ --&gt; prog.gx:1:7
+  |
+1 | float f = 1.5;
+  |       -
+  |
+help: write `1.0` to make it a float</code></pre>
 <pre><code><span class="tk">float</span> f = 1.5;
 f += 1.0;
 <span class="tk">println</span>(f);</code></pre>
@@ -119,14 +144,36 @@ i--;
 <p class="out-label">Output</p><pre class="output"><code>1</code></pre>
 <pre><code><span class="tk">bool</span> b = <span class="tk">true</span>;
 b++;</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: Increment operator 'PLUS_PLUS' requires INT_TYPE or FLOAT_TYPE, but 'b' is BOOL_TYPE at line 2, column 1</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: `++` only works on int and float, but `b` is a bool
+ --&gt; prog.gx:2:1
+  |
+2 | b++;
+  | ^^^ `b` is a bool</code></pre>
 <h2 id="names">Names</h2>
 <p>A variable must be declared before it is used. Each name can be declared once in the same scope. The rules for where a name is visible are on the <a href="../globals-and-scope/">Globals and scope</a> page.</p>
 <pre><code><span class="tk">int</span> x = 5;
 <span class="tk">int</span> x = 6;</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: Variable 'x' is already declared at line 2, column 1</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: variable `x` is already declared
+ --&gt; prog.gx:2:5
+  |
+2 | int x = 6;
+  |     ^ declared again here
+  |
+note: first declared here
+ --&gt; prog.gx:1:5
+  |
+1 | int x = 5;
+  |     -
+  |
+help: to change its value, leave out the type: `x = ...;`, or pick another name</code></pre>
 <pre><code>y = 5;</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: Variable 'y' does not exist at line 1, column 1</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: cannot find variable `y` in this scope
+ --&gt; prog.gx:1:1
+  |
+1 | y = 5;
+  | ^ not found
+  |
+help: to create a new variable, give it a type: `int y = 5;`</code></pre>
 <p>Names cannot be keywords such as <code>int</code>, <code>if</code>, <code>print</code> or <code>println</code>.</p>
 <p>Next: <a href="../operators/">Operators</a></p>
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../types-and-values/" rel="prev"><span class="muted">Previous</span> Types and values</a><a class="next" href="../operators/" rel="next"><span class="muted">Next</span> Operators</a></nav>

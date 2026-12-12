@@ -18,6 +18,7 @@
       <a href="../../../docs/">Docs</a>
       <a href="../../../docs/tutorial/">Tutorial</a>
       <a href="../../../docs/reference/types-and-values/">Reference</a>
+      <a href="../../../playground/">Playground</a>
       <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
     </nav>
     <form class="search" role="search" data-root="../../../" onsubmit="return false">
@@ -69,7 +70,13 @@
 }
 f();
 <span class="tk">println</span>(local);</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: Variable 'local' does not exist at line 6, column 9</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: cannot find variable `local` in this scope
+ --&gt; prog.gx:6:9
+  |
+6 | println(local);
+  |         ^^^^^ not found
+  |
+help: declare it first, for example `int local = 0;`</code></pre>
 <p>A <code>for</code> loop has its own scope for the variable in its initialiser.</p>
 <h2 id="no-redeclaring-inside-a-function">No redeclaring inside a function</h2>
 <p>Inside a function, a block may not declare a name that is already declared in an outer block of the same function, or in its parameters. This is the same rule as in Java.</p>
@@ -79,7 +86,19 @@ f();
         <span class="tk">int</span> a = 2;
     }
 }</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: Variable 'a' is already declared at line 4, column 9</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: variable `a` is already declared
+ --&gt; prog.gx:4:13
+  |
+4 |         int a = 2;
+  |             ^ declared again here
+  |
+note: first declared here
+ --&gt; prog.gx:2:9
+  |
+2 |     int a = 1;
+  |         -
+  |
+help: a block cannot reuse a name from an outer block of the same function; pick another name</code></pre>
 <p>Two separate blocks may reuse a name, because neither is inside the other.</p>
 <pre><code><span class="tk">void</span> f() {
     <span class="tk">for</span> (<span class="tk">int</span> i = 0; i &lt; 2; i++) {
@@ -160,10 +179,28 @@ setup(2);
 }
 <span class="tk">global</span> <span class="tk">int</span> total = 10;
 show();</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: Variable 'total' does not exist at line 2, column 13</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: cannot find variable `total` in this scope
+ --&gt; prog.gx:2:13
+  |
+2 |     println(total);
+  |             ^^^^^ not found
+  |
+help: declare it first, for example `int total = 0;`</code></pre>
 <pre><code><span class="tk">global</span> <span class="tk">int</span> a = 1;
 <span class="tk">int</span> a = 2;</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: Variable 'a' is already declared at line 2, column 1</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: variable `a` is already declared
+ --&gt; prog.gx:2:5
+  |
+2 | int a = 2;
+  |     ^ declared again here
+  |
+note: first declared here
+ --&gt; prog.gx:1:12
+  |
+1 | global int a = 1;
+  |            -
+  |
+help: to change its value, leave out the type: `a = ...;`, or pick another name</code></pre>
 <p>Move the declaration above the function to fix it.</p>
 <div class="callout"><p>Tip: Use parameters and return values to pass data to and from functions. Globals are best for state that really is shared by the whole program.</p></div>
 <p>Next: <a href="../printing/">Printing</a></p>

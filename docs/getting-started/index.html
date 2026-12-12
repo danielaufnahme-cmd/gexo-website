@@ -18,6 +18,7 @@
       <a href="../../docs/">Docs</a>
       <a href="../../docs/tutorial/">Tutorial</a>
       <a href="../../docs/reference/types-and-values/">Reference</a>
+      <a href="../../playground/">Playground</a>
       <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
     </nav>
     <form class="search" role="search" data-root="../../" onsubmit="return false">
@@ -61,11 +62,13 @@
 <main id="content">
 <h1 id="getting-started">Getting started</h1>
 <p>Install Gexo, write your first program, and learn the three commands: <code>check</code>, <code>build</code> and <code>run</code>.</p>
+<p>Try Gexo in your browser: https://getgexo.dev/playground/ (in progress).</p>
 <h2 id="requirements">Requirements</h2>
 <ul>
 <li><a href="https://git-scm.com/downloads">Git</a></li>
 <li><a href="https://www.python.org/downloads/">Python</a> 3.9 or newer, for the compiler</li>
 <li><a href="https://rustup.rs">Rust</a>, to build the GVM (the virtual machine)</li>
+<li>Only for <code>gexo build --native</code>: a C linker, the same one Rust needs (see <a href="#build-it">Build it</a>)</li>
 </ul>
 <p>Gexo has no other dependencies. The compiler is written in Python. The GVM is written in Rust, and the setup below builds it for you.</p>
 <h2 id="install">Install</h2>
@@ -89,10 +92,16 @@ Usage: gexo &lt;command&gt; [file]
 Commands:
   check &lt;file.gx&gt;      lex, parse and type-check a program (nothing runs)
   build &lt;file.gx&gt;      compile to bytecode and write file.gxb
-  run &lt;file.gx&gt;        compile and run a program
+  build --native &lt;file.gx&gt;
+                       compile to a standalone executable (needs a C linker)
+  run &lt;file.gx&gt;        compile and run a program (as machine code when it can)
   run &lt;file.gxb&gt;       run saved bytecode
   update               update to the newest release (alias: upgrade)
-  update --beta        update to the newest development version
+  update --beta        ... to the newest beta or release
+  update --alpha       ... to the newest published version of any kind
+  update --newest      ... to the newest code on GitHub, even unpublished
+  get &lt;version&gt;        switch to exactly that version, e.g. gexo get 0.0.15
+  get --list           show all versions you can get
   version              show version, channel, commit and install folder
   help                 show this help
 
@@ -105,9 +114,12 @@ Website:    https://getgexo.dev</code></pre>
 <h3 id="updating-and-removing">Updating and removing</h3>
 <p>To update to the newest release:</p>
 <div class="cmd"><pre><code>gexo update</code></pre></div>
-<p>To try the newest development version instead (may be unstable):</p>
-<div class="cmd"><pre><code>gexo update --beta</code></pre></div>
-<p><code>gexo version</code> shows which one you have. The update also rebuilds the VM, so Rust must be installed. It refuses to run, and changes nothing, if your clone has uncommitted changes or local commits that are not on GitHub. See <a href="../cli/#update">Command line</a>.</p>
+<p>Gexo is in alpha right now, so there is no release yet. Use one of these instead:</p>
+<div class="cmd"><pre><code>gexo update --alpha       # the newest published version
+gexo update --newest      # the newest code, even unpublished (may be unstable)
+gexo get 0.0.1            # exactly this version, also to go back
+gexo get --list           # every version you can get</code></pre></div>
+<p><code>gexo version</code> shows which one you have. Versions are explained in <a href="../cli/#versions">Command line</a>. The update also rebuilds the VM, so Rust must be installed. It refuses to run, and changes nothing, if your clone has uncommitted changes or local commits that are not on GitHub. See <a href="../cli/#update-and-get">Command line</a>.</p>
 <p>To remove Gexo, delete the <code>.gexo</code> folder in your home folder:</p>
 <div class="cmd"><pre><code>rm -rf ~/.gexo ~/.local/bin/gexo        # macOS and Linux</code></pre></div>
 <p>On Windows, delete <code>%USERPROFILE%\.gexo</code> and remove <code>%USERPROFILE%\.gexo\bin</code> from your user <code>PATH</code> (Settings → search "environment variables").</p>
@@ -132,6 +144,12 @@ global variables: {}</code></pre>
 <p>Run the saved bytecode. This skips the compile step:</p>
 <div class="cmd"><pre><code>gexo run hello.gxb</code></pre></div>
 <p class="out-label">Output</p><pre class="output"><code>Hello, Gexo!</code></pre>
+<p>Or build a standalone executable, which runs without Gexo:</p>
+<div class="cmd"><pre><code>gexo build --native hello.gx
+./hello</code></pre></div>
+<p class="out-label">Output</p><pre class="output"><code>Built hello
+Hello, Gexo!</code></pre>
+<p>On Windows the file is <code>hello.exe</code>; run it with <code>.\hello.exe</code>. This needs a C linker, the same one Rust already needs: on macOS it comes with the Xcode Command Line Tools (<code>xcode-select --install</code>), on Windows with the Visual Studio Build Tools (the Rust installer offers them), and on Linux with <code>gcc</code> or <code>clang</code> (<code>sudo apt install gcc</code>, <code>sudo pacman -S gcc</code>). If you installed Rust, you most likely have it already.</p>
 <h2 id="a-slightly-bigger-program">A slightly bigger program</h2>
 <pre><code><span class="tk">int</span> square(<span class="tk">int</span> n) {
     <span class="tk">return</span> n * n;
@@ -145,7 +163,13 @@ global variables: {}</code></pre>
 9</code></pre>
 <p>If you make a mistake, Gexo tells you where:</p>
 <pre><code><span class="tk">int</span> x = <span class="ts">"hello"</span>;</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: Cannot assign STRING_TYPE to variable 'x' of type INT_TYPE at line 1, column 1</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: mismatched types: `x` is declared as int, but the value is a string
+ --&gt; prog.gx:1:9
+  |
+1 | int x = "hello";
+  |         ^^^^^^^ this is a string
+  |
+help: use an int value, for example `int x = 5;`</code></pre>
 <h2 id="where-next">Where next</h2>
 <ul>
 <li><a href="../tutorial/">Tutorial</a> teaches the language step by step.</li>

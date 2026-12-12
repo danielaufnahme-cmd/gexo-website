@@ -18,6 +18,7 @@
       <a href="../../docs/">Docs</a>
       <a href="../../docs/tutorial/">Tutorial</a>
       <a href="../../docs/reference/types-and-values/">Reference</a>
+      <a href="../../playground/">Playground</a>
       <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
     </nav>
     <form class="search" role="search" data-root="../../" onsubmit="return false">
@@ -90,7 +91,19 @@ true</code></pre>
 <pre><code><span class="tk">int</span> age = 14;
 age = <span class="ts">"fourteen"</span>;
 <span class="tk">println</span>(<span class="ts">"this is never reached"</span>);</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: Cannot assign STRING_TYPE to variable 'age' of type INT_TYPE at line 2, column 1</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: mismatched types: cannot assign a string to `age`, which is an int
+ --&gt; prog.gx:2:7
+  |
+2 | age = "fourteen";
+  |       ^^^^^^^^^^ this is a string
+  |
+note: `age` is declared as int here
+ --&gt; prog.gx:1:5
+  |
+1 | int age = 14;
+  |     ---
+  |
+help: use an int value, for example `age = 5;`</code></pre>
 <h2 id="3-calculating">3. Calculating</h2>
 <pre><code><span class="tk">int</span> a = 7;
 <span class="tk">int</span> b = 2;
@@ -197,7 +210,13 @@ Gexo
 
 f();
 <span class="tk">println</span>(secret);</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: Variable 'secret' does not exist at line 7, column 9</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: cannot find variable `secret` in this scope
+ --&gt; prog.gx:7:9
+  |
+7 | println(secret);
+  |         ^^^^^^ not found
+  |
+help: declare it first, for example `int secret = 0;`</code></pre>
 <p>Variables declared outside every function can be used by functions defined after them. A <code>global</code> variable can be declared anywhere and lives for the whole program.</p>
 <pre><code><span class="tk">int</span> calls = 0;
 
@@ -257,7 +276,19 @@ primes below 30:
 <span class="tk">for</span> (<span class="tk">int</span> i = 0; i &lt; 3; i++) {
     total += 1.5;
 }</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: Operator 'PLUS_EQUALS' cannot assign FLOAT_TYPE to 'total' of type INT_TYPE at line 3, column 5</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: mismatched types: cannot add a float to `total` with `+=`, because `total` is an int
+ --&gt; prog.gx:3:14
+  |
+3 |     total += 1.5;
+  |              ^^^ this is a float
+  |
+note: `total` is declared as int here
+ --&gt; prog.gx:1:5
+  |
+1 | int total = 0;
+  |     -----
+  |
+help: write `1`; Gexo does not turn floats into ints automatically</code></pre>
 <p>Fix it by using a matching type:</p>
 <pre><code><span class="tk">float</span> total = 0.0;
 <span class="tk">for</span> (<span class="tk">int</span> i = 0; i &lt; 3; i++) {

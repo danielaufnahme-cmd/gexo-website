@@ -18,6 +18,7 @@
       <a href="../../docs/">Docs</a>
       <a href="../../docs/tutorial/">Tutorial</a>
       <a href="../../docs/reference/types-and-values/">Reference</a>
+      <a href="../../playground/">Playground</a>
       <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
     </nav>
     <form class="search" role="search" data-root="../../" onsubmit="return false">
@@ -83,14 +84,14 @@
 </tr>
 <tr>
 <td>Runs as</td>
-<td>bytecode on the GVM</td>
+<td>machine code (JIT) made from bytecode on the GVM; or a native executable</td>
 <td>bytecode on the Python VM</td>
-<td>bytecode on the JVM</td>
+<td>bytecode on the JVM (JIT)</td>
 <td>native machine code</td>
 </tr>
 <tr>
 <td>Compile step</td>
-<td><code>gexo.py build</code> (optional)</td>
+<td><code>gexo build</code> (optional)</td>
 <td>automatic, hidden</td>
 <td><code>javac</code></td>
 <td><code>g++</code> / <code>clang++</code></td>
@@ -157,8 +158,8 @@
 <pre><code>C++      source  -&gt;  compiler  -&gt;  machine code
 Java     source  -&gt;  javac     -&gt;  bytecode (.class)  -&gt;  JVM
 Python   source  -&gt;  (hidden)  -&gt;  bytecode           -&gt;  Python VM
-Gexo   source  -&gt;  gexo.py    -&gt;  bytecode (.gxb)   -&gt;  GVM</code></pre>
-<p>Today the Gexo compiler is written in Python and the GVM in Rust. See <a href="../how-it-works/">How it works</a>.</p>
+Gexo   source  -&gt;  gexo       -&gt;  bytecode (.gxb)   -&gt;  GVM (machine code)</code></pre>
+<p>Today the Gexo compiler is written in Python and the GVM in Rust. By default the GVM turns the bytecode into machine code (a JIT, like the JVM does) and runs that. <code>gexo build --native</code> goes one step further and makes a standalone executable, like a C++ compiler. See <a href="../how-it-works/">How it works</a> and <a href="#speed">Speed</a> below.</p>
 <h2 id="hello-world">Hello world</h2>
 <p>Gexo:</p>
 <pre><code><span class="tk">println</span>(<span class="ts">"Hello, world"</span>);</code></pre>
@@ -204,7 +205,19 @@ bool member = true;</code></pre>
 <p>A variable keeps its type. This is an error in Gexo, Java and C++, but allowed in Python:</p>
 <pre><code><span class="tk">int</span> x = 5;
 x = <span class="ts">"hello"</span>;</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: Cannot assign STRING_TYPE to variable 'x' of type INT_TYPE at line 2, column 1</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: mismatched types: cannot assign a string to `x`, which is an int
+ --&gt; prog.gx:2:5
+  |
+2 | x = "hello";
+  |     ^^^^^^^ this is a string
+  |
+note: `x` is declared as int here
+ --&gt; prog.gx:1:5
+  |
+1 | int x = 5;
+  |     -
+  |
+help: use an int value, for example `x = 5;`</code></pre>
 <h3 id="a-variable-without-a-value">A variable without a value</h3>
 <pre><code><span class="tk">int</span> score;
 <span class="tk">println</span>(score);</code></pre>
@@ -254,7 +267,13 @@ even</code></pre>
 <p>Gexo has no truthiness: a condition must be a <code>bool</code>. Python and C++ accept a number, Gexo and Java do not:</p>
 <pre><code><span class="tk">int</span> n = 3;
 <span class="tk">if</span> (n) { <span class="tk">println</span>(<span class="ts">"yes"</span>); }</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: 'if' condition must be BOOL_TYPE, but got INT_TYPE at line 2, column 1</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: the `if` condition must be a bool, but this is an int
+ --&gt; prog.gx:2:5
+  |
+2 | if (n) { println("yes"); }
+  |     ^ this is an int
+  |
+help: compare it to get a bool, for example `if (n != 0)`</code></pre>
 <p>Write <code>if (n != 0)</code> instead.</p>
 <p>Gexo uses <code>&amp;&amp;</code>, <code>||</code> and <code>!</code> like Java and C++. Python's <code>and</code>, <code>or</code> and <code>not</code> are not Gexo operators.</p>
 <h2 id="dividing-numbers">Dividing numbers</h2>
@@ -306,7 +325,13 @@ even</code></pre>
 <h2 id="joining-strings">Joining strings</h2>
 <p>Gexo only joins a string with another string:</p>
 <pre><code><span class="tk">println</span>(<span class="ts">"age: "</span> + 14);</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: Operator 'PLUS' cannot be applied to STRING_TYPE and INT_TYPE at line 1, column 17</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: mismatched types: cannot add a string and an int
+ --&gt; prog.gx:1:9
+  |
+1 | println("age: " + 14);
+  |         ^^^^^^^^^^^^ string + int
+  |
+help: Gexo does not turn other values into strings automatically; print the parts one after another: `print("age: "); println(14);`</code></pre>
 <p>Python gives an error too. Java turns the number into text and prints <code>age: 14</code>. In C++ this does not do what you expect, because <code>"age: "</code> is not a <code>std::string</code>.</p>
 <p>In Gexo, print the two parts separately:</p>
 <pre><code><span class="tk">print</span>(<span class="ts">"age: "</span>);
@@ -327,10 +352,72 @@ tick();
 <p>Like Java, a block in a Gexo function cannot declare a name that an outer block already uses. See <a href="../reference/globals-and-scope/">Globals and scope</a>.</p>
 <h2 id="big-numbers">Big numbers</h2>
 <pre><code><span class="tk">println</span>(9223372036854775807 + 1);</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Runtime error: Integer overflow (the number is too big for an int)</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: integer overflow
+ --&gt; prog.gx:1:9
+  |
+1 | println(9223372036854775807 + 1);
+  |         ^^^^^^^^^^^^^^^^^^^^^^^ the result does not fit in an int
+  |
+help: an int holds up to 9223372036854775807; use a float for bigger numbers</code></pre>
 <p>A Gexo <code>int</code> is 64 bits, like a Java <code>long</code>, so it goes up to <code>9223372036854775807</code>. Going past that stops the program with an error. Java wraps around to a large negative number without telling you, C++ leaves the result undefined, and Python has no limit at all.</p>
+<h2 id="speed">Speed</h2>
+<p>Gexo runs as machine code by default, so number-heavy programs are about as fast as Java and C. Whole process, start-up included, best of 7 runs on one pinned core of an AMD Ryzen 9 7900X (Python 3.14, Java 17, <code>gcc -O2</code>; C and Java run the same algorithm, written by hand):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Benchmark</th>
+<th>Gexo (JIT, default)</th>
+<th>Gexo native exe</th>
+<th>Gexo interpreter</th>
+<th>Python 3.14</th>
+<th>C</th>
+<th>Java 17</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fib(32)</code>, 7 million calls</td>
+<td>0.013 s</td>
+<td>0.012 s</td>
+<td>0.052 s</td>
+<td>0.168 s</td>
+<td>0.003 s</td>
+<td>0.033 s</td>
+</tr>
+<tr>
+<td>50 million loop rounds with <code>%</code> and <code>+</code></td>
+<td>0.037 s</td>
+<td>0.030 s</td>
+<td>0.194 s</td>
+<td>2.121 s</td>
+<td>0.035 s</td>
+<td>0.064 s</td>
+</tr>
+<tr>
+<td>10 million rounds of float maths</td>
+<td>0.015 s</td>
+<td>0.014 s</td>
+<td>0.083 s</td>
+<td>1.016 s</td>
+<td>0.013 s</td>
+<td>0.055 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>What this means:</p>
+<ul>
+<li><strong>Machine code (the default)</strong> is about as fast as C on loops and float maths (within about 15%) and faster than Java 17 on all three benchmarks, start-up included. The small gap to C is the overflow check after each <code>int</code> operation, which C does not do.</li>
+<li><strong>Recursion</strong> (<code>fib</code>) is 4 times slower than C, because C's compiler turns part of the recursion into a loop. It is still faster than Java here.</li>
+<li><strong>The interpreter</strong> is the fallback for a program the JIT cannot compile (this only happens with hand-written <code>.gxb</code> files whose types cannot be proven). It is 3 to 12 times faster than Python on these programs, and you can force it with <code>GVM_MODE=interp</code>.</li>
+<li><strong>Python</strong> is 13 to 68 times slower than Gexo's machine code on these benchmarks.</li>
+<li>A <strong>native executable</strong> (<code>gexo build --native</code>) is as fast as the JIT. It saves the compile step at start-up and runs without Gexo installed.</li>
+</ul>
+<p>These are three small number-crunching programs. Real programs also spend time on strings, memory and input and output, and Gexo has no arrays, classes or standard library yet, so do not read this as "Gexo is as fast as C" in general. To measure yourself:</p>
+<div class="cmd"><pre><code>taskset -c 22 python gvm/bench/run.py --mode jit       # machine code
+taskset -c 22 python gvm/bench/run.py --mode interp --python   # interpreter and Python</code></pre></div>
+<p>(<code>taskset</code> pins the run to one core and exists on Linux only; leave it out elsewhere.) More benchmarks and how the speed is reached: <a href="../how-it-works/">How it works</a>.</p>
 <h2 id="what-gexo-does-not-have-yet">What Gexo does not have yet</h2>
-<p>Compared to the other three, Gexo 0.1.0-alpha has no classes, arrays, imports, standard library, <code>const</code>, <code>char</code>, <code>break</code> or <code>continue</code>. See <a href="../roadmap-and-limits/">Roadmap and limits</a>.</p>
+<p>Compared to the other three, Gexo 0.0.1 (alpha) has no classes, arrays, imports, standard library, <code>const</code>, <code>char</code>, <code>break</code> or <code>continue</code>. See <a href="../roadmap-and-limits/">Roadmap and limits</a>.</p>
 <p>Next: <a href="../cli/">Command line</a></p>
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../reference/errors/" rel="prev"><span class="muted">Previous</span> Errors</a><a class="next" href="../cli/" rel="next"><span class="muted">Next</span> Command line</a></nav>
 <footer>

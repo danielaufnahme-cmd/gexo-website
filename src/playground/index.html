@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playground · Gexo</title>
+<meta name="description" content="Write and run Gexo programs in your browser. Nothing to install.">
+<link rel="icon" type="image/png" href="{{root}}assets/favicon.png">
+<script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="{{root}}assets/style.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<script src="{{root}}assets/app.js" defer></script>
+<script src="playground.js?v={{v_js}}" defer></script>
+</head>
+<body class="play-page">
+{{header}}
+<main id="content" class="play">
+  <div class="play-head">
+    <div>
+      <h1>Playground</h1>
+      <p class="muted">Write Gexo and run it in your browser. The compiler and the GVM run on this page; nothing is installed and nothing is sent anywhere.</p>
+    </div>
+  </div>
+
+  <div class="play-bar" role="toolbar" aria-label="Playground">
+    <button type="button" class="pbtn pbtn-run" id="run" disabled aria-keyshortcuts="Control+Enter Meta+Enter">Run</button>
+    <button type="button" class="pbtn" id="stop" disabled>Stop</button>
+    <label class="play-preset"><span class="visually-hidden">Example program</span>
+      <select id="preset">
+{{options}}
+      </select>
+    </label>
+    <span class="play-bar-gap"></span>
+    <button type="button" class="pbtn" id="download">Download</button>
+    <button type="button" class="pbtn" id="reset">Reset</button>
+  </div>
+
+  <div class="play-panes">
+    <section class="pane pane-code" aria-labelledby="code-label">
+      <div class="pane-head">
+        <span id="code-label">Code</span>
+        <span class="pane-hint" id="code-hint"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> runs</span>
+      </div>
+      <div class="editor">
+        <div class="editor-lines" aria-hidden="true"><div class="editor-lines-inner"></div></div>
+        <div class="editor-body">
+          <pre class="editor-view" aria-hidden="true"><code></code></pre>
+          <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-labelledby="code-label" aria-describedby="code-help">println("Hello, World!");
+</textarea>
+        </div>
+      </div>
+      <p class="visually-hidden" id="code-help">Tab inserts four spaces. Press Escape, then Tab, to leave the editor. Control or Command plus Enter runs the program.</p>
+    </section>
+
+    <section class="pane pane-out" aria-labelledby="out-label">
+      <div class="pane-head">
+        <span id="out-label">Output</span>
+        <span class="pane-status" id="status" role="status">Loading Gexo…</span>
+        <button type="button" class="pane-clear" id="clear">Clear</button>
+      </div>
+      <pre class="play-out" id="output" tabindex="0" aria-labelledby="out-label"></pre>
+    </section>
+  </div>
+  <noscript><p class="play-note">The playground needs JavaScript and WebAssembly.</p></noscript>
+</main>
+<script type="application/json" id="play-config">{{config}}</script>
+</body>
+</html>

@@ -18,6 +18,7 @@
       <a href="../../../docs/">Docs</a>
       <a href="../../../docs/tutorial/">Tutorial</a>
       <a href="../../../docs/reference/types-and-values/">Reference</a>
+      <a href="../../../playground/">Playground</a>
       <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
     </nav>
     <form class="search" role="search" data-root="../../../" onsubmit="return false">
@@ -181,7 +182,13 @@
 1</code></pre>
 <p>Dividing by zero, with <code>/</code> or <code>%</code>, stops the program with a runtime error. This is true for floats too.</p>
 <pre><code><span class="tk">println</span>(1 / 0);</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Runtime error: Division by zero</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: division by zero
+ --&gt; prog.gx:1:13
+  |
+1 | println(1 / 0);
+  |             ^ this is 0
+  |
+help: check that this is not 0 before dividing</code></pre>
 <p>Unary minus:</p>
 <pre><code><span class="tk">int</span> x = 4;
 <span class="tk">println</span>(-x);
@@ -192,10 +199,16 @@
 7</code></pre>
 <h2 id="string-join">String join</h2>
 <p><code>+</code> joins two strings. Both sides must be strings. A number is not converted automatically.</p>
-<pre><code><span class="tk">println</span>(<span class="ts">"Geo"</span> + <span class="ts">"nex"</span>);</code></pre>
+<pre><code><span class="tk">println</span>(<span class="ts">"Ge"</span> + <span class="ts">"xo"</span>);</code></pre>
 <p class="out-label">Output</p><pre class="output"><code>Gexo</code></pre>
 <pre><code><span class="tk">println</span>(<span class="ts">"n = "</span> + 5);</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: Operator 'PLUS' cannot be applied to STRING_TYPE and INT_TYPE at line 1, column 16</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: mismatched types: cannot add a string and an int
+ --&gt; prog.gx:1:9
+  |
+1 | println("n = " + 5);
+  |         ^^^^^^^^^^ string + int
+  |
+help: Gexo does not turn other values into strings automatically; print the parts one after another: `print("n = "); println(5);`</code></pre>
 <h2 id="comparison">Comparison</h2>
 <p><code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code> compare numbers and give a <code>bool</code>. <code>==</code> and <code>!=</code> work on two values of the same kind: numbers, strings or bools.</p>
 <pre><code><span class="tk">println</span>(3 &lt; 5);
@@ -210,7 +223,13 @@ true
 true</code></pre>
 <p>Ordering strings with <code>&lt;</code> is not supported in the alpha:</p>
 <pre><code><span class="tk">println</span>(<span class="ts">"a"</span> &lt; <span class="ts">"b"</span>);</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: Operator 'LESS' requires numeric types, but got STRING_TYPE and STRING_TYPE at line 1, column 13</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: cannot compare a string and a string with `&lt;`
+ --&gt; prog.gx:1:9
+  |
+1 | println("a" &lt; "b");
+  |         ^^^^^^^^^ string &lt; string
+  |
+help: `&lt;` compares numbers only; to check if two values are equal, use `==`</code></pre>
 <h2 id="logical">Logical</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -260,9 +279,21 @@ true</code></pre>
 <h2 id="type-rules">Type rules</h2>
 <p>Operators check their operand types before the program runs. Mixing the wrong types is a semantic error.</p>
 <pre><code><span class="tk">println</span>(1 + <span class="tk">true</span>);</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: Operator 'PLUS' cannot be applied to INT_TYPE and BOOL_TYPE at line 1, column 11</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: mismatched types: cannot add an int and a bool
+ --&gt; prog.gx:1:9
+  |
+1 | println(1 + true);
+  |         ^^^^^^^^ int + bool
+  |
+help: math works on int and float values (and `+` joins two strings)</code></pre>
 <pre><code><span class="tk">println</span>(<span class="tk">true</span> &amp;&amp; <span class="ts">"x"</span>);</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: Operator 'AND' requires BOOL_TYPE on both sides, but got BOOL_TYPE and STRING_TYPE at line 1, column 14</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: `&amp;&amp;` needs a bool on both sides, but the right side is a string
+ --&gt; prog.gx:1:17
+  |
+1 | println(true &amp;&amp; "x");
+  |                 ^^^ this is a string
+  |
+help: compare it to get a bool, for example `"x" != ""`</code></pre>
 <p>Next: <a href="../control-flow/">Control flow</a></p>
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../variables/" rel="prev"><span class="muted">Previous</span> Variables</a><a class="next" href="../control-flow/" rel="next"><span class="muted">Next</span> Control flow</a></nav>
 <footer>

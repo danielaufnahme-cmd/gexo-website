@@ -18,6 +18,7 @@
       <a href="../../../docs/">Docs</a>
       <a href="../../../docs/tutorial/">Tutorial</a>
       <a href="../../../docs/reference/types-and-values/">Reference</a>
+      <a href="../../../playground/">Playground</a>
       <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
     </nav>
     <form class="search" role="search" data-root="../../../" onsubmit="return false">
@@ -85,12 +86,36 @@
 }
 <span class="tk">println</span>(add(1));
 <span class="tk">println</span>(add(1, <span class="ts">"2"</span>));</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: Function 'add' expects 2 argument(s), but got 1 at line 4, column 9</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: `add` expects 2 arguments, but 1 was given
+ --&gt; prog.gx:4:9
+  |
+4 | println(add(1));
+  |         ^^^^^^ 1 given here
+  |
+note: `add` is defined here
+ --&gt; prog.gx:1:1
+  |
+1 | int add(int a, int b) {
+  | ---------------------
+  |
+help: call it like `add(a, b)`</code></pre>
 <pre><code><span class="tk">float</span> half(<span class="tk">float</span> x) {
     <span class="tk">return</span> x / 2.0;
 }
 <span class="tk">println</span>(half(5));</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: Function 'half' expects FLOAT_TYPE, but got INT_TYPE at line 4, column 14</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: mismatched types: `half` expects a float for `x`, but got an int
+ --&gt; prog.gx:4:14
+  |
+4 | println(half(5));
+  |              ^ this is an int
+  |
+note: parameter `x` is declared as float here
+ --&gt; prog.gx:1:18
+  |
+1 | float half(float x) {
+  |                  -
+  |
+help: write `5.0` to make it a float</code></pre>
 <p>An <code>int</code> is not accepted where a <code>float</code> is expected. Pass <code>5.0</code>.</p>
 <h2 id="void-functions">void functions</h2>
 <p>A <code>void</code> function returns no value. It may end with <code>return;</code> to leave early. A <code>void</code> call can only be used as a statement.</p>
@@ -109,11 +134,35 @@ Hello, stranger</code></pre>
 <pre><code><span class="tk">void</span> nothing() {
 }
 <span class="tk">int</span> x = nothing();</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: Void function 'nothing' cannot be used as a value at line 3, column 9</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: `nothing` returns nothing (void), so it cannot be used as a value
+ --&gt; prog.gx:3:9
+  |
+3 | int x = nothing();
+  |         ^^^^^^^^^ this call has no value
+  |
+note: `nothing` is defined here
+ --&gt; prog.gx:1:1
+  |
+1 | void nothing() {
+  | --------------
+  |
+help: call it as a statement on its own line: `nothing();`, or give the function a return type</code></pre>
 <pre><code><span class="tk">void</span> f() {
     <span class="tk">return</span> 1;
 }</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: A void function cannot return a value at line 2, column 5</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: `f` returns nothing (void), so `return` cannot give a value
+ --&gt; prog.gx:2:12
+  |
+2 |     return 1;
+  |            ^ remove this value
+  |
+note: `f` is defined here
+ --&gt; prog.gx:1:1
+  |
+1 | void f() {
+  | --------
+  |
+help: write `return;`, or change the return type of `f` to int</code></pre>
 <h2 id="returning-values">Returning values</h2>
 <p>A function with a return type must return a value of that type on <strong>every path</strong>. The checker rejects a function that can reach its end without returning.</p>
 <pre><code><span class="tk">int</span> sign(<span class="tk">int</span> n) {
@@ -134,13 +183,43 @@ Hello, stranger</code></pre>
         <span class="tk">return</span> 1;
     }
 }</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: Function 'bad' must return a value on all paths at line 1, column 1</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: function `bad` must return a value on all paths
+ --&gt; prog.gx:1:5
+  |
+1 | int bad(int n) {
+  |     ^^^ must return an int
+  |
+note: returns only when this condition is true
+ --&gt; prog.gx:2:9
+  |
+2 |     if (n &gt; 0) {
+  |         -----
+  |
+note: the function can reach its end here without a `return`
+ --&gt; prog.gx:5:1
+  |
+5 | }
+  | -
+  |
+help: this `if` has no `else`, so the function can get past it without returning; add a `return` after it, or an `else` that returns</code></pre>
 <p>An <code>if</code> with <code>else</code> where both branches return counts as returning on all paths. A <code>while</code> loop does not, even <code>while (true)</code>, so put a <code>return</code> after the loop.</p>
 <p>The returned value must match the declared type exactly:</p>
 <pre><code><span class="tk">float</span> f() {
     <span class="tk">return</span> 1;
 }</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: Return type mismatch: expected FLOAT_TYPE, but got INT_TYPE at line 2, column 5</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: mismatched types: `f` returns a float, but this is an int
+ --&gt; prog.gx:2:12
+  |
+2 |     return 1;
+  |            ^ this is an int
+  |
+note: the return type is set here
+ --&gt; prog.gx:1:1
+  |
+1 | float f() {
+  | ---------
+  |
+help: write `1.0` to make it a float</code></pre>
 <h2 id="order-of-definition">Order of definition</h2>
 <p>Functions can be called before the place where they are defined, and they can call each other.</p>
 <pre><code><span class="tk">println</span>(double(21));
@@ -174,7 +253,15 @@ Hello, stranger</code></pre>
     <span class="tk">return</span> forever(n + 1);
 }
 <span class="tk">println</span>(forever(0));</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Runtime error: Maximum call depth exceeded</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: maximum call depth exceeded
+ --&gt; prog.gx:2:12
+  |
+2 |     return forever(n + 1);
+  |            ^^^^^^^^^^^^^^ this call is one too many
+  |
+help: a function keeps calling itself; check the stop condition of `forever`
+note: called from `forever` at prog.gx:2:12 (998 times)
+note: called from `main` at prog.gx:4:9</code></pre>
 <h2 id="restrictions">Restrictions</h2>
 <ul>
 <li>Nested functions (a function inside a function) are not allowed.</li>
@@ -186,7 +273,19 @@ Hello, stranger</code></pre>
     <span class="tk">void</span> inner() {
     }
 }</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: Nested functions are not allowed at line 2, column 5</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: functions cannot be defined inside other functions
+ --&gt; prog.gx:2:10
+  |
+2 |     void inner() {
+  |          ^^^^^ nested function
+  |
+note: inside `outer`, defined here
+ --&gt; prog.gx:1:6
+  |
+1 | void outer() {
+  |      -----
+  |
+help: move `inner` out of `outer`, to the top level of the file</code></pre>
 <h2 id="top-level-code">Top-level code</h2>
 <p>Statements outside any function run in order, from top to bottom. That is where a Gexo program starts. See <a href="../globals-and-scope/">Globals and scope</a>.</p>
 <p>Next: <a href="../globals-and-scope/">Globals and scope</a></p>

@@ -18,6 +18,7 @@
       <a href="../../../docs/">Docs</a>
       <a href="../../../docs/tutorial/">Tutorial</a>
       <a href="../../../docs/reference/types-and-values/">Reference</a>
+      <a href="../../../playground/">Playground</a>
       <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
     </nav>
     <form class="search" role="search" data-root="../../../" onsubmit="return false">
@@ -78,11 +79,23 @@
 <span class="tk">if</span> (x) {
     <span class="tk">println</span>(<span class="ts">"yes"</span>);
 }</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: 'if' condition must be BOOL_TYPE, but got INT_TYPE at line 2, column 1</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: the `if` condition must be a bool, but this is an int
+ --&gt; prog.gx:2:5
+  |
+2 | if (x) {
+  |     ^ this is an int
+  |
+help: compare it to get a bool, for example `if (x != 0)`</code></pre>
 <p>Write the comparison explicitly: <code>if (x != 0)</code>.</p>
 <p>Braces are required:</p>
 <pre><code><span class="tk">if</span> (<span class="tk">true</span>) <span class="tk">println</span>(<span class="ts">"x"</span>);</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Syntax error: Expected LBRACE, but got PRINTLN at line 1, column 11</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: expected `{` to start the body of this `if`, found `println`
+ --&gt; prog.gx:1:11
+  |
+1 | if (true) println("x");
+  |           ^^^^^^^ expected `{` before this
+  |
+help: Gexo always puts a body in braces: `if (x &gt; 0) { ... }`</code></pre>
 <h2 id="while">while</h2>
 <p><code>while</code> repeats its body as long as the condition is true. The condition is checked before every round.</p>
 <pre><code><span class="tk">int</span> n = 3;
@@ -114,7 +127,19 @@ liftoff</code></pre>
     <span class="tk">print</span>(i);
 }
 <span class="tk">println</span>(i);</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: Variable 'i' does not exist at line 4, column 9</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: cannot find variable `i` in this scope
+ --&gt; prog.gx:4:9
+  |
+4 | println(i);
+  |         ^ not found
+  |
+note: `i` was declared here, inside a block that has already ended
+ --&gt; prog.gx:1:10
+  |
+1 | for (int i = 0; i &lt; 2; i++) {
+  |          -
+  |
+help: declare `i` before that block (outside its `{ }`) to use it here</code></pre>
 <p>You can step by other amounts, or count down:</p>
 <pre><code><span class="tk">for</span> (<span class="tk">int</span> i = 10; i &gt; 0; i -= 4) {
     <span class="tk">print</span>(i);

@@ -18,6 +18,7 @@
       <a href="../../../docs/">Docs</a>
       <a href="../../../docs/tutorial/">Tutorial</a>
       <a href="../../../docs/reference/types-and-values/">Reference</a>
+      <a href="../../../playground/">Playground</a>
       <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
     </nav>
     <form class="search" role="search" data-root="../../../" onsubmit="return false">
@@ -114,10 +115,26 @@ true</code></pre>
 <p class="out-label">Output</p><pre class="output"><code>apples: 3</code></pre>
 <p>Joining a string and a number with <code>+</code> is an error:</p>
 <pre><code><span class="tk">println</span>(<span class="ts">"apples: "</span> + 3);</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: Operator 'PLUS' cannot be applied to STRING_TYPE and INT_TYPE at line 1, column 20</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: mismatched types: cannot add a string and an int
+ --&gt; prog.gx:1:9
+  |
+1 | println("apples: " + 3);
+  |         ^^^^^^^^^^^^^^ string + int
+  |
+help: Gexo does not turn other values into strings automatically; print the parts one after another: `print("apples: "); println(3);`</code></pre>
 <p>Several arguments in one call are not supported:</p>
 <pre><code><span class="tk">println</span>(<span class="ts">"a"</span>, <span class="ts">"b"</span>);</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Syntax error: Expected RPAREN, but got COMMA at line 1, column 12</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: expected `)`, found `,`
+ --&gt; prog.gx:1:12
+  |
+1 | println("a", "b");
+  |            ^ expected `)` here
+  |
+note: to close this `(`
+ --&gt; prog.gx:1:8
+  |
+1 | println("a", "b");
+  |        - opened here</code></pre>
 <p>Next: <a href="../comments/">Comments</a></p>
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../globals-and-scope/" rel="prev"><span class="muted">Previous</span> Globals and scope</a><a class="next" href="../comments/" rel="next"><span class="muted">Next</span> Comments</a></nav>
 <footer>

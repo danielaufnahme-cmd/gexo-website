@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playground · Gexo</title>
+<meta name="description" content="Write and run Gexo programs in your browser. Nothing to install.">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<script src="../assets/app.js" defer></script>
+<script src="playground.js?v=c3b307edb0" defer></script>
+</head>
+<body class="play-page">
+<header class="top">
+  <div class="top-inner">
+    <a href="../" class="home"><img src="../assets/logo.png" alt="" width="26" height="26">Gexo</a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../docs/">Docs</a>
+      <a href="../docs/tutorial/">Tutorial</a>
+      <a href="../docs/reference/types-and-values/">Reference</a>
+      <a href="../playground/" aria-current="page">Playground</a>
+      <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
+    </nav>
+    <form class="search" role="search" data-root="../" onsubmit="return false">
+      <input type="search" class="search-input" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-keyshortcuts="/">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-panel">
+        <p class="search-status" aria-live="polite"></p>
+        <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+      </div>
+    </form>
+    <button type="button" class="theme-toggle" hidden>Dark</button>
+  </div>
+</header>
+
+<main id="content" class="play">
+  <div class="play-head">
+    <div>
+      <h1>Playground</h1>
+      <p class="muted">Write Gexo and run it in your browser. The compiler and the GVM run on this page; nothing is installed and nothing is sent anywhere.</p>
+    </div>
+  </div>
+
+  <div class="play-bar" role="toolbar" aria-label="Playground">
+    <button type="button" class="pbtn pbtn-run" id="run" disabled aria-keyshortcuts="Control+Enter Meta+Enter">Run</button>
+    <button type="button" class="pbtn" id="stop" disabled>Stop</button>
+    <label class="play-preset"><span class="visually-hidden">Example program</span>
+      <select id="preset">
+        <option>Hello World</option>
+        <option>Variables and types</option>
+        <option>If/else</option>
+        <option>Loops</option>
+        <option>Functions</option>
+        <option>Recursion (fib)</option>
+        <option>Strings</option>
+        <option>Globals</option>
+        <option>Zen of Gexo</option>
+        <option>A compile error</option>
+      </select>
+    </label>
+    <span class="play-bar-gap"></span>
+    <button type="button" class="pbtn" id="download">Download</button>
+    <button type="button" class="pbtn" id="reset">Reset</button>
+  </div>
+
+  <div class="play-panes">
+    <section class="pane pane-code" aria-labelledby="code-label">
+      <div class="pane-head">
+        <span id="code-label">Code</span>
+        <span class="pane-hint" id="code-hint"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> runs</span>
+      </div>
+      <div class="editor">
+        <div class="editor-lines" aria-hidden="true"><div class="editor-lines-inner"></div></div>
+        <div class="editor-body">
+          <pre class="editor-view" aria-hidden="true"><code></code></pre>
+          <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-labelledby="code-label" aria-describedby="code-help">println("Hello, World!");
+</textarea>
+        </div>
+      </div>
+      <p class="visually-hidden" id="code-help">Tab inserts four spaces. Press Escape, then Tab, to leave the editor. Control or Command plus Enter runs the program.</p>
+    </section>
+
+    <section class="pane pane-out" aria-labelledby="out-label">
+      <div class="pane-head">
+        <span id="out-label">Output</span>
+        <span class="pane-status" id="status" role="status">Loading Gexo…</span>
+        <button type="button" class="pane-clear" id="clear">Clear</button>
+      </div>
+      <pre class="play-out" id="output" tabindex="0" aria-labelledby="out-label"></pre>
+    </section>
+  </div>
+  <noscript><p class="play-note">The playground needs JavaScript and WebAssembly.</p></noscript>
+</main>
+<script type="application/json" id="play-config">{"presets": [{"file": "hello-world.gx", "label": "Hello World", "code": "println(\"Hello, World!\");\n"}, {"file": "variables-and-types.gx", "label": "Variables and types", "code": "// Gexo has four types: int, float, string and bool.\n// A variable keeps its type for its whole life.\nint age = 14;\nfloat height = 1.80;\nstring name = \"Daniel\";\nbool member = true;\n\nprintln(name);\nprintln(age);\nprintln(height);\nprintln(member);\n\n// Two ints give an int; make one side a float to get a float.\nint a = 7;\nint b = 2;\nprintln(a / b);\nprintln(a % b);\nprintln(a / 2.0);\n\nint score = 10;\nscore += 5;\nscore *= 2;\nscore++;\nprintln(score);\n"}, {"file": "if-else.gx", "label": "If/else", "code": "// A condition must be a bool. Combine tests with && (and), || (or) and ! (not).\nint age = 15;\nbool member = true;\n\nif (age >= 18) {\n    println(\"adult\");\n} else if (age >= 13 && member) {\n    println(\"teen member\");\n} else {\n    println(\"other\");\n}\n\nint temperature = 23;\nif (temperature > 30 || temperature < 0) {\n    println(\"stay inside\");\n} else {\n    println(\"go for a walk\");\n}\n"}, {"file": "loops.gx", "label": "Loops", "code": "// while repeats as long as its condition is true.\nint n = 1;\nwhile (n <= 4) {\n    println(n * n);\n    n++;\n}\n\n// for puts the start, the test and the step in one line.\nint sum = 0;\nfor (int i = 1; i <= 10; i++) {\n    sum += i;\n}\nprint(\"sum of 1 to 10: \");\nprintln(sum);\n\n// A small multiplication table.\nfor (int row = 1; row <= 4; row++) {\n    for (int col = 1; col <= 4; col++) {\n        print(row * col);\n        print(\" \");\n    }\n    println();\n}\n"}, {"file": "functions.gx", "label": "Functions", "code": "// A function has a return type, a name, typed parameters and a body.\nint max(int a, int b) {\n    if (a > b) {\n        return a;\n    }\n    return b;\n}\n\n// A function that gives nothing back is void.\nvoid banner(string text) {\n    println(\"=====\");\n    println(text);\n    println(\"=====\");\n}\n\nbool isPrime(int n) {\n    if (n < 2) {\n        return false;\n    }\n    for (int d = 2; d * d <= n; d++) {\n        if (n % d == 0) {\n            return false;\n        }\n    }\n    return true;\n}\n\nprintln(max(3, 9));\nprintln(max(12, 4));\nbanner(\"Gexo\");\n\nprint(\"primes below 30: \");\nfor (int n = 2; n < 30; n++) {\n    if (isPrime(n)) {\n        print(n);\n        print(\" \");\n    }\n}\nprintln();\n"}, {"file": "recursion.gx", "label": "Recursion (fib)", "code": "// A function may call itself.\nint fib(int n) {\n    if (n < 2) {\n        return n;\n    }\n    return fib(n - 1) + fib(n - 2);\n}\n\nint factorial(int n) {\n    if (n <= 1) {\n        return 1;\n    }\n    return n * factorial(n - 1);\n}\n\nfor (int i = 0; i <= 15; i++) {\n    print(\"fib(\");\n    print(i);\n    print(\") = \");\n    println(fib(i));\n}\nprintln(factorial(10));\n"}, {"file": "strings.gx", "label": "Strings", "code": "// Strings are joined with + and compared with == and !=.\nstring first = \"Ada\";\nstring last = \"Lovelace\";\nstring full = first + \" \" + last;\nprintln(\"Hello, \" + full);\n\nif (first == \"Ada\") {\n    println(\"first name matches\");\n}\nif (last != \"Byron\") {\n    println(\"last name is not Byron\");\n}\n\n// Build a string in a loop.\nstring line = \"\";\nfor (int i = 0; i < 12; i++) {\n    line += \"-\";\n}\nprintln(line);\n\n// There are no escape sequences: \\n is two characters.\nprintln(\"a\\nb\");\n"}, {"file": "globals.gx", "label": "Globals", "code": "// A global lives for the whole program and can be declared anywhere,\n// even inside a function.\nglobal int total = 0;\n\nvoid add(int points) {\n    total += points;\n    global string last = \"add was called\";\n}\n\nvoid setup() {\n    global int ready = 5;\n}\n\nadd(3);\nadd(4);\nprintln(total);\nprintln(last);\n\n// Every global exists from the start, with the default value of its type.\nprintln(ready);\nsetup();\nprintln(ready);\n"}, {"file": "zen.gx", "label": "Zen of Gexo", "code": "import gexo.zen;\n"}, {"file": "error.gx", "label": "A compile error", "code": "// A mistake on purpose: press Run to see the error.\nint total = 0;\nfor (int i = 0; i < 3; i++) {\n    total += 1.5;\n}\nprintln(total);\n"}], "wasm": "gvm.wasm?v=bfa0131152", "bundle": "compiler.json?v=46f7428d1f", "compilerWorker": "compiler-worker.js?v=51048d35bd", "runWorker": "run-worker.js?v=1a29159255", "limit": 1048576, "timeout": 10000}</script>
+</body>
+</html>

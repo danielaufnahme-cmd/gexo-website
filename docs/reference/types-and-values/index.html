@@ -18,6 +18,7 @@
       <a href="../../../docs/">Docs</a>
       <a href="../../../docs/tutorial/">Tutorial</a>
       <a href="../../../docs/reference/types-and-values/">Reference</a>
+      <a href="../../../playground/">Playground</a>
       <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
     </nav>
     <form class="search" role="search" data-root="../../../" onsubmit="return false">
@@ -112,7 +113,7 @@
 <p class="out-label">Output</p><pre class="output"><code>3
 -3
 -1</code></pre>
-<div class="callout"><p>Note: An <code>int</code> is 64 bits: from <code>-9223372036854775808</code> to <code>9223372036854775807</code>. Going past that, for example <code>9223372036854775807 + 1</code>, stops the program with <code>Runtime error: Integer overflow</code>.</p></div>
+<div class="callout"><p>Note: An <code>int</code> is 64 bits: from <code>-9223372036854775808</code> to <code>9223372036854775807</code>. Going past that, for example <code>9223372036854775807 + 1</code>, stops the program with the runtime error <code>integer overflow</code>.</p></div>
 <h2 id="float">float</h2>
 <p>A <code>float</code> is a decimal number. A float literal needs digits on both sides of the dot: <code>1.5</code> is valid, <code>.5</code> and <code>5.</code> are not. Exponent notation such as <code>1.5e3</code> is not supported.</p>
 <pre><code><span class="tk">float</span> pi = 3.14159;
@@ -135,7 +136,13 @@
 <pre><code><span class="tk">println</span>(<span class="ts">"a\nb"</span>);</code></pre>
 <p class="out-label">Output</p><pre class="output"><code>a\nb</code></pre>
 <pre><code><span class="tk">string</span> s = "no closing quote;</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Syntax error: Unterminated string starting at line 1, column 12</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: unterminated string
+ --&gt; prog.gx:1:12
+  |
+1 | string s = "no closing quote;
+  |            ^^^^^^^^^^^^^^^^^^ this string has no closing `"`
+  |
+help: add a closing `"` before the end of the line (a string cannot span several lines)</code></pre>
 <p>Strings can be joined with <code>+</code> and compared with <code>==</code> and <code>!=</code>. See <a href="../operators/">Operators</a>.</p>
 <h2 id="bool">bool</h2>
 <p>A <code>bool</code> is <code>true</code> or <code>false</code>. Conditions in <code>if</code>, <code>while</code> and <code>for</code> must be <code>bool</code>. Gexo has no "truthy" values.</p>
@@ -147,7 +154,13 @@ true</code></pre>
 <h2 id="no-automatic-conversion">No automatic conversion</h2>
 <p>A value never changes type on its own when you store it. An <code>int</code> does not turn into a <code>float</code>, and a <code>bool</code> is not a number.</p>
 <pre><code><span class="tk">float</span> y = 2;</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: Cannot assign INT_TYPE to variable 'y' of type FLOAT_TYPE at line 1, column 1</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: mismatched types: `y` is declared as float, but the value is an int
+ --&gt; prog.gx:1:11
+  |
+1 | float y = 2;
+  |           ^ this is an int
+  |
+help: write `2.0` to make it a float</code></pre>
 <p>Write <code>2.0</code> instead:</p>
 <pre><code><span class="tk">float</span> y = 2.0;
 <span class="tk">println</span>(y);</code></pre>

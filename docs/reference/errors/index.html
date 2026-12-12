@@ -18,6 +18,7 @@
       <a href="../../../docs/">Docs</a>
       <a href="../../../docs/tutorial/">Tutorial</a>
       <a href="../../../docs/reference/types-and-values/">Reference</a>
+      <a href="../../../playground/">Playground</a>
       <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
     </nav>
     <form class="search" role="search" data-root="../../../" onsubmit="return false">
@@ -64,52 +65,262 @@
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Message starts with</th>
 <th>Stage</th>
+<th>Found by</th>
 <th>When</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Syntax error:</code></td>
+<td>syntax</td>
 <td>lexer and parser</td>
 <td>before anything runs</td>
 </tr>
 <tr>
-<td><code>Semantic error:</code></td>
+<td>semantic</td>
 <td>semantic analysis</td>
 <td>before anything runs</td>
 </tr>
 <tr>
-<td><code>Runtime error:</code></td>
+<td>runtime (<code>Runtime error:</code>)</td>
 <td>the GVM</td>
 <td>while the program runs</td>
 </tr>
 </tbody>
 </table></div>
-<p>Syntax and semantic errors are found before the program starts, so a program with one of them prints nothing. Only the first error is reported. Most messages include the <code>line</code> and <code>column</code> where the problem was found.</p>
+<p>Syntax and semantic errors are found before the program starts, so a program with one of them prints nothing. Only the first error is reported.</p>
+<h2 id="how-a-compile-error-looks">How a compile error looks</h2>
+<p><code>gexo check</code>, <code>gexo build</code> and <code>gexo run</code> print compile errors in the same shape:</p>
+<pre><code><span class="tk">int</span> count = 0;
+<span class="tk">void</span> reset() {
+    count = <span class="ts">"five"</span>;
+}</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: mismatched types: cannot assign a string to `count`, which is an int
+ --&gt; hello.gx:3:13
+  |
+3 |     count = "five";
+  |             ^^^^^^ this is a string
+  |
+note: `count` is declared as int here
+ --&gt; hello.gx:1:5
+  |
+1 | int count = 0;
+  |     -----
+  |
+help: use an int value, for example `count = 5;`</code></pre>
+<ul>
+<li><code>error:</code> says what is wrong, in plain words.</li>
+<li><code>--&gt;</code> gives the file, line and column (<code>file:line:column</code>).</li>
+<li>The source line is shown with <code>^^^</code> under the exact mistake, and a short label.</li>
+<li><code>note:</code> points at a second place that matters, such as where a variable was declared, or the function's signature.</li>
+<li><code>help:</code> suggests a concrete fix when there is one.</li>
+</ul>
+<p>In a terminal the output is coloured (red error, blue gutter, cyan help, green notes). It is plain text when the output goes to a file or a pipe, or when the <code>NO_COLOR</code> environment variable is set.</p>
 <h2 id="syntax-errors">Syntax errors</h2>
-<p>The code is not valid Gexo.</p>
+<p>The code is not valid Gexo. For a missing <code>;</code> the caret points right after the last token of the statement, where the <code>;</code> belongs, not at the next line:</p>
 <pre><code><span class="tk">int</span> x = 5
 <span class="tk">println</span>(x);</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Syntax error: Expected SEMICOLON, but got PRINTLN at line 2, column 1</code></pre>
-<p>The location is where the parser noticed the problem, which can be the line after the real mistake.</p>
+<p class="out-label">Output</p><pre class="output"><code>error: missing `;` at the end of the statement
+ --&gt; hello.gx:1:10
+  |
+1 | int x = 5
+  |          ^ add `;` here
+  |
+help: every statement in Gexo ends with `;`</code></pre>
 <pre><code><span class="tk">int</span> x = 5 @ 2;</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Syntax error: Unknown character '@' at line 1, column 11</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: unexpected character '@'
+ --&gt; hello.gx:1:11
+  |
+1 | int x = 5 @ 2;
+  |           ^ Gexo does not know this character
+  |
+help: remove it, or put it inside a string</code></pre>
 <pre><code><span class="tk">string</span> s = "open;</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Syntax error: Unterminated string starting at line 1, column 12</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: unterminated string
+ --&gt; hello.gx:1:12
+  |
+1 | string s = "open;
+  |            ^^^^^^ this string has no closing `"`
+  |
+help: add a closing `"` before the end of the line (a string cannot span several lines)</code></pre>
+<p>Common mistakes from other languages get their own message:</p>
+<pre><code><span class="tk">int</span> x = 5;
+<span class="tk">if</span> (x = 5) {
+    <span class="tk">println</span>(x);
+}</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: `=` assigns a value; to compare in a condition, use `==`
+ --&gt; hello.gx:2:7
+  |
+2 | if (x = 5) {
+  |       ^ this assigns
+  |
+help: write `if (x == 5)`</code></pre>
+<pre><code><span class="tk">int</span> x = 5;
+<span class="tk">if</span> x &gt; 3 {
+    <span class="tk">println</span>(x);
+}</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: `if` needs parentheses around its condition
+ --&gt; hello.gx:2:4
+  |
+2 | if x &gt; 3 {
+  |    ^ expected `(` before this
+  |
+help: write `if (x &gt; 3) {`</code></pre>
+<p>Other syntax messages with a suggested fix:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Typical cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>missing `;` at the end of the statement</code></td>
+<td>forgot <code>;</code></td>
+</tr>
+<tr>
+<td><code>missing `)`</code></td>
+<td>unclosed <code>(</code>; a note points at the <code>(</code></td>
+</tr>
+<tr>
+<td><code>unclosed block: the body of ... has no closing `}`</code></td>
+<td>missing <code>}</code>; a note may point at the <code>{</code> whose <code>}</code> does not line up</td>
+</tr>
+<tr>
+<td><code>expected `{` to start the body of this `if`</code></td>
+<td>body without braces</td>
+</tr>
+<tr>
+<td><code>Gexo writes `and` as `&amp;&amp;`</code></td>
+<td>also <code>or</code> → <code>||</code>, <code>not</code> → <code>!</code></td>
+</tr>
+<tr>
+<td><code>Gexo writes `elif` as `else if`</code></td>
+<td>Python habit</td>
+</tr>
+<tr>
+<td><code>Gexo has no `def` keyword</code></td>
+<td>functions start with their return type</td>
+</tr>
+<tr>
+<td><code>Gexo has no `var`; a variable is declared with its type</code></td>
+<td>also <code>let</code>, <code>const</code>, <code>auto</code></td>
+</tr>
+<tr>
+<td><code>Gexo has no type `double`</code></td>
+<td>use <code>float</code> (also <code>String</code> → <code>string</code>, <code>boolean</code> → <code>bool</code>, ...)</td>
+</tr>
+<tr>
+<td><code>parameter `a` needs a type</code></td>
+<td><code>int add(a, b)</code></td>
+</tr>
+<tr>
+<td><code>unexpected character ':'</code></td>
+<td>Python-style <code>if x:</code> / <code>for i in ...:</code></td>
+</tr>
+<tr>
+<td><code>unexpected character "'"</code></td>
+<td>strings use double quotes</td>
+</tr>
+<tr>
+<td><code>Gexo has no `===` operator</code></td>
+<td>write <code>==</code></td>
+</tr>
+<tr>
+<td><code>`else` without a matching `if`</code></td>
+<td><code>else</code> not right after an <code>if</code> block</td>
+</tr>
+<tr>
+<td><code>Gexo writes `++` after the name</code></td>
+<td><code>++i</code> → <code>i++</code></td>
+</tr>
+<tr>
+<td><code>Gexo has no `break` statement yet</code></td>
+<td>also <code>continue</code></td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="semantic-errors">Semantic errors</h2>
-<p>The code is valid but breaks a language rule: wrong types, unknown names, wrong argument counts, missing returns and so on.</p>
+<p>The code is valid but breaks a language rule: wrong types, unknown names, wrong argument counts, missing returns and so on. Types are shown as <code>int</code>, <code>float</code>, <code>string</code>, <code>bool</code> and <code>void</code>.</p>
 <pre><code><span class="tk">int</span> age = <span class="ts">"ten"</span>;</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: Cannot assign STRING_TYPE to variable 'age' of type INT_TYPE at line 1, column 1</code></pre>
-<pre><code><span class="tk">println</span>(missing);</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: Variable 'missing' does not exist at line 1, column 9</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: mismatched types: `age` is declared as int, but the value is a string
+ --&gt; hello.gx:1:11
+  |
+1 | int age = "ten";
+  |           ^^^^^ this is a string
+  |
+help: use an int value, for example `int age = 5;`</code></pre>
+<pre><code><span class="tk">int</span> total = 10;
+<span class="tk">println</span>(totl);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: cannot find variable `totl` in this scope
+ --&gt; hello.gx:2:9
+  |
+2 | println(totl);
+  |         ^^^^ not found
+  |
+help: did you mean `total`?</code></pre>
+<p>The <code>did you mean</code> hint lists the closest name in scope. If the variable is declared further down, the message says it is used before it is declared and points at the declaration; if it was declared in a block that has already ended, or in another function, a note points there.</p>
 <pre><code><span class="tk">int</span> twice(<span class="tk">int</span> n) {
     <span class="tk">return</span> n * 2;
 }
 <span class="tk">println</span>(twice(1, 2));</code></pre>
-<p class="out-label">Output</p><pre class="output"><code>Semantic error: Function 'twice' expects 1 argument(s), but got 2 at line 4, column 9</code></pre>
-<p>Type names in messages are shown as <code>INT_TYPE</code>, <code>FLOAT_TYPE</code>, <code>STRING_TYPE</code>, <code>BOOL_TYPE</code> and <code>VOID_TYPE</code>.</p>
+<p class="out-label">Output</p><pre class="output"><code>error: `twice` expects 1 argument, but 2 were given
+ --&gt; hello.gx:4:9
+  |
+4 | println(twice(1, 2));
+  |         ^^^^^^^^^^^ 2 given here
+  |
+note: `twice` is defined here
+ --&gt; hello.gx:1:1
+  |
+1 | int twice(int n) {
+  | ----------------
+  |
+help: call it like `twice(n)`</code></pre>
+<pre><code><span class="tk">int</span> sign(<span class="tk">int</span> x) {
+    <span class="tk">if</span> (x &gt; 0) {
+        <span class="tk">return</span> 1;
+    }
+}</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: function `sign` must return a value on all paths
+ --&gt; hello.gx:1:5
+  |
+1 | int sign(int x) {
+  |     ^^^^ must return an int
+  |
+note: returns only when this condition is true
+ --&gt; hello.gx:2:9
+  |
+2 |     if (x &gt; 0) {
+  |         -----
+  |
+note: the function can reach its end here without a `return`
+ --&gt; hello.gx:5:1
+  |
+5 | }
+  | -
+  |
+help: this `if` has no `else`, so the function can get past it without returning; add a `return` after it, or an `else` that returns</code></pre>
+<pre><code><span class="tk">void</span> f() {
+    <span class="tk">int</span> a = 1;
+    <span class="tk">if</span> (<span class="tk">true</span>) {
+        <span class="tk">int</span> a = 2;
+    }
+}</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: variable `a` is already declared
+ --&gt; hello.gx:4:13
+  |
+4 |         int a = 2;
+  |             ^ declared again here
+  |
+note: first declared here
+ --&gt; hello.gx:2:9
+  |
+2 |     int a = 1;
+  |         -
+  |
+help: a block cannot reuse a name from an outer block of the same function; pick another name</code></pre>
 <p>Common semantic errors:</p>
 <div class="table-wrap"><table>
 <thead>
@@ -120,55 +331,47 @@
 </thead>
 <tbody>
 <tr>
-<td><code>Variable 'x' does not exist</code></td>
-<td>used before declaration, or out of scope</td>
+<td><code>cannot find variable `x` in this scope</code></td>
+<td>typo, used before declaration, or out of scope</td>
 </tr>
 <tr>
-<td><code>Variable 'x' is already declared</code></td>
-<td>duplicate name in scope</td>
+<td><code>variable `x` is used before it is declared</code></td>
+<td>declaration comes later</td>
 </tr>
 <tr>
-<td><code>Cannot assign A to variable 'x' of type B</code></td>
-<td>type mismatch</td>
+<td><code>variable `x` is already declared</code></td>
+<td>duplicate name in scope (note shows the first one)</td>
 </tr>
 <tr>
-<td><code>Operator '...' cannot be applied to A and B</code></td>
-<td>wrong operand types</td>
+<td><code>mismatched types: ...</code></td>
+<td>wrong type in a declaration, assignment, argument, return or operator</td>
 </tr>
 <tr>
-<td><code>'if' condition must be BOOL_TYPE</code></td>
+<td><code>the `if` condition must be a bool</code></td>
 <td>non-bool condition (also <code>while</code>, <code>for</code>)</td>
 </tr>
 <tr>
-<td><code>Function 'f' is not defined</code></td>
+<td><code>cannot find function `f`</code></td>
 <td>unknown function</td>
 </tr>
 <tr>
-<td><code>Function 'f' expects N argument(s), but got M</code></td>
-<td>wrong argument count</td>
+<td><code>`f` expects N arguments, but M were given</code></td>
+<td>wrong argument count (note shows the signature)</td>
 </tr>
 <tr>
-<td><code>Function 'f' expects A, but got B</code></td>
-<td>wrong argument type</td>
-</tr>
-<tr>
-<td><code>Function 'f' must return a value on all paths</code></td>
+<td><code>function `f` must return a value on all paths</code></td>
 <td>missing <code>return</code></td>
 </tr>
 <tr>
-<td><code>Return type mismatch: expected A, but got B</code></td>
-<td>wrong returned type</td>
-</tr>
-<tr>
-<td><code>A void function cannot return a value</code></td>
+<td><code>`f` returns nothing (void), so `return` cannot give a value</code></td>
 <td><code>return value;</code> in <code>void</code></td>
 </tr>
 <tr>
-<td><code>Void function 'f' cannot be used as a value</code></td>
+<td><code>`f` returns nothing (void), so it cannot be used as a value</code></td>
 <td>using a <code>void</code> call in an expression</td>
 </tr>
 <tr>
-<td><code>Nested functions are not allowed</code></td>
+<td><code>functions cannot be defined inside other functions</code></td>
 <td>function inside function</td>
 </tr>
 </tbody>
@@ -180,12 +383,42 @@
 <span class="tk">println</span>(10 / zero);
 <span class="tk">println</span>(<span class="ts">"never printed"</span>);</code></pre>
 <p class="out-label">Output</p><pre class="output"><code>before
-Runtime error: Division by zero</code></pre>
-<p>There are two runtime errors in the alpha:</p>
-<ul>
-<li><code>Division by zero</code>: <code>/</code> or <code>%</code> with a zero right side.</li>
-<li><code>Maximum call depth exceeded</code>: more than 1000 nested calls, usually endless recursion.</li>
-</ul>
+error: division by zero
+ --&gt; prog.gx:3:14
+  |
+3 | println(10 / zero);
+  |              ^^^^ this is 0
+  |
+help: check that `zero` is not 0 before dividing</code></pre>
+<p>Like a compile error, it shows the line and underlines the mistake. Inside a function, <code>note:</code> lines name the calls that led there (innermost first; calls repeated by recursion are counted, like <code>(998 times)</code>).</p>
+<p>The runtime errors:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Cause</th>
+<th>Help</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>division by zero</code></td>
+<td><code>/</code> or <code>%</code> with a zero right side (the underline shows it)</td>
+<td>check that the right side is not 0</td>
+</tr>
+<tr>
+<td><code>integer overflow</code></td>
+<td>an int result past 9223372036854775807 or -9223372036854775808, or an int literal that is too big</td>
+<td>use a float for bigger numbers</td>
+</tr>
+<tr>
+<td><code>maximum call depth exceeded</code></td>
+<td>more than 1000 calls running at once, usually endless recursion</td>
+<td>check the stop condition of the function</td>
+</tr>
+</tbody>
+</table></div>
+<p>Without <code>gexo</code> (running a <code>.gxb</code> file with <code>gvm</code>, or an executable from <code>gexo build --native</code>), or when the source file is gone, the error is one line with its place: <code>Runtime error: division by zero at prog.gx:3:14</code>.</p>
 <p>Running a damaged or outdated <code>.gxb</code> file also gives a <code>Runtime error:</code>. See <a href="../../cli/">Command line</a>.</p>
 <p>Next: <a href="../../compared-to-other-languages/">Gexo compared to Python, Java and C++</a></p>
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../comments/" rel="prev"><span class="muted">Previous</span> Comments</a><a class="next" href="../../compared-to-other-languages/" rel="next"><span class="muted">Next</span> Language comparison</a></nav>

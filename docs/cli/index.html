@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Command line · Gexo</title>
-<meta name="description" content="gexo.py is the one entry point for checking, building and running Gexo programs.">
+<meta name="description" content="The gexo command is the one entry point for checking, building and running Gexo programs. (It runs gexo.py from the repository; python gexo.py works the same when you have not installed it.)">
 <link rel="icon" type="image/png" href="../../assets/favicon.png">
 <script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="../../assets/style.css">
@@ -18,6 +18,7 @@
       <a href="../../docs/">Docs</a>
       <a href="../../docs/tutorial/">Tutorial</a>
       <a href="../../docs/reference/types-and-values/">Reference</a>
+      <a href="../../playground/">Playground</a>
       <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
     </nav>
     <form class="search" role="search" data-root="../../" onsubmit="return false">
@@ -60,13 +61,16 @@
 </nav>
 <main id="content">
 <h1 id="command-line">Command line</h1>
-<p><code>gexo.py</code> is the one entry point for checking, building and running Gexo programs.</p>
+<p>The <code>gexo</code> command is the one entry point for checking, building and running Gexo programs. (It runs <code>gexo.py</code> from the repository; <code>python gexo.py</code> works the same when you have not installed it.)</p>
 <pre><code>gexo [check|build|run] &lt;file.gx&gt;
+gexo build --native &lt;file.gx&gt;
 gexo run &lt;file.gxb&gt;
-gexo update [--beta]
+gexo update [--beta | --alpha | --newest]
+gexo get &lt;version&gt;
+gexo get --list
 gexo version
 gexo help</code></pre>
-<p>Run it from the folder where you cloned Gexo, or give the full path to <code>gexo.py</code>.</p>
+<p>After <code>./install.sh</code> the <code>gexo</code> command works from any folder. Without installing, run <code>python gexo.py</code> from the folder where you cloned Gexo, or give the full path to <code>gexo.py</code>.</p>
 <h2 id="commands">Commands</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -93,6 +97,11 @@ gexo help</code></pre>
 <td>Compiles and writes <code>file.gxb</code> next to the source.</td>
 </tr>
 <tr>
+<td><code>build --native</code></td>
+<td><code>file.gx</code></td>
+<td>Compiles to a standalone executable <code>file</code> (<code>file.exe</code> on Windows) next to the source.</td>
+</tr>
+<tr>
 <td><code>run</code></td>
 <td><code>file.gxb</code></td>
 <td>Runs saved bytecode. No compile step.</td>
@@ -114,12 +123,50 @@ global variables: {}</code></pre>
 <h3 id="run">run</h3>
 <div class="cmd"><pre><code>gexo run add.gx</code></pre></div>
 <p class="out-label">Output</p><pre class="output"><code>5</code></pre>
+<p>The GVM compiles the program to machine code first (a JIT) and runs that. A program it cannot compile, such as a hand-written <code>.gxb</code> file whose types it cannot prove, runs in the GVM's interpreter instead, without a message. The output is the same either way. <code>GVM_MODE</code> picks the engine, for testing and timing:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>GVM_MODE</code></th>
+<th>Engine</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>not set</td>
+<td>machine code if it can, else the fast interpreter, else the checked interpreter</td>
+</tr>
+<tr>
+<td><code>jit</code></td>
+<td>machine code only. If the program cannot be compiled, it prints why and exits with 1.</td>
+</tr>
+<tr>
+<td><code>interp</code></td>
+<td>the fast interpreter if it can, else the checked one. No machine code.</td>
+</tr>
+<tr>
+<td><code>fast</code></td>
+<td>the fast interpreter only (refuses programs it cannot run)</td>
+</tr>
+<tr>
+<td><code>checked</code></td>
+<td>the checked interpreter: every value's type is checked as it runs</td>
+</tr>
+</tbody>
+</table></div>
+<div class="cmd"><pre><code>GVM_MODE=interp gexo run add.gx</code></pre></div>
 <h3 id="build">build</h3>
 <div class="cmd"><pre><code>gexo build add.gx</code></pre></div>
 <p class="out-label">Output</p><pre class="output"><code>Built add.gxb</code></pre>
 <p>The output file has the same name as the source with the extension <code>.gxb</code>. An existing file with that name is overwritten. The format is described in <a href="../how-it-works/#the-gxb-file">How it works</a>.</p>
 <div class="cmd"><pre><code>gexo run add.gxb</code></pre></div>
 <p class="out-label">Output</p><pre class="output"><code>5</code></pre>
+<h3 id="build---native">build --native</h3>
+<div class="cmd"><pre><code>gexo build --native add.gx</code></pre></div>
+<p class="out-label">Output</p><pre class="output"><code>Built add</code></pre>
+<div class="cmd"><pre><code>./add</code></pre></div>
+<p class="out-label">Output</p><pre class="output"><code>5</code></pre>
+<p>The executable runs on its own: it needs neither Python nor the GVM, only the system's C library. It prints what <code>gexo run</code> prints. A runtime error is shown as one line with its place, because the executable has no source text: <code>Runtime error: division by zero at add.gx:3:13</code>, and the exit code is 1. The GVM compiles the program to machine code and links it with the system's C linker (<code>cc</code>, <code>clang</code> or <code>gcc</code>; on Windows the Visual Studio linker <code>link.exe</code>), the same one Rust uses. <code>GEXO_LINKER=/path/to/linker</code> picks another one. Without a linker it says what to install; see <a href="../getting-started/#build-it">Getting started</a>. An existing file with the executable's name is overwritten.</p>
 <h2 id="help-version-and-update">Help, version and update</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -135,33 +182,78 @@ global variables: {}</code></pre>
 </tr>
 <tr>
 <td><code>version</code>, <code>--version</code></td>
-<td>Prints the version, the channel, the commit and the install folder.</td>
+<td>Prints the version with its channel, the tag, the commit and the install folder.</td>
 </tr>
 <tr>
 <td><code>update</code>, <code>upgrade</code></td>
-<td>Updates to the newest release.</td>
+<td>Updates to the newest <strong>release</strong>.</td>
 </tr>
 <tr>
 <td><code>update --beta</code></td>
-<td>Updates to the newest development version (<code>main</code>).</td>
+<td>Updates to the newest <strong>beta or release</strong>, whichever has the higher number.</td>
+</tr>
+<tr>
+<td><code>update --alpha</code></td>
+<td>Updates to the newest published version of any kind.</td>
+</tr>
+<tr>
+<td><code>update --newest</code></td>
+<td>Updates to the newest code on <code>main</code>, even if it is not published as a version yet.</td>
+</tr>
+<tr>
+<td><code>get &lt;version&gt;</code></td>
+<td>Switches to exactly that version, older or newer, for example <code>gexo get 0.0.15</code>.</td>
+</tr>
+<tr>
+<td><code>get --list</code></td>
+<td>Lists every published version, newest first.</td>
 </tr>
 </tbody>
 </table></div>
 <pre><code>$ gexo version
-Gexo 0.1.0
-channel: beta
-commit:  eb79801
+Gexo 0.0.1 (alpha)
+tag:     none (development code, not a published version)
+commit:  d2e75b4
 folder:  /home/you/Gexo</code></pre>
-<p>The channel is <code>release</code> when the install is exactly on a release tag (<code>v0.1.0</code>), and <code>beta</code> otherwise.</p>
-<h3 id="update">update</h3>
-<p>A Gexo install is a git clone, so <code>gexo update</code> works on that clone:</p>
+<p>On a published version the tag line shows the tag, for example <code>tag:     v0.0.1</code>.</p>
+<h3 id="versions">Versions</h3>
+<p>A version has three numbers, <code>X.Y.Z</code>, and each is between 0 and 99. The numbers say how finished Gexo is:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Channel</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0.0.1</code> to <code>0.0.99</code></td>
+<td>alpha</td>
+<td>early, things change often</td>
+</tr>
+<tr>
+<td><code>0.1.0</code> to <code>0.99.99</code></td>
+<td>beta</td>
+<td>most things work, still changing</td>
+</tr>
+<tr>
+<td><code>1.0.0</code> and up</td>
+<td>release</td>
+<td>stable</td>
+</tr>
+</tbody>
+</table></div>
+<p>Numbers may skip (<code>0.0.1</code> then <code>0.0.3</code>), but never go past 99: after <code>0.0.99</code> comes <code>0.1.0</code>. A published version is a git tag such as <code>v0.0.15</code> on GitHub. <code>tag: none</code> in <code>gexo version</code> means you have development code from <code>main</code> that is not a published version.</p>
+<h3 id="update-and-get">update and get</h3>
+<p>A Gexo install is a git clone, so <code>update</code> and <code>get</code> work on that clone with git. No server is involved; everything comes from GitHub.</p>
 <ol>
-<li>It refuses, and changes nothing, if the clone has uncommitted changes or local commits that are not on <code>origin</code>.</li>
-<li>It fetches from <code>origin</code>. <code>update</code> checks out the highest <code>vX.Y.Z</code> tag. <code>update --beta</code> switches to <code>main</code> and fast-forwards it.</li>
-<li>It rebuilds the Rust VM with <code>cargo</code>, and reinstalls the Python package if <code>pyproject.toml</code> changed.</li>
-<li>It prints the old and new version.</li>
+<li>They refuse, and change nothing, if the clone has uncommitted changes or local commits that are not on <code>origin</code>.</li>
+<li>They fetch the versions from <code>origin</code>, then switch to the chosen tag (or, for <code>update --newest</code>, to <code>main</code>).</li>
+<li>They rebuild the Rust VM with <code>cargo</code> (about a minute), and reinstall the Python package if <code>pyproject.toml</code> changed.</li>
+<li>They print the old and the new version.</li>
 </ol>
-<p>If there is no release yet, <code>update</code> says so and changes nothing; use <code>update --beta</code>. If the VM build fails, the old VM binary may still work; fix the error and run the <code>cargo build --release --manifest-path gvm/Cargo.toml</code> command shown. Needs <code>git</code> and Rust (<code>cargo</code>).</p>
+<p>If no version of the wanted kind exists yet, <code>update</code> says so, changes nothing and suggests another option. <code>get</code> with a version that does not exist points to <code>gexo get --list</code>. If the VM build fails, the old VM binary may still work; fix the error and run the <code>cargo build --release --manifest-path gvm/Cargo.toml</code> command shown. Needs <code>git</code> and Rust (<code>cargo</code>).</p>
 <h2 id="exit-codes">Exit codes</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -191,16 +283,12 @@ folder:  /home/you/Gexo</code></pre>
 </thead>
 <tbody>
 <tr>
-<td><code>Syntax error: ...</code></td>
-<td>invalid code. See <a href="../reference/errors/">Errors</a>.</td>
+<td><code>error: ...</code> with <code>--&gt;</code>, the source line and a caret</td>
+<td>a syntax, semantic or runtime error. See <a href="../reference/errors/">Errors</a>.</td>
 </tr>
 <tr>
-<td><code>Semantic error: ...</code></td>
-<td>rule violation.</td>
-</tr>
-<tr>
-<td><code>Runtime error: ...</code></td>
-<td>failure while running.</td>
+<td><code>Runtime error: ... at prog.gx:3:14</code></td>
+<td>a runtime error without the source: running a <code>.gxb</code> file with <code>gvm</code> directly, or an executable from <code>build --native</code>.</td>
 </tr>
 <tr>
 <td><code>GEXO: file 'x' not found</code></td>
@@ -215,8 +303,12 @@ folder:  /home/you/Gexo</code></pre>
 <td>the file is not Gexo bytecode</td>
 </tr>
 <tr>
-<td><code>Runtime error: 'x' has bytecode version N, but this GVM runs version 3; build it again</code></td>
+<td><code>Runtime error: 'x' has bytecode version N, but this GVM runs version 5; build it again</code></td>
 <td>the file was built by a different version</td>
+</tr>
+<tr>
+<td><code>GEXO: no C linker found ...</code></td>
+<td><code>build --native</code> needs a C linker. The message says what to install.</td>
 </tr>
 </tbody>
 </table></div>
@@ -230,6 +322,14 @@ python compiler/codegen.py     # bytecode listing
 gvm/target/release/gvm hello.gxb   # runs a built program on the GVM</code></pre></div>
 <p>Run these from the repository root.</p>
 <p>Next: <a href="../running-and-debugging/">Running and debugging</a></p>
+<h2 id="easter-eggs">Easter eggs</h2>
+<p>Gexo hides three small extras for curious programmers. None of them ever run by accident: each one only happens when you ask for it on purpose.</p>
+<ul>
+<li><code>import gexo.zen;</code> prints the Zen of Gexo, a few short principles behind the language. The <code>gexo.</code> name is reserved for official modules, so no package can ever take it.</li>
+<li><code>gexo coffee</code> is a hidden command that prints a cup of coffee and reminds you to take a break. Even compilers think you deserve one.</li>
+<li><code>gexo --origin</code> tells the story of how Gexo began: as Geonex in 2026, a one-person project that grew into its own language.</li>
+</ul>
+<p>They only print text. They never change your files, use the network or touch how your programs run.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../compared-to-other-languages/" rel="prev"><span class="muted">Previous</span> Language comparison</a><a class="next" href="../running-and-debugging/" rel="next"><span class="muted">Next</span> Running and debugging</a></nav>
 <footer>
 <p>Gexo is released under the MIT License. <a href="https://github.com/danielaufnahme-cmd/Gexo">Source on GitHub</a>.</p>

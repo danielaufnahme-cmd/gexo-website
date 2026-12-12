@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gexo documentation · Gexo</title>
-<meta name="description" content="Official documentation for the Gexo programming language, version 0.1.0-alpha.">
+<meta name="description" content="Official documentation for the Gexo programming language, version 0.0.1 (alpha).">
 <link rel="icon" type="image/png" href="../assets/favicon.png">
 <script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="../assets/style.css">
@@ -18,6 +18,7 @@
       <a href="../docs/">Docs</a>
       <a href="../docs/tutorial/">Tutorial</a>
       <a href="../docs/reference/types-and-values/">Reference</a>
+      <a href="../playground/">Playground</a>
       <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
     </nav>
     <form class="search" role="search" data-root="../" onsubmit="return false">
@@ -60,8 +61,9 @@
 </nav>
 <main id="content">
 <h1 id="gexo-documentation">Gexo documentation</h1>
-<p>Official documentation for the Gexo programming language, version <code>0.1.0-alpha</code>.</p>
-<p>Gexo is a statically typed hobby language with a simple, readable syntax. Programs are compiled to bytecode and run on the Gexo Virtual Machine (GVM). The compiler is written in Python and the GVM in Rust.</p>
+<p>Official documentation for the Gexo programming language, version <code>0.0.1</code> (alpha).</p>
+<p>Gexo is a statically typed hobby language with a simple, readable syntax. Programs are compiled to bytecode and run on the Gexo Virtual Machine (GVM). The compiler is written in Python and the GVM in Rust. The GVM runs programs as machine code (a JIT), so number-heavy programs are about as fast as Java and C.</p>
+<p>Try Gexo in your browser: https://getgexo.dev/playground/ (in progress).</p>
 <pre><code><span class="tk">int</span> square(<span class="tk">int</span> n) {
     <span class="tk">return</span> n * n;
 }
@@ -154,7 +156,7 @@
 <tbody>
 <tr>
 <td><a href="cli/">Command line</a></td>
-<td>every <code>gexo.py</code> command and exit code</td>
+<td>every <code>gexo</code> command and exit code</td>
 </tr>
 <tr>
 <td><a href="https://github.com/danielaufnahme-cmd/Gexo/blob/main/docs/releasing.md">Releasing</a></td>
@@ -174,7 +176,7 @@
 </tr>
 <tr>
 <td><a href="roadmap-and-limits/">Roadmap and limits</a></td>
-<td>what is not in the alpha yet</td>
+<td>what is done, what is not in the alpha yet, and what comes next</td>
 </tr>
 </tbody>
 </table></div>
