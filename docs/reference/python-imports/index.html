@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python imports · Gexo</title>
+<meta name="description" content="A Gexo program can use Python modules: the standard library (math,
+json, random, ...), packages from pip (numpy, ...) and .py files
+next to the program.">
+<meta name="theme-color" content="#0b2a55">
+<link rel="canonical" href="https://getgexo.dev/docs/reference/python-imports/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gexo">
+<meta property="og:url" content="https://getgexo.dev/docs/reference/python-imports/">
+<meta property="og:title" content="Python imports · Gexo">
+<meta property="og:description" content="A Gexo program can use Python modules: the standard library (math,
+json, random, ...), packages from pip (numpy, ...) and .py files
+next to the program.">
+<meta property="og:image" content="https://getgexo.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Python imports · Gexo">
+<meta name="twitter:description" content="A Gexo program can use Python modules: the standard library (math,
+json, random, ...), packages from pip (numpy, ...) and .py files
+next to the program.">
+<meta name="twitter:image" content="https://getgexo.dev/assets/og.png">
+<link rel="icon" type="image/png" href="../../../assets/favicon.png">
+<script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a href="../../../" class="home"><img src="../../../assets/logo.png" alt="" width="26" height="26">Gexo</a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../../../docs/">Docs</a>
+      <a href="../../../docs/tutorial/">Tutorial</a>
+      <a href="../../../docs/reference/types-and-values/">Reference</a>
+      <a href="../../../playground/">Playground</a>
+      <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
+    </nav>
+    <form class="search" role="search" data-root="../../../" onsubmit="return false">
+      <input type="search" class="search-input" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-keyshortcuts="/">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-panel">
+        <p class="search-status" aria-live="polite"></p>
+        <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+      </div>
+    </form>
+    <button type="button" class="theme-toggle" hidden>Dark</button>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="pages" aria-label="Pages">
+<p class="nav-head">Guide</p>
+<ul>
+<li><a href="../../">Overview</a></li>
+<li><a href="../../getting-started/">Getting started</a></li>
+<li><a href="../../tutorial/">Tutorial</a></li>
+<li><a href="../../compared-to-other-languages/">Language comparison</a></li>
+<li><a href="../../cli/">Command line</a></li>
+<li><a href="../../running-and-debugging/">Running and debugging</a></li>
+<li><a href="../../how-it-works/">How it works</a></li>
+<li><a href="../../roadmap-and-limits/">Roadmap &amp; limits</a></li>
+</ul>
+<p class="nav-head">Reference</p>
+<ul>
+<li><a href="../types-and-values/">Types and values</a></li>
+<li><a href="../variables/">Variables</a></li>
+<li><a href="../operators/">Operators</a></li>
+<li><a href="../control-flow/">Control flow</a></li>
+<li><a href="../functions/">Functions</a></li>
+<li><a href="../arrays/">Arrays</a></li>
+<li><a href="../classes/">Classes</a></li>
+<li><a href="../globals-and-scope/">Globals and scope</a></li>
+<li><a href="../printing/">Printing</a></li>
+<li><a href="../modules/">Modules</a></li>
+<li><a href="../stdlib/">Standard library</a></li>
+<li><a href="./" aria-current="page">Python imports</a></li>
+<li><a href="../c-imports/">C libraries</a></li>
+<li><a href="../comments/">Comments</a></li>
+<li><a href="../errors/">Errors</a></li>
+</ul>
+</nav>
+<main id="content">
+<h1 id="python-imports">Python imports</h1>
+<p>A Gexo program can use Python modules: the standard library (<code>math</code>,
+<code>json</code>, <code>random</code>, ...), packages from pip (<code>numpy</code>, ...) and <code>.py</code> files
+next to the program.</p>
+<pre><code><span class="tk">import</span> py.math;
+<span class="tk">import</span> py.json;
+<span class="tk">import</span> py.numpy as np;
+
+<span class="tk">float</span> root = math.sqrt(2.0);
+<span class="tk">println</span>(root);                      <span class="tc">// 1.4142135623730951</span>
+<span class="tk">println</span>(math.pi);                   <span class="tc">// 3.141592653589793</span>
+<span class="tk">println</span>(json.dumps([1, 2, 3]));     <span class="tc">// [1, 2, 3]</span>
+py grid = np.zeros(3);
+<span class="tk">println</span>(grid);                      <span class="tc">// [0. 0. 0.]</span></code></pre>
+<p>It works the same in every engine: <code>gexo run</code> (machine code), the
+interpreters (<code>GVM_MODE=interp|fast|checked</code>) and executables made with
+<code>gexo build --native</code>.</p>
+<h2 id="importing">Importing</h2>
+<ul>
+<li><code>import py.name;</code> imports the Python module <code>name</code>, used as <code>name</code>.</li>
+<li><code>import py.a.b;</code> imports <code>a.b</code> (Python's <code>import a.b</code>), used as <code>b</code>.</li>
+<li><code>import py.numpy as np;</code> gives it another name.</li>
+<li>Python imports come first in a file, like other imports.</li>
+<li>The module must be installed for the Python that runs <code>gexo</code>. If it is
+  not, the program does not compile:</li>
+</ul>
+<p><code>text
+  error: cannot find the Python module `numpy`
+   --&gt; main.gx:1:8
+    |
+  1 | import py.numpy as np;
+    |        ^^^^^^^^ not installed
+    |
+  help: install it with: gexo pip install numpy</code></p>
+<ul>
+<li><code>gexo pip install &lt;package&gt;</code> runs pip of that Python
+  (<code>python -m pip install &lt;package&gt;</code>), so the package lands where Gexo looks.
+  Any pip command works: <code>gexo pip list</code>, <code>gexo pip uninstall numpy</code>.</li>
+<li>A <code>helper.py</code> next to the program is found as <code>import py.helper;</code>.</li>
+</ul>
+<h2 id="the-type-py">The type <code>py</code></h2>
+<p>Every value that comes from Python has the type <code>py</code>: a reference to a
+Python object. Python's <code>None</code> is Gexo's <code>null</code>.</p>
+<pre><code>py text = json.dumps([1, 2]);
+py nothing = <span class="tk">null</span>;              <span class="tc">// None, for Python</span></code></pre>
+<p>What you can do with a <code>py</code> value:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Gexo</th>
+<th>Python</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>math.pi</code></td>
+<td><code>math.pi</code> (an attribute)</td>
+</tr>
+<tr>
+<td><code>math.sqrt(2.0)</code>, <code>text.upper()</code></td>
+<td>a call of a function or method</td>
+</tr>
+<tr>
+<td><code>f(x)</code>, where <code>f</code> is a <code>py</code> variable</td>
+<td><code>f(x)</code></td>
+</tr>
+<tr>
+<td><code>p[i]</code>, <code>d["key"]</code></td>
+<td><code>p[i]</code>, <code>d["key"]</code></td>
+</tr>
+<tr>
+<td><code>len(p)</code></td>
+<td><code>len(p)</code></td>
+</tr>
+<tr>
+<td><code>for (py x : p) { ... }</code></td>
+<td><code>for x in p: ...</code> (<code>p</code> is read into a list first)</td>
+</tr>
+<tr>
+<td><code>p == q</code>, <code>p != 5</code></td>
+<td><code>p == q</code> turned into a bool</td>
+</tr>
+<tr>
+<td><code>p == null</code></td>
+<td><code>p is None</code></td>
+</tr>
+<tr>
+<td><code>println(p)</code></td>
+<td><code>print(p)</code> (it prints <code>str(p)</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>py</code> works everywhere a type does: variables, globals, parameters, return
+types, fields of classes and arrays (<code>py[]</code>). A <code>py</code> variable without a
+value is <code>null</code>.</p>
+<p>Not yet: math and <code>+</code> on <code>py</code> values (convert first, see below), changing
+a part of a Python value (<code>p[i] = v</code>, <code>p.name = v</code>; call
+<code>p.__setitem__(i, v)</code> or <code>p.__setattr__("name", v)</code> instead), keyword
+arguments, and Python names that are Gexo keywords after a <code>.</code> (<code>b.print</code>,
+<code>b.int</code>; use <code>builtins.getattr(b, "print")</code>).</p>
+<h2 id="gexo-values-into-python">Gexo values into Python</h2>
+<p>Arguments of Python calls, and values stored in a <code>py</code> variable, turn into
+Python values by themselves:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Gexo</th>
+<th>Python</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>int</code></td>
+<td><code>int</code></td>
+</tr>
+<tr>
+<td><code>float</code></td>
+<td><code>float</code></td>
+</tr>
+<tr>
+<td><code>bool</code></td>
+<td><code>bool</code></td>
+</tr>
+<tr>
+<td><code>char</code></td>
+<td>a string of one character</td>
+</tr>
+<tr>
+<td><code>string</code></td>
+<td><code>str</code></td>
+</tr>
+<tr>
+<td>an array (<code>int[]</code>, <code>string[][]</code>, <code>py[]</code>, ...)</td>
+<td>a new <code>list</code> (a copy)</td>
+</tr>
+<tr>
+<td><code>null</code></td>
+<td><code>None</code></td>
+</tr>
+<tr>
+<td>a <code>py</code> value</td>
+<td>the same object</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>py(x)</code> does it by hand: <code>py five = py(5);</code>. Objects of Gexo classes cannot
+go to Python.</p>
+<h2 id="python-values-into-gexo">Python values into Gexo</h2>
+<p><code>int(p)</code>, <code>float(p)</code>, <code>string(p)</code> and <code>bool(p)</code> turn a <code>py</code> value into a
+Gexo value, the way Python's <code>int(p)</code>, <code>float(p)</code>, <code>str(p)</code> and <code>bool(p)</code>
+do. Where the type is clear it happens by itself: in declarations,
+assignments, arguments of Gexo functions and <code>return</code>:</p>
+<pre><code><span class="tk">float</span> root = math.sqrt(2.0);   <span class="tc">// the same as float(math.sqrt(2.0))</span>
+<span class="tk">int</span> down = math.floor(2.5);    <span class="tc">// 2</span>
+<span class="tk">string</span> s = math.pi;            <span class="tc">// "3.141592653589793"</span></code></pre>
+<p>This is the friendlier choice: Python functions have no declared types, so
+the Gexo side says what it wants. It is not done inside math and <code>+</code>:
+<code>math.pi * 2.0</code> is an error with the help <code>float(math.pi)</code>, so a number from
+Python never silently becomes a string or the other way round.</p>
+<p>If Python cannot convert the value, it is a runtime error with Python's
+message:</p>
+<pre><code>error: Python error: ValueError: invalid literal for int() with base 10: 'abc'</code></pre>
+<h2 id="errors">Errors</h2>
+<p>A Python exception stops the program like any runtime error, with the place
+of the Python call and the calls that led there:</p>
+<pre><code>error: Python error: ValueError: math domain error
+ --&gt; main.gx:4:12
+  |
+4 |     return math.sqrt(x);
+  |            ^^^^^^^^^^^^ Python raised an exception here</code></pre>
+<p>If Python cannot be loaded when the program runs (for example an executable
+copied to a computer without that Python), the first Python call stops the
+program with <code>Python is not available: ...</code> and a help line.</p>
+<h2 id="which-python">Which Python</h2>
+<p>Gexo uses the Python that runs <code>gexo</code> (the compiler). When a program is
+compiled, the bytecode records that Python's library (<code>libpython</code>), its
+home folder and its module path (<code>sys.path</code>, with the program's folder
+first). The GVM loads that library while the program runs, at its first
+Python instruction; it is not linked into the GVM or into executables.
+Programs without <code>py.</code> imports never load Python and run exactly as fast as
+before.</p>
+<ul>
+<li><code>GEXO_PYTHON_LIB=/path/to/libpython3.13.so</code> makes the GVM load another
+  library (both when compiling and when running).</li>
+<li>If the recorded library is missing, the GVM tries the library of the same
+  Python version by its usual name (<code>libpython3.13.so.1.0</code>,
+  <code>python313.dll</code>, ...).</li>
+<li>The Python needs a shared library (<code>--enable-shared</code>; the python.org,
+  Homebrew, Windows, distribution and <code>uv</code> Pythons have one). A Python
+  without one is a compile error with a help line.</li>
+<li>Python's <code>print</code> and Gexo's <code>println</code> write to the same output, in order.</li>
+</ul>
+<h2 id="memory-and-speed">Memory and speed</h2>
+<p>A <code>py</code> value holds one reference to its Python object. When nothing in the
+program reaches the value any more, the garbage collector frees it and
+Python gets its reference back, in every engine. Each Python value counts
+as 1 KB for the collector, so a loop that makes many of them collects
+often and memory stays bounded.</p>
+<p>Crossing into Python costs about 25 to 100 ns per operation with
+<code>gexo run</code> (an attribute read, a call with a float in and out; numbers from
+<code>gvm/bench/py_calls.gx</code>), plus about 10 ms once to start Python. The work
+done inside Python runs at Python's speed.</p>
+<h2 id="the-playground">The playground</h2>
+<p>The browser playground has no Python. <code>import py.math;</code> there is the
+compile error <code>Python imports are not available in the playground</code>.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../stdlib/" rel="prev"><span class="muted">Previous</span> Standard library</a><a class="next" href="../c-imports/" rel="next"><span class="muted">Next</span> C libraries</a></nav>
+<footer>
+<p>Gexo is released under the MIT License. <a href="https://github.com/danielaufnahme-cmd/Gexo">Source on GitHub</a>.</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

@@ -5,6 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gexo compared to Python, Java and C++ · Gexo</title>
 <meta name="description" content="How Gexo is like the languages it learns from, and where it is different.">
+<meta name="theme-color" content="#0b2a55">
+<link rel="canonical" href="https://getgexo.dev/docs/compared-to-other-languages/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gexo">
+<meta property="og:url" content="https://getgexo.dev/docs/compared-to-other-languages/">
+<meta property="og:title" content="Gexo compared to Python, Java and C++ · Gexo">
+<meta property="og:description" content="How Gexo is like the languages it learns from, and where it is different.">
+<meta property="og:image" content="https://getgexo.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Gexo compared to Python, Java and C++ · Gexo">
+<meta name="twitter:description" content="How Gexo is like the languages it learns from, and where it is different.">
+<meta name="twitter:image" content="https://getgexo.dev/assets/og.png">
 <link rel="icon" type="image/png" href="../../assets/favicon.png">
 <script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="../../assets/style.css">
@@ -53,8 +67,14 @@
 <li><a href="../reference/operators/">Operators</a></li>
 <li><a href="../reference/control-flow/">Control flow</a></li>
 <li><a href="../reference/functions/">Functions</a></li>
+<li><a href="../reference/arrays/">Arrays</a></li>
+<li><a href="../reference/classes/">Classes</a></li>
 <li><a href="../reference/globals-and-scope/">Globals and scope</a></li>
 <li><a href="../reference/printing/">Printing</a></li>
+<li><a href="../reference/modules/">Modules</a></li>
+<li><a href="../reference/stdlib/">Standard library</a></li>
+<li><a href="../reference/python-imports/">Python imports</a></li>
+<li><a href="../reference/c-imports/">C libraries</a></li>
 <li><a href="../reference/comments/">Comments</a></li>
 <li><a href="../reference/errors/">Errors</a></li>
 </ul>
@@ -133,7 +153,7 @@
 </tr>
 <tr>
 <td>Classes</td>
-<td>not yet</td>
+<td>yes, without inheritance yet</td>
 <td>yes</td>
 <td>yes, everything is in a class</td>
 <td>yes</td>
@@ -350,6 +370,27 @@ tick();
 <p class="out-label">Output</p><pre class="output"><code>2</code></pre>
 <p><code>global</code> in Gexo marks the <strong>declaration</strong>. Python's <code>global</code> works the other way round: you write it inside a function to say that you want to change an outside variable. Java has no globals (it uses <code>static</code> fields in a class). C++ globals are just variables outside any function.</p>
 <p>Like Java, a block in a Gexo function cannot declare a name that an outer block already uses. See <a href="../reference/globals-and-scope/">Globals and scope</a>.</p>
+<h2 id="classes">Classes</h2>
+<p>Gexo:</p>
+<pre><code><span class="tk">class</span> Point {
+    <span class="tk">int</span> x;
+    <span class="tk">int</span> y;
+    Point(<span class="tk">int</span> x, <span class="tk">int</span> y) { <span class="tk">this</span>.x = x; <span class="tk">this</span>.y = y; }
+    <span class="tk">int</span> sum() { <span class="tk">return</span> x + y; }
+}
+Point p = <span class="tk">new</span> Point(1, 2);
+<span class="tk">println</span>(p.sum());
+<span class="tk">println</span>(p);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>3
+Point{x: 1, y: 2}</code></pre>
+<p>Python:</p>
+<pre><code>class Point:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+    def sum(self):
+        return self.x + self.y</code></pre>
+<p>A Gexo class reads like a Java class: the fields are declared with their types, the constructor has the class's name, and inside a method a field can be used by its bare name (<code>x</code>) or through <code>this</code> (<code>this.x</code>), where Python always needs <code>self.</code>. There is no <code>public</code>, <code>private</code> or <code>static</code>, and no inheritance yet. Objects are references, as in Java and Python: <code>==</code> asks whether two variables refer to the same object, and a class-typed variable can be <code>null</code> (Python's <code>None</code>). Unlike Java, <code>println(p)</code> shows the fields (<code>Point{x: 1, y: 2}</code>) without writing a <code>toString</code> method. C++ objects are values by default; a Gexo object is always shared, like a C++ pointer, but the garbage collector frees it. See <a href="../reference/classes/">Classes</a>.</p>
 <h2 id="big-numbers">Big numbers</h2>
 <pre><code><span class="tk">println</span>(9223372036854775807 + 1);</code></pre>
 <p class="out-label">Output</p><pre class="output"><code>error: integer overflow
@@ -412,12 +453,12 @@ help: an int holds up to 9223372036854775807; use a float for bigger numbers</co
 <li><strong>Python</strong> is 13 to 68 times slower than Gexo's machine code on these benchmarks.</li>
 <li>A <strong>native executable</strong> (<code>gexo build --native</code>) is as fast as the JIT. It saves the compile step at start-up and runs without Gexo installed.</li>
 </ul>
-<p>These are three small number-crunching programs. Real programs also spend time on strings, memory and input and output, and Gexo has no arrays, classes or standard library yet, so do not read this as "Gexo is as fast as C" in general. To measure yourself:</p>
+<p>These are three small number-crunching programs. Real programs also spend time on strings, memory and input and output, and Gexo has only a small standard library, so do not read this as "Gexo is as fast as C" in general. To measure yourself:</p>
 <div class="cmd"><pre><code>taskset -c 22 python gvm/bench/run.py --mode jit       # machine code
 taskset -c 22 python gvm/bench/run.py --mode interp --python   # interpreter and Python</code></pre></div>
 <p>(<code>taskset</code> pins the run to one core and exists on Linux only; leave it out elsewhere.) More benchmarks and how the speed is reached: <a href="../how-it-works/">How it works</a>.</p>
 <h2 id="what-gexo-does-not-have-yet">What Gexo does not have yet</h2>
-<p>Compared to the other three, Gexo 0.0.1 (alpha) has no classes, arrays, imports, standard library, <code>const</code>, <code>char</code>, <code>break</code> or <code>continue</code>. See <a href="../roadmap-and-limits/">Roadmap and limits</a>.</p>
+<p>Compared to the other three, Gexo 0.0.15 (alpha) has no Python imports yet, and its classes have no inheritance, interfaces, static members, access modifiers or generics. It does have classes and objects, arrays, modules, a small standard library, <code>const</code>, <code>char</code>, <code>break</code> and <code>continue</code>. See <a href="../roadmap-and-limits/">Roadmap and limits</a>.</p>
 <p>Next: <a href="../cli/">Command line</a></p>
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../reference/errors/" rel="prev"><span class="muted">Previous</span> Errors</a><a class="next" href="../cli/" rel="next"><span class="muted">Next</span> Command line</a></nav>
 <footer>

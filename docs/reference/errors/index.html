@@ -5,6 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Errors · Gexo</title>
 <meta name="description" content="Gexo reports problems in three stages. An error stops the program and the process exits with code 1.">
+<meta name="theme-color" content="#0b2a55">
+<link rel="canonical" href="https://getgexo.dev/docs/reference/errors/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gexo">
+<meta property="og:url" content="https://getgexo.dev/docs/reference/errors/">
+<meta property="og:title" content="Errors · Gexo">
+<meta property="og:description" content="Gexo reports problems in three stages. An error stops the program and the process exits with code 1.">
+<meta property="og:image" content="https://getgexo.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Errors · Gexo">
+<meta name="twitter:description" content="Gexo reports problems in three stages. An error stops the program and the process exits with code 1.">
+<meta name="twitter:image" content="https://getgexo.dev/assets/og.png">
 <link rel="icon" type="image/png" href="../../../assets/favicon.png">
 <script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="../../../assets/style.css">
@@ -53,8 +67,14 @@
 <li><a href="../operators/">Operators</a></li>
 <li><a href="../control-flow/">Control flow</a></li>
 <li><a href="../functions/">Functions</a></li>
+<li><a href="../arrays/">Arrays</a></li>
+<li><a href="../classes/">Classes</a></li>
 <li><a href="../globals-and-scope/">Globals and scope</a></li>
 <li><a href="../printing/">Printing</a></li>
+<li><a href="../modules/">Modules</a></li>
+<li><a href="../stdlib/">Standard library</a></li>
+<li><a href="../python-imports/">Python imports</a></li>
+<li><a href="../c-imports/">C libraries</a></li>
 <li><a href="../comments/">Comments</a></li>
 <li><a href="./" aria-current="page">Errors</a></li>
 </ul>
@@ -205,7 +225,7 @@ help: write `if (x &gt; 3) {`</code></pre>
 </tr>
 <tr>
 <td><code>Gexo has no `var`; a variable is declared with its type</code></td>
-<td>also <code>let</code>, <code>const</code>, <code>auto</code></td>
+<td>also <code>let</code>, <code>auto</code></td>
 </tr>
 <tr>
 <td><code>Gexo has no type `double`</code></td>
@@ -220,8 +240,16 @@ help: write `if (x &gt; 3) {`</code></pre>
 <td>Python-style <code>if x:</code> / <code>for i in ...:</code></td>
 </tr>
 <tr>
-<td><code>unexpected character "'"</code></td>
-<td>strings use double quotes</td>
+<td><code>a char literal holds only one character</code></td>
+<td><code>'text'</code> in single quotes; strings use double quotes</td>
+</tr>
+<tr>
+<td><code>empty char literal</code> / <code>unknown escape `\q` in a char literal</code></td>
+<td><code>''</code>, or a backslash escape that does not exist</td>
+</tr>
+<tr>
+<td><code>the constant `MAX` needs a value</code></td>
+<td><code>const int MAX;</code> without <code>= ...</code></td>
 </tr>
 <tr>
 <td><code>Gexo has no `===` operator</code></td>
@@ -236,8 +264,32 @@ help: write `if (x &gt; 3) {`</code></pre>
 <td><code>++i</code> → <code>i++</code></td>
 </tr>
 <tr>
-<td><code>Gexo has no `break` statement yet</code></td>
-<td>also <code>continue</code></td>
+<td><code>expected `;` after `break`, found ...</code></td>
+<td><code>break</code> and <code>continue</code> take no value</td>
+</tr>
+<tr>
+<td><code>classes cannot extend other classes yet</code></td>
+<td><code>extends</code> / <code>implements</code> (no inheritance yet)</td>
+</tr>
+<tr>
+<td><code>a class can only be declared at the top level of a file</code></td>
+<td><code>class</code> inside a function or another class</td>
+</tr>
+<tr>
+<td><code>the method `foo` needs a return type</code></td>
+<td>a method written without <code>void</code> / <code>int</code> / ...</td>
+</tr>
+<tr>
+<td><code>the class `A` already has a constructor</code></td>
+<td>a second constructor (no overloading)</td>
+</tr>
+<tr>
+<td><code>Gexo has no `public`</code></td>
+<td>access modifiers (<code>public</code>, <code>private</code>, <code>static</code>, ...) do not exist</td>
+</tr>
+<tr>
+<td><code>`this` cannot be changed</code></td>
+<td><code>this = ...;</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -374,6 +426,102 @@ help: a block cannot reuse a name from an outer block of the same function; pick
 <td><code>functions cannot be defined inside other functions</code></td>
 <td>function inside function</td>
 </tr>
+<tr>
+<td><code>`break` outside of a loop</code></td>
+<td><code>break</code> or <code>continue</code> not inside a <code>while</code> or <code>for</code> of the same function</td>
+</tr>
+<tr>
+<td><code>cannot assign to `MAX`, because it is a constant</code></td>
+<td>changing a <code>const</code> (also <code>cannot use `+=` on `MAX`</code>, <code>++</code>, <code>--</code>); a note shows the declaration</td>
+</tr>
+<tr>
+<td><code>cannot convert a float to an int with `int(...)`</code></td>
+<td>a conversion that does not exist; only <code>int(char)</code> and <code>char(int)</code> do</td>
+</tr>
+<tr>
+<td><code>the class `P` has no field `y`</code> (or <code>no method</code>)</td>
+<td>a typo in a field or method name (help: the closest name, or the list)</td>
+</tr>
+<tr>
+<td><code>unknown type `Q`</code></td>
+<td>a class name that is not declared (help: <code>class Q { ... }</code>)</td>
+</tr>
+<tr>
+<td><code>the constructor of `P` expects 1 argument, but 0 were given</code></td>
+<td><code>new P(...)</code> with the wrong arguments (also <code>`new E(...)` takes no arguments</code> without a constructor)</td>
+</tr>
+<tr>
+<td><code>`P` is a class, not an object</code></td>
+<td><code>P.x</code> or <code>P.f()</code>: there are no static members, make an object with <code>new P(...)</code></td>
+</tr>
+<tr>
+<td><code>`P` is a class, not a function</code></td>
+<td><code>P(1)</code> without <code>new</code></td>
+</tr>
+<tr>
+<td><code>`this` can only be used inside a method or a constructor</code></td>
+<td><code>this</code> in a function or at the top level</td>
+</tr>
+<tr>
+<td><code>a constructor cannot return a value</code></td>
+<td><code>return x;</code> in a constructor (<code>return;</code> is fine)</td>
+</tr>
+<tr>
+<td><code>the class `A` already has a field `x`</code></td>
+<td>two fields with one name (also a field and a method, two methods)</td>
+</tr>
+<tr>
+<td><code>mismatched types: ... but the value is `null`</code></td>
+<td><code>null</code> where an <code>int</code>, <code>string</code>, array, ... is expected: only class types can be <code>null</code></td>
+</tr>
+<tr>
+<td><code>arrays have no field `length`</code></td>
+<td><code>xs.length</code> (help: <code>len(xs)</code>)</td>
+</tr>
+<tr>
+<td><code>cannot find the Python module `numpy`</code></td>
+<td><code>import py.numpy;</code> but the package is not installed (help: <code>gexo pip install numpy</code>)</td>
+</tr>
+<tr>
+<td><code>`*` does not work on py values</code></td>
+<td>math or <code>+</code> on a Python value (help: <code>float(p)</code>, <code>int(p)</code> or <code>string(p)</code> first)</td>
+</tr>
+<tr>
+<td><code>Gexo cannot assign to a part of a py value yet</code></td>
+<td><code>p[k] = v</code> or <code>p.name = v</code> on a Python value (help: <code>p.__setitem__(k, v)</code>)</td>
+</tr>
+<tr>
+<td><code>Python imports are not available in the playground</code></td>
+<td><code>import py.x;</code> in the browser playground</td>
+</tr>
+<tr>
+<td><code>cannot find the C library `sqlite3`</code></td>
+<td><code>import c.sqlite3;</code> or <code>extern "sqlite3" ...</code> where the library is not installed (help: the install command for your system, notes: the others)</td>
+</tr>
+<tr>
+<td><code>found the C library `x`, but not its header `x.h`</code></td>
+<td>the library is there but its development files are not (help: the install command)</td>
+</tr>
+<tr>
+<td><code>Gexo cannot call the C function `printf`: ...</code></td>
+<td>a variadic function, a struct by value, <code>long double</code> or more than 8 parameters (note: the C declaration)</td>
+</tr>
+<tr>
+<td><code>unsupported C type: `long double`</code></td>
+<td>a type Gexo cannot pass in an <code>extern</code> declaration</td>
+</tr>
+<tr>
+<td><code>the C library `m` has no function `coss`</code></td>
+<td>an <code>extern</code> function the library does not have</td>
+</tr>
+<tr>
+<td><code>a `c.ptr` cannot be printed</code></td>
+<td><code>println(p)</code> with a C pointer (help: compare it with <code>null</code>)</td>
+</tr>
+<tr>
+<td><code>C libraries are not available in the playground</code></td>
+<td><code>import c.NAME;</code> or <code>extern</code> in the playground</td>
+</tr>
 </tbody>
 </table></div>
 <h2 id="runtime-errors">Runtime errors</h2>
@@ -415,6 +563,76 @@ help: check that `zero` is not 0 before dividing</code></pre>
 <td><code>maximum call depth exceeded</code></td>
 <td>more than 1000 calls running at once, usually endless recursion</td>
 <td>check the stop condition of the function</td>
+</tr>
+<tr>
+<td><code>invalid character code</code></td>
+<td><code>char(n)</code> where <code>n</code> is not a Unicode code point (below 0, above 1114111, or 55296 to 57343)</td>
+<td>use a code in that range</td>
+</tr>
+<tr>
+<td><code>index 3 is out of bounds for length 3</code></td>
+<td><code>xs[i]</code> with <code>i</code> below 0 or not below <code>len(xs)</code></td>
+<td>the valid indexes are 0 to <code>len(xs) - 1</code></td>
+</tr>
+<tr>
+<td><code>pop() on an empty array</code></td>
+<td><code>xs.pop()</code> when <code>xs</code> has no elements</td>
+<td>check <code>len(xs) &gt; 0</code> first</td>
+</tr>
+<tr>
+<td><code>negative array size -2</code></td>
+<td><code>new int[n]</code> with <code>n</code> below 0</td>
+<td>the size must be 0 or more</td>
+</tr>
+<tr>
+<td><code>array size N is too big (at most 268435456)</code></td>
+<td><code>new int[n]</code> or <code>push</code> past 2^28 elements</td>
+<td></td>
+</tr>
+<tr>
+<td><code>null object</code></td>
+<td>a field or method of <code>null</code> (<code>p.x</code> or <code>p.f()</code> when <code>p</code> is <code>null</code>; the underline shows the null value)</td>
+<td>set it to an object first, or check <code>!= null</code></td>
+</tr>
+<tr>
+<td><code>Python error: ValueError: math domain error</code></td>
+<td>a Python call raised an exception (Python's type and message), or <code>int(p)</code>, <code>float(p)</code>, ... could not convert</td>
+<td>see <a href="../python-imports/">Python imports</a></td>
+</tr>
+<tr>
+<td><code>Python is not available: cannot load the Python library ...</code></td>
+<td>the Python that built the program cannot be loaded (moved, uninstalled, another computer)</td>
+<td>install that Python, or set <code>GEXO_PYTHON_LIB</code> to a libpython</td>
+</tr>
+<tr>
+<td><code>5000000000 does not fit in the C type `int`</code></td>
+<td>an int argument too big or too small for the C parameter</td>
+<td>check the value before the call</td>
+</tr>
+<tr>
+<td><code>the C function returned the `unsigned long long` N, which is too big for an int</code></td>
+<td>an unsigned 64-bit C result above 9223372036854775807</td>
+<td></td>
+</tr>
+<tr>
+<td><code>a string passed to a C function cannot contain the character '\0'</code></td>
+<td>C would see only the text before it</td>
+<td></td>
+</tr>
+<tr>
+<td><code>cannot load the C library `x` (tried ...)</code></td>
+<td>the library is missing on the computer that runs the program</td>
+<td>install the library</td>
+</tr>
+<tr>
+<td><code>the C library `x` has no function `f`</code></td>
+<td>the installed library is older or newer than the one the program was built with</td>
+<td></td>
+</tr>
+<tr>
+<td><code>c.unbox got a null pointer</code> (also <code>c.string_at</code>)</td>
+<td>the pointer is <code>null</code></td>
+<td>check <code>!= null</code> first</td>
 </tr>
 </tbody>
 </table></div>

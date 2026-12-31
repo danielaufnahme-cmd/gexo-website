@@ -20,8 +20,12 @@ function start(bundleUrl) {
   ]).then(function (both) {
     var pyodide = both[0], files = both[1];
     var home = "/home/pyodide/gexo";
-    pyodide.FS.mkdirTree(home + "/compiler");
-    Object.keys(files).forEach(function (name) { pyodide.FS.writeFile(home + "/" + name, files[name]); });
+    Object.keys(files).forEach(function (name) {
+      // compiler/*.py, std/*.gx (the standard library), ...
+      var folder = name.lastIndexOf("/") > 0 ? "/" + name.slice(0, name.lastIndexOf("/")) : "";
+      pyodide.FS.mkdirTree(home + folder);
+      pyodide.FS.writeFile(home + "/" + name, files[name]);
+    });
     pyodide.FS.mkdirTree("/home/pyodide/work");
     pyodide.runPython(
       "import os, sys\n" +

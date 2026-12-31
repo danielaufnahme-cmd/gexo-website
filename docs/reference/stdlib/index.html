@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The standard library · Gexo</title>
+<meta name="description" content="Four modules come with Gexo. Import them by name (see modules):">
+<meta name="theme-color" content="#0b2a55">
+<link rel="canonical" href="https://getgexo.dev/docs/reference/stdlib/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gexo">
+<meta property="og:url" content="https://getgexo.dev/docs/reference/stdlib/">
+<meta property="og:title" content="The standard library · Gexo">
+<meta property="og:description" content="Four modules come with Gexo. Import them by name (see modules):">
+<meta property="og:image" content="https://getgexo.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The standard library · Gexo">
+<meta name="twitter:description" content="Four modules come with Gexo. Import them by name (see modules):">
+<meta name="twitter:image" content="https://getgexo.dev/assets/og.png">
+<link rel="icon" type="image/png" href="../../../assets/favicon.png">
+<script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a href="../../../" class="home"><img src="../../../assets/logo.png" alt="" width="26" height="26">Gexo</a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../../../docs/">Docs</a>
+      <a href="../../../docs/tutorial/">Tutorial</a>
+      <a href="../../../docs/reference/types-and-values/">Reference</a>
+      <a href="../../../playground/">Playground</a>
+      <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
+    </nav>
+    <form class="search" role="search" data-root="../../../" onsubmit="return false">
+      <input type="search" class="search-input" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-keyshortcuts="/">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-panel">
+        <p class="search-status" aria-live="polite"></p>
+        <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+      </div>
+    </form>
+    <button type="button" class="theme-toggle" hidden>Dark</button>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="pages" aria-label="Pages">
+<p class="nav-head">Guide</p>
+<ul>
+<li><a href="../../">Overview</a></li>
+<li><a href="../../getting-started/">Getting started</a></li>
+<li><a href="../../tutorial/">Tutorial</a></li>
+<li><a href="../../compared-to-other-languages/">Language comparison</a></li>
+<li><a href="../../cli/">Command line</a></li>
+<li><a href="../../running-and-debugging/">Running and debugging</a></li>
+<li><a href="../../how-it-works/">How it works</a></li>
+<li><a href="../../roadmap-and-limits/">Roadmap &amp; limits</a></li>
+</ul>
+<p class="nav-head">Reference</p>
+<ul>
+<li><a href="../types-and-values/">Types and values</a></li>
+<li><a href="../variables/">Variables</a></li>
+<li><a href="../operators/">Operators</a></li>
+<li><a href="../control-flow/">Control flow</a></li>
+<li><a href="../functions/">Functions</a></li>
+<li><a href="../arrays/">Arrays</a></li>
+<li><a href="../classes/">Classes</a></li>
+<li><a href="../globals-and-scope/">Globals and scope</a></li>
+<li><a href="../printing/">Printing</a></li>
+<li><a href="../modules/">Modules</a></li>
+<li><a href="./" aria-current="page">Standard library</a></li>
+<li><a href="../python-imports/">Python imports</a></li>
+<li><a href="../c-imports/">C libraries</a></li>
+<li><a href="../comments/">Comments</a></li>
+<li><a href="../errors/">Errors</a></li>
+</ul>
+</nav>
+<main id="content">
+<h1 id="the-standard-library">The standard library</h1>
+<p>Four modules come with Gexo. Import them by name (see <a href="../modules/">modules</a>):</p>
+<pre><code><span class="tk">import</span> math;
+<span class="tk">import</span> strings;
+<span class="tk">import</span> files;
+<span class="tk">import</span> io;</code></pre>
+<p>Gexo has no overloading (two functions with one name), so functions for
+floats have their own names: <code>math.abs</code> is for ints, <code>math.fabs</code> for floats.
+Ints and floats are never turned into each other by themselves; use
+<code>math.to_float</code> and <code>math.to_int</code>.</p>
+<p>The standard library is written in Gexo (<code>std/*.gx</code>). Functions marked
+<em>built in</em> are provided by the GVM.</p>
+<h2 id="math">math</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>float PI</code>, <code>float E</code></td>
+<td>3.141592653589793 and 2.718281828459045</td>
+</tr>
+<tr>
+<td><code>int abs(int x)</code>, <code>float fabs(float x)</code></td>
+<td><code>x</code> without its sign. <code>math.abs</code> of the smallest int is an <code>integer overflow</code>.</td>
+</tr>
+<tr>
+<td><code>int min(int a, int b)</code>, <code>int max(int a, int b)</code></td>
+<td>the smaller / bigger one</td>
+</tr>
+<tr>
+<td><code>float fmin(float a, float b)</code>, <code>float fmax(float a, float b)</code></td>
+<td>the same for floats</td>
+</tr>
+<tr>
+<td><code>int clamp(int x, int low, int high)</code>, <code>float fclamp(...)</code></td>
+<td><code>x</code>, moved into <code>low .. high</code></td>
+</tr>
+<tr>
+<td><code>int pow(int base, int exponent)</code></td>
+<td><code>base</code> to the power <code>exponent</code> (built in). A negative exponent or a result too big for an int is a runtime error.</td>
+</tr>
+<tr>
+<td><code>float fpow(float x, float y)</code></td>
+<td><code>x</code> to the power <code>y</code> (built in)</td>
+</tr>
+<tr>
+<td><code>float sqrt(float x)</code></td>
+<td>square root; <code>nan</code> for a negative <code>x</code> (built in)</td>
+</tr>
+<tr>
+<td><code>float floor(float x)</code>, <code>float ceil(float x)</code></td>
+<td>rounded down / up, still a float (built in)</td>
+</tr>
+<tr>
+<td><code>float round(float x)</code></td>
+<td>rounded to the nearest whole number, halves away from zero (<code>2.5</code> → <code>3.0</code>) (built in)</td>
+</tr>
+<tr>
+<td><code>float sin(float x)</code>, <code>cos</code>, <code>tan</code></td>
+<td>angles in radians (built in)</td>
+</tr>
+<tr>
+<td><code>float log(float x)</code>, <code>float exp(float x)</code></td>
+<td>natural logarithm, e to the power <code>x</code> (built in)</td>
+</tr>
+<tr>
+<td><code>int to_int(float x)</code></td>
+<td><code>x</code> without its fraction (<code>-2.7</code> → <code>-2</code>). <code>nan</code>, infinity or a value too big for an int is a runtime error. (built in)</td>
+</tr>
+<tr>
+<td><code>float to_float(int x)</code></td>
+<td><code>x</code> as a float (built in)</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code><span class="tk">import</span> math;
+<span class="tk">float</span> r = 2.0;
+<span class="tk">println</span>(math.PI * math.fpow(r, 2.0));    <span class="tc">// 12.566370614359172</span>
+<span class="tk">println</span>(math.to_int(math.round(2.5)));   <span class="tc">// 3</span></code></pre>
+<h2 id="strings">strings</h2>
+<p>Positions and lengths count characters (Unicode code points), not bytes:
+<code>strings.len("héllo")</code> is 5. Positions start at 0.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>int len(string s)</code></td>
+<td>the number of characters</td>
+</tr>
+<tr>
+<td><code>string upper(string s)</code>, <code>string lower(string s)</code></td>
+<td>in upper / lower case (all of Unicode: <code>"straße"</code> → <code>"STRASSE"</code>)</td>
+</tr>
+<tr>
+<td><code>string trim(string s)</code></td>
+<td>without spaces, tabs and line breaks at the start and end</td>
+</tr>
+<tr>
+<td><code>bool contains(string s, string part)</code></td>
+<td>whether <code>part</code> is in <code>s</code></td>
+</tr>
+<tr>
+<td><code>bool starts_with(string s, string part)</code>, <code>ends_with</code></td>
+<td>whether <code>s</code> starts / ends with <code>part</code></td>
+</tr>
+<tr>
+<td><code>int index_of(string s, string part)</code></td>
+<td>where <code>part</code> first starts in <code>s</code>, or <code>-1</code></td>
+</tr>
+<tr>
+<td><code>string substring(string s, int start, int end)</code></td>
+<td>the characters from <code>start</code> up to, not including, <code>end</code>. Out of range (or <code>start &gt; end</code>) is a runtime error.</td>
+</tr>
+<tr>
+<td><code>string replace(string s, string old, string with)</code></td>
+<td>every <code>old</code> in <code>s</code> replaced by <code>with</code>. An empty <code>old</code> is a runtime error.</td>
+</tr>
+<tr>
+<td><code>string repeat(string s, int count)</code></td>
+<td><code>s</code>, <code>count</code> times (<code>""</code> for 0 or less)</td>
+</tr>
+<tr>
+<td><code>int to_int(string s)</code></td>
+<td>the int written in <code>s</code> (spaces around it are fine). Anything else is a runtime error: <code>cannot turn "12a" into an int</code>.</td>
+</tr>
+<tr>
+<td><code>float to_float(string s)</code></td>
+<td>the same for a float (<code>"2.5"</code>, <code>"1e3"</code>, <code>"7"</code>)</td>
+</tr>
+<tr>
+<td><code>string from_int(int x)</code>, <code>from_float(float x)</code>, <code>from_bool(bool x)</code></td>
+<td>the value as text, exactly as <code>println</code> writes it</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code><span class="tk">import</span> strings;
+<span class="tk">string</span> name = strings.trim(<span class="ts">"  Ada  "</span>);
+<span class="tk">println</span>(strings.upper(name) + <span class="ts">" has "</span> + strings.from_int(strings.len(name)) + <span class="ts">" letters"</span>);</code></pre>
+<h2 id="files">files</h2>
+<p>Paths are relative to the folder the program runs in. Text is UTF-8.
+Every failure is a runtime error that names the file and the reason:
+<code>cannot read "notes.txt": file not found</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>string read(string path)</code></td>
+<td>the whole file</td>
+</tr>
+<tr>
+<td><code>void write(string path, string text)</code></td>
+<td>makes or replaces the file</td>
+</tr>
+<tr>
+<td><code>void append(string path, string text)</code></td>
+<td>adds <code>text</code> at the end (makes the file if it is not there)</td>
+</tr>
+<tr>
+<td><code>bool exists(string path)</code></td>
+<td>whether the file or folder is there</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code><span class="tk">import</span> files;
+<span class="tk">if</span> (!files.exists(<span class="ts">"log.txt"</span>)) {
+    files.write(<span class="ts">"log.txt"</span>, <span class="ts">"start\n"</span>);
+}
+files.append(<span class="ts">"log.txt"</span>, <span class="ts">"one more line\n"</span>);
+<span class="tk">print</span>(files.read(<span class="ts">"log.txt"</span>));</code></pre>
+<p>In the playground there are no files: these stop the program with
+<code>files are not available in the playground</code>.</p>
+<h2 id="io">io</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>string read_line()</code></td>
+<td>the next line typed in (standard input), without its line break. At the end of the input: <code>""</code>.</td>
+</tr>
+<tr>
+<td><code>bool at_end()</code></td>
+<td>whether the last <code>read_line()</code> found no more input</td>
+</tr>
+</tbody>
+</table></div>
+<p>What was printed before is shown before <code>read_line</code> waits, so a question
+without a line break works:</p>
+<pre><code><span class="tk">import</span> io;
+<span class="tk">import</span> strings;
+<span class="tk">print</span>(<span class="ts">"How old are you? "</span>);
+<span class="tk">int</span> age = strings.to_int(io.read_line());
+<span class="tk">println</span>(<span class="ts">"Next year you will be "</span> + strings.from_int(age + 1));</code></pre>
+<p>To read every line, check <code>at_end()</code> after each <code>read_line()</code>:</p>
+<pre><code><span class="tk">string</span> line = io.read_line();
+<span class="tk">while</span> (!io.at_end()) {
+    <span class="tk">println</span>(line);
+    line = io.read_line();
+}</code></pre>
+<p>The playground has no input: <code>read_line</code> stops the program with
+<code>reading input is not available in the playground</code>.</p>
+<h2 id="not-there-yet">Not there yet</h2>
+<p>Functions that need arrays or <code>char</code> come later: splitting a string,
+the characters of a string, reading all lines of a file at once.</p>
+<p>For anything else, a C library may already have it: <code>import c.m;</code>,
+<code>import c.libc;</code> or <code>import c.sqlite3;</code> call C functions directly, see
+<a href="../c-imports/">C libraries</a>.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../modules/" rel="prev"><span class="muted">Previous</span> Modules</a><a class="next" href="../python-imports/" rel="next"><span class="muted">Next</span> Python imports</a></nav>
+<footer>
+<p>Gexo is released under the MIT License. <a href="https://github.com/danielaufnahme-cmd/Gexo">Source on GitHub</a>.</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

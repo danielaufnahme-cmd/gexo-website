@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arrays · Gexo</title>
+<meta name="description" content="An array holds any number of values of one type, in order. Arrays are written like Java&#x27;s, but they can grow and shrink (push and pop).">
+<meta name="theme-color" content="#0b2a55">
+<link rel="canonical" href="https://getgexo.dev/docs/reference/arrays/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gexo">
+<meta property="og:url" content="https://getgexo.dev/docs/reference/arrays/">
+<meta property="og:title" content="Arrays · Gexo">
+<meta property="og:description" content="An array holds any number of values of one type, in order. Arrays are written like Java&#x27;s, but they can grow and shrink (push and pop).">
+<meta property="og:image" content="https://getgexo.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Arrays · Gexo">
+<meta name="twitter:description" content="An array holds any number of values of one type, in order. Arrays are written like Java&#x27;s, but they can grow and shrink (push and pop).">
+<meta name="twitter:image" content="https://getgexo.dev/assets/og.png">
+<link rel="icon" type="image/png" href="../../../assets/favicon.png">
+<script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a href="../../../" class="home"><img src="../../../assets/logo.png" alt="" width="26" height="26">Gexo</a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../../../docs/">Docs</a>
+      <a href="../../../docs/tutorial/">Tutorial</a>
+      <a href="../../../docs/reference/types-and-values/">Reference</a>
+      <a href="../../../playground/">Playground</a>
+      <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
+    </nav>
+    <form class="search" role="search" data-root="../../../" onsubmit="return false">
+      <input type="search" class="search-input" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-keyshortcuts="/">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-panel">
+        <p class="search-status" aria-live="polite"></p>
+        <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+      </div>
+    </form>
+    <button type="button" class="theme-toggle" hidden>Dark</button>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="pages" aria-label="Pages">
+<p class="nav-head">Guide</p>
+<ul>
+<li><a href="../../">Overview</a></li>
+<li><a href="../../getting-started/">Getting started</a></li>
+<li><a href="../../tutorial/">Tutorial</a></li>
+<li><a href="../../compared-to-other-languages/">Language comparison</a></li>
+<li><a href="../../cli/">Command line</a></li>
+<li><a href="../../running-and-debugging/">Running and debugging</a></li>
+<li><a href="../../how-it-works/">How it works</a></li>
+<li><a href="../../roadmap-and-limits/">Roadmap &amp; limits</a></li>
+</ul>
+<p class="nav-head">Reference</p>
+<ul>
+<li><a href="../types-and-values/">Types and values</a></li>
+<li><a href="../variables/">Variables</a></li>
+<li><a href="../operators/">Operators</a></li>
+<li><a href="../control-flow/">Control flow</a></li>
+<li><a href="../functions/">Functions</a></li>
+<li><a href="./" aria-current="page">Arrays</a></li>
+<li><a href="../classes/">Classes</a></li>
+<li><a href="../globals-and-scope/">Globals and scope</a></li>
+<li><a href="../printing/">Printing</a></li>
+<li><a href="../modules/">Modules</a></li>
+<li><a href="../stdlib/">Standard library</a></li>
+<li><a href="../python-imports/">Python imports</a></li>
+<li><a href="../c-imports/">C libraries</a></li>
+<li><a href="../comments/">Comments</a></li>
+<li><a href="../errors/">Errors</a></li>
+</ul>
+</nav>
+<main id="content">
+<h1 id="arrays">Arrays</h1>
+<p>An array holds any number of values of one type, in order. Arrays are written like Java's, but they can grow and shrink (<code>push</code> and <code>pop</code>).</p>
+<pre><code><span class="tk">int</span>[] scores = [90, 72, 85];
+scores[1] = 75;
+scores.push(60);
+<span class="tk">println</span>(scores);        <span class="tc">// [90, 75, 85, 60]</span>
+<span class="tk">println</span>(len(scores));   <span class="tc">// 4</span></code></pre>
+<h2 id="array-types">Array types</h2>
+<p>Write <code>[]</code> after a type: <code>int[]</code>, <code>float[]</code>, <code>bool[]</code>, <code>string[]</code>, <code>char[]</code>. An array of arrays is <code>int[][]</code> (and so on, <code>int[][][]</code>). Array types work everywhere other types do: variables, globals, parameters and return types.</p>
+<pre><code><span class="tk">float</span>[] average(<span class="tk">int</span>[][] rows) {
+    <span class="tk">float</span>[] out = <span class="tk">new</span> <span class="tk">float</span>[len(rows)];
+    <span class="tk">for</span> (<span class="tk">int</span> i = 0; i &lt; len(rows); i++) {
+        <span class="tk">int</span> sum = 0;
+        <span class="tk">for</span> (<span class="tk">int</span> x : rows[i]) { sum += x; }
+        out[i] = sum * 1.0 / len(rows[i]);
+    }
+    <span class="tk">return</span> out;
+}
+<span class="tk">println</span>(average([[1, 2], [3, 4, 5]]));   <span class="tc">// [1.5, 4.0]</span></code></pre>
+<h2 id="making-arrays">Making arrays</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[1, 2, 3]</code></td>
+<td>an array of these values; all must have the same type</td>
+</tr>
+<tr>
+<td><code>[]</code></td>
+<td>an empty array; its type comes from where it goes (<code>int[] xs = [];</code>)</td>
+</tr>
+<tr>
+<td><code>new int[10]</code></td>
+<td>10 zero values: <code>0</code>, <code>0.0</code>, <code>false</code>, <code>""</code> or <code>'\0'</code></td>
+</tr>
+<tr>
+<td><code>new int[3][]</code></td>
+<td>3 empty <code>int[]</code> arrays</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>[]</code> needs a known type, so <code>println([]);</code> is an error ("cannot tell the type of an empty array"). Only the first size of a nested array can be given: write <code>new int[3][]</code>, then give each row its own <code>new int[4]</code>.</p>
+<p>A variable declared without a value holds an empty array: <code>int[] xs;</code> is <code>int[] xs = [];</code>.</p>
+<h2 id="elements">Elements</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>xs[i]</code></td>
+<td>the element at index <code>i</code> (the first is at index 0)</td>
+</tr>
+<tr>
+<td><code>xs[i] = v;</code></td>
+<td>replace it</td>
+</tr>
+<tr>
+<td><code>xs[i] += v;</code> (also <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>%=</code>)</td>
+<td>change it; <code>+=</code> also joins strings</td>
+</tr>
+<tr>
+<td><code>xs[i]++;</code>, <code>xs[i]--;</code></td>
+<td>add or subtract 1 (int and float)</td>
+</tr>
+<tr>
+<td><code>len(xs)</code></td>
+<td>the number of elements</td>
+</tr>
+<tr>
+<td><code>xs.push(v);</code></td>
+<td>add <code>v</code> at the end</td>
+</tr>
+<tr>
+<td><code>xs.pop()</code></td>
+<td>remove the last element and give it</td>
+</tr>
+</tbody>
+</table></div>
+<p>The index must be an <code>int</code>. An index below 0 or at <code>len(xs)</code> or above stops the program with a runtime error, in every engine (the interpreters, the JIT and native executables):</p>
+<pre><code>error: index 3 is out of bounds for length 3
+ --&gt; prog.gx:4:13
+  |
+4 |     println(xs[i]);
+  |             ^^^^^ this index is out of bounds
+  |
+help: the array has 3 elements: valid indexes are 0 to 2</code></pre>
+<p><code>pop()</code> on an empty array is a runtime error too (<code>pop() on an empty array</code>), and so is a negative size in <code>new int[n]</code>. An array can hold at most 268435456 (2^28) elements.</p>
+<p><code>len</code> is a built-in function. If a program defines its own function named <code>len</code>, that one is used. Arrays have no <code>.length</code>; the compiler says to write <code>len(xs)</code>. <code>len</code> is only for arrays: the length of a string is <code>strings.len(s)</code> (after <code>import strings;</code>), and inside the <code>strings</code> module <code>len</code> means that function.</p>
+<h2 id="for-each-loops">For-each loops</h2>
+<pre><code><span class="tk">for</span> (<span class="tk">string</span> name : [<span class="ts">"Ada"</span>, <span class="ts">"Linus"</span>]) {
+    <span class="tk">println</span>(<span class="ts">"hello "</span> + name);
+}</code></pre>
+<p>The loop variable gets each element in turn. Its type must be the element type. The array expression is read once, and the length on every round: elements pushed inside the loop are visited too, and a <code>pop()</code> inside the loop ends it sooner. It works like:</p>
+<pre><code><span class="tk">int</span>[] a = xs;
+<span class="tk">for</span> (<span class="tk">int</span> i = 0; i &lt; len(a); i++) {
+    <span class="tk">int</span> x = a[i];
+    <span class="tc">// body</span>
+}</code></pre>
+<p><code>break</code> leaves the loop and <code>continue</code> goes on with the next element:</p>
+<pre><code><span class="tk">for</span> (<span class="tk">int</span> x : [3, -1, 4, 0, 5]) {
+    <span class="tk">if</span> (x &lt; 0) { <span class="tk">continue</span>; }
+    <span class="tk">if</span> (x == 0) { <span class="tk">break</span>; }
+    <span class="tk">print</span>(x);   <span class="tc">// 34</span>
+}</code></pre>
+<h2 id="arrays-are-references">Arrays are references</h2>
+<p>An array variable refers to an array; it does not hold a copy. Assignment, parameters, results and globals share the same array, as in Java:</p>
+<pre><code><span class="tk">int</span>[] a = [1, 2];
+<span class="tk">int</span>[] b = a;
+b[0] = 9;
+<span class="tk">println</span>(a);   <span class="tc">// [9, 2]</span>
+
+<span class="tk">void</span> clear(<span class="tk">int</span>[] t) { <span class="tk">while</span> (len(t) &gt; 0) { t.pop(); } }
+clear(a);
+<span class="tk">println</span>(b);   <span class="tc">// []</span></code></pre>
+<p><code>==</code> and <code>!=</code> on two arrays of the same type compare <em>which</em> array it is, not the elements (like Java's <code>==</code>). <code>a == b</code> is true above, but <code>[1] == [1]</code> is false: those are two arrays. To compare elements, write a loop.</p>
+<p>Arrays cannot be added, compared with <code>&lt;</code>, or used as a condition.</p>
+<h2 id="constant-arrays">Constant arrays</h2>
+<p><code>const</code> on an array works like Java's <code>final</code>: the variable always refers to the same array, but the elements can change.</p>
+<pre><code><span class="tk">const</span> <span class="tk">int</span>[] LIMITS = [10, 20];
+LIMITS[0] = 15;      <span class="tc">// fine</span>
+LIMITS.push(30);     <span class="tc">// fine</span>
+LIMITS = [1];        <span class="tc">// error: cannot assign to `LIMITS`, because it is a constant</span></code></pre>
+<h2 id="arrays-in-modules">Arrays in modules</h2>
+<p>A module's array globals and functions are used like any other: <code>stack.items[0]</code>, <code>stack.items.push(5)</code>, <code>stack.sum([1, 2])</code>. <code>name.method(...)</code> is a module's function when <code>name</code> is an imported module, a method when <code>name</code> is an object (see <a href="../classes/">Classes</a>), and an array method (<code>push</code>, <code>pop</code>) otherwise.</p>
+<h2 id="printing">Printing</h2>
+<p><code>println(xs)</code> prints the elements in brackets, separated by <code>,</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Array</th>
+<th>Prints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[1, 2, 3]</code></td>
+<td><code>[1, 2, 3]</code></td>
+</tr>
+<tr>
+<td><code>[0.5, 2.0]</code></td>
+<td><code>[0.5, 2.0]</code> (floats as they print alone)</td>
+</tr>
+<tr>
+<td><code>[true, false]</code></td>
+<td><code>[true, false]</code></td>
+</tr>
+<tr>
+<td><code>["a", "b c"]</code></td>
+<td><code>["a", "b c"]</code> (strings in double quotes)</td>
+</tr>
+<tr>
+<td><code>[[1], []]</code></td>
+<td><code>[[1], []]</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>A <code>char[]</code> prints its characters between single quotes: <code>['g', 'x']</code>. Strings are printed as they are, between double quotes. Gexo strings cannot contain <code>"</code> or a line break, so this is never ambiguous.</p>
+<h2 id="memory">Memory</h2>
+<p>Arrays live on the GVM's heap and are freed by a garbage collector when nothing refers to them any more, so a loop that makes a new array every round does not run out of memory. The collector is a tracing (mark and sweep) collector, so arrays that refer to each other in a circle are freed too. See <a href="../../how-it-works/#arrays-and-the-garbage-collector">How it works</a>.</p>
+<p>Next: <a href="../classes/">Classes</a></p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../functions/" rel="prev"><span class="muted">Previous</span> Functions</a><a class="next" href="../classes/" rel="next"><span class="muted">Next</span> Classes</a></nav>
+<footer>
+<p>Gexo is released under the MIT License. <a href="https://github.com/danielaufnahme-cmd/Gexo">Source on GitHub</a>.</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

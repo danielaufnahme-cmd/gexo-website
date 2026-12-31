@@ -5,6 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Control flow · Gexo</title>
 <meta name="description" content="if, while and for decide which statements run and how often.">
+<meta name="theme-color" content="#0b2a55">
+<link rel="canonical" href="https://getgexo.dev/docs/reference/control-flow/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gexo">
+<meta property="og:url" content="https://getgexo.dev/docs/reference/control-flow/">
+<meta property="og:title" content="Control flow · Gexo">
+<meta property="og:description" content="if, while and for decide which statements run and how often.">
+<meta property="og:image" content="https://getgexo.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Control flow · Gexo">
+<meta name="twitter:description" content="if, while and for decide which statements run and how often.">
+<meta name="twitter:image" content="https://getgexo.dev/assets/og.png">
 <link rel="icon" type="image/png" href="../../../assets/favicon.png">
 <script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="../../../assets/style.css">
@@ -53,8 +67,14 @@
 <li><a href="../operators/">Operators</a></li>
 <li><a href="./" aria-current="page">Control flow</a></li>
 <li><a href="../functions/">Functions</a></li>
+<li><a href="../arrays/">Arrays</a></li>
+<li><a href="../classes/">Classes</a></li>
 <li><a href="../globals-and-scope/">Globals and scope</a></li>
 <li><a href="../printing/">Printing</a></li>
+<li><a href="../modules/">Modules</a></li>
+<li><a href="../stdlib/">Standard library</a></li>
+<li><a href="../python-imports/">Python imports</a></li>
+<li><a href="../c-imports/">C libraries</a></li>
 <li><a href="../comments/">Comments</a></li>
 <li><a href="../errors/">Errors</a></li>
 </ul>
@@ -156,6 +176,56 @@ help: declare `i` before that block (outside its `{ }`) to use it here</code></p
 <span class="tk">println</span>(i);</code></pre>
 <p class="out-label">Output</p><pre class="output"><code>012
 3</code></pre>
+<h2 id="break-and-continue">break and continue</h2>
+<p><code>break;</code> leaves a loop at once. <code>continue;</code> skips the rest of the body and goes on with the next round. Both work in <code>while</code> and <code>for</code> loops, and in for-each loops over arrays (<code>for (int x : xs)</code>), where <code>continue</code> goes on with the next element.</p>
+<pre><code><span class="tk">int</span> n = 0;
+<span class="tk">while</span> (<span class="tk">true</span>) {
+    n++;
+    <span class="tk">if</span> (n % 2 == 0) {
+        <span class="tk">continue</span>;   <span class="tc">// skip even numbers</span>
+    }
+    <span class="tk">if</span> (n &gt; 7) {
+        <span class="tk">break</span>;      <span class="tc">// stop the loop</span>
+    }
+    <span class="tk">print</span>(n);
+}
+<span class="tk">println</span>();</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>1357</code></pre>
+<p>In a <code>for</code> loop, <code>continue</code> still runs the update, so the counter moves on:</p>
+<pre><code><span class="tk">for</span> (<span class="tk">int</span> i = 0; i &lt; 6; i++) {
+    <span class="tk">if</span> (i == 2) {
+        <span class="tk">continue</span>;
+    }
+    <span class="tk">print</span>(i);
+}
+<span class="tk">println</span>();</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>01345</code></pre>
+<p>In nested loops, <code>break</code> and <code>continue</code> affect only the innermost loop they are in:</p>
+<pre><code><span class="tk">for</span> (<span class="tk">int</span> a = 1; a &lt;= 3; a++) {
+    <span class="tk">for</span> (<span class="tk">int</span> b = 1; b &lt;= 3; b++) {
+        <span class="tk">if</span> (b &gt; a) {
+            <span class="tk">break</span>;   <span class="tc">// leaves the inner loop only</span>
+        }
+        <span class="tk">print</span>(b);
+    }
+    <span class="tk">println</span>();
+}</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>1
+12
+123</code></pre>
+<p><code>break</code> and <code>continue</code> need a loop around them in the same function. Anywhere else they are an error:</p>
+<pre><code><span class="tk">int</span> x = 5;
+<span class="tk">if</span> (x &gt; 3) {
+    <span class="tk">break</span>;
+}</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: `break` outside of a loop
+ --&gt; prog.gx:3:5
+  |
+3 |     break;
+  |     ^^^^^ not inside a loop
+  |
+help: `break` only works inside a `while` or `for` loop</code></pre>
+<p>To leave a whole function from inside a loop, use <code>return</code>.</p>
 <h2 id="nesting">Nesting</h2>
 <p>Loops and conditions can be nested inside each other and inside functions.</p>
 <pre><code><span class="tk">for</span> (<span class="tk">int</span> row = 1; row &lt;= 3; row++) {
@@ -168,7 +238,6 @@ help: declare `i` before that block (outside its `{ }`) to use it here</code></p
 <p class="out-label">Output</p><pre class="output"><code>1 2 3 
 2 4 6 
 3 6 9 </code></pre>
-<div class="callout"><p>Note: <code>break</code> and <code>continue</code> do not exist in the alpha. See <a href="../../roadmap-and-limits/">Roadmap and limits</a>.</p></div>
 <p>Next: <a href="../functions/">Functions</a></p>
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../operators/" rel="prev"><span class="muted">Previous</span> Operators</a><a class="next" href="../functions/" rel="next"><span class="muted">Next</span> Functions</a></nav>
 <footer>

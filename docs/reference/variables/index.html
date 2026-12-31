@@ -5,6 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Variables · Gexo</title>
 <meta name="description" content="A variable is a named place that holds a value of one fixed type.">
+<meta name="theme-color" content="#0b2a55">
+<link rel="canonical" href="https://getgexo.dev/docs/reference/variables/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gexo">
+<meta property="og:url" content="https://getgexo.dev/docs/reference/variables/">
+<meta property="og:title" content="Variables · Gexo">
+<meta property="og:description" content="A variable is a named place that holds a value of one fixed type.">
+<meta property="og:image" content="https://getgexo.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Variables · Gexo">
+<meta name="twitter:description" content="A variable is a named place that holds a value of one fixed type.">
+<meta name="twitter:image" content="https://getgexo.dev/assets/og.png">
 <link rel="icon" type="image/png" href="../../../assets/favicon.png">
 <script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="../../../assets/style.css">
@@ -53,8 +67,14 @@
 <li><a href="../operators/">Operators</a></li>
 <li><a href="../control-flow/">Control flow</a></li>
 <li><a href="../functions/">Functions</a></li>
+<li><a href="../arrays/">Arrays</a></li>
+<li><a href="../classes/">Classes</a></li>
 <li><a href="../globals-and-scope/">Globals and scope</a></li>
 <li><a href="../printing/">Printing</a></li>
+<li><a href="../modules/">Modules</a></li>
+<li><a href="../stdlib/">Standard library</a></li>
+<li><a href="../python-imports/">Python imports</a></li>
+<li><a href="../c-imports/">C libraries</a></li>
 <li><a href="../comments/">Comments</a></li>
 <li><a href="../errors/">Errors</a></li>
 </ul>
@@ -68,11 +88,12 @@
 <span class="tk">float</span> height = 1.80;
 <span class="tk">string</span> name = <span class="ts">"Daniel"</span>;
 <span class="tk">bool</span> active = <span class="tk">true</span>;
+<span class="tk">char</span> grade = <span class="ts">'A'</span>;
 <span class="tk">println</span>(name);
 <span class="tk">println</span>(age);</code></pre>
 <p class="out-label">Output</p><pre class="output"><code>Daniel
 14</code></pre>
-<p>A declaration without a value gives the variable the default for its type (<code>0</code>, <code>0.0</code>, <code>""</code>, <code>false</code>):</p>
+<p>A declaration without a value gives the variable the default for its type (<code>0</code>, <code>0.0</code>, <code>""</code>, <code>false</code>, and for a <code>char</code> the character with code 0):</p>
 <pre><code><span class="tk">int</span> count;
 <span class="tk">println</span>(count);</code></pre>
 <p class="out-label">Output</p><pre class="output"><code>0</code></pre>
@@ -149,6 +170,41 @@ b++;</code></pre>
   |
 2 | b++;
   | ^^^ `b` is a bool</code></pre>
+<h2 id="constants">Constants</h2>
+<p><code>const</code> before the type makes a constant: a variable whose value never changes. It must get its value where it is declared.</p>
+<pre><code><span class="tk">const</span> <span class="tk">int</span> MAX_LIVES = 3;
+<span class="tk">const</span> <span class="tk">string</span> GREETING = <span class="ts">"Hello"</span>;
+<span class="tk">println</span>(GREETING);
+<span class="tk">println</span>(MAX_LIVES * 2);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Hello
+6</code></pre>
+<p>A constant can be declared at the top level (then it is global, like any top-level variable), inside a function, or with <code>global const</code> inside a function. Its value can be any expression of the right type, also one only known while the program runs, like <code>const int SIZE = compute();</code>.</p>
+<p>Changing a constant is a compile error, with <code>=</code>, a compound assignment such as <code>+=</code>, or <code>++</code> and <code>--</code>:</p>
+<pre><code><span class="tk">const</span> <span class="tk">int</span> MAX = 10;
+MAX = 20;</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: cannot assign to `MAX`, because it is a constant
+ --&gt; prog.gx:2:1
+  |
+2 | MAX = 20;
+  | ^^^ a constant cannot change
+  |
+note: `MAX` is declared as a constant here
+ --&gt; prog.gx:1:11
+  |
+1 | const int MAX = 10;
+  |           ---
+  |
+help: if `MAX` needs to change, declare it without `const`</code></pre>
+<p>A constant without a value is an error too:</p>
+<pre><code><span class="tk">const</span> <span class="tk">int</span> LIMIT;</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: the constant `LIMIT` needs a value
+ --&gt; prog.gx:1:11
+  |
+1 | const int LIMIT;
+  |           ^^^^^ no value given
+  |
+help: a constant gets its value once, where it is declared: `const int LIMIT = ...;`</code></pre>
+<p>When a constant's value is written directly (a number, string, char or <code>true</code>/<code>false</code>), the compiler puts that value straight into the code that uses it, so a constant costs nothing at run time.</p>
 <h2 id="names">Names</h2>
 <p>A variable must be declared before it is used. Each name can be declared once in the same scope. The rules for where a name is visible are on the <a href="../globals-and-scope/">Globals and scope</a> page.</p>
 <pre><code><span class="tk">int</span> x = 5;
@@ -174,7 +230,7 @@ help: to change its value, leave out the type: `x = ...;`, or pick another name<
   | ^ not found
   |
 help: to create a new variable, give it a type: `int y = 5;`</code></pre>
-<p>Names cannot be keywords such as <code>int</code>, <code>if</code>, <code>print</code> or <code>println</code>.</p>
+<p>Names cannot be keywords such as <code>int</code>, <code>char</code>, <code>const</code>, <code>if</code>, <code>break</code>, <code>class</code>, <code>this</code>, <code>null</code>, <code>print</code> or <code>println</code>.</p>
 <p>Next: <a href="../operators/">Operators</a></p>
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../types-and-values/" rel="prev"><span class="muted">Previous</span> Types and values</a><a class="next" href="../operators/" rel="next"><span class="muted">Next</span> Operators</a></nav>
 <footer>

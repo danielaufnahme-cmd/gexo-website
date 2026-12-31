@@ -4,7 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Roadmap and limits · Gexo</title>
-<meta name="description" content="What Gexo 0.0.1 (alpha) cannot do yet, and what comes next.">
+<meta name="description" content="What Gexo 0.0.15 (alpha) cannot do yet, and what comes next.">
+<meta name="theme-color" content="#0b2a55">
+<link rel="canonical" href="https://getgexo.dev/docs/roadmap-and-limits/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gexo">
+<meta property="og:url" content="https://getgexo.dev/docs/roadmap-and-limits/">
+<meta property="og:title" content="Roadmap and limits · Gexo">
+<meta property="og:description" content="What Gexo 0.0.15 (alpha) cannot do yet, and what comes next.">
+<meta property="og:image" content="https://getgexo.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Roadmap and limits · Gexo">
+<meta name="twitter:description" content="What Gexo 0.0.15 (alpha) cannot do yet, and what comes next.">
+<meta name="twitter:image" content="https://getgexo.dev/assets/og.png">
 <link rel="icon" type="image/png" href="../../assets/favicon.png">
 <script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="../../assets/style.css">
@@ -53,15 +67,21 @@
 <li><a href="../reference/operators/">Operators</a></li>
 <li><a href="../reference/control-flow/">Control flow</a></li>
 <li><a href="../reference/functions/">Functions</a></li>
+<li><a href="../reference/arrays/">Arrays</a></li>
+<li><a href="../reference/classes/">Classes</a></li>
 <li><a href="../reference/globals-and-scope/">Globals and scope</a></li>
 <li><a href="../reference/printing/">Printing</a></li>
+<li><a href="../reference/modules/">Modules</a></li>
+<li><a href="../reference/stdlib/">Standard library</a></li>
+<li><a href="../reference/python-imports/">Python imports</a></li>
+<li><a href="../reference/c-imports/">C libraries</a></li>
 <li><a href="../reference/comments/">Comments</a></li>
 <li><a href="../reference/errors/">Errors</a></li>
 </ul>
 </nav>
 <main id="content">
 <h1 id="roadmap-and-limits">Roadmap and limits</h1>
-<p>What Gexo <code>0.0.1</code> (alpha) cannot do yet, and what comes next.</p>
+<p>What Gexo <code>0.0.15</code> (alpha) cannot do yet, and what comes next.</p>
 <p>Gexo is a hobby project and the alpha is early. Everything on this page can change. The detailed plan is in <a href="https://github.com/danielaufnahme-cmd/Gexo/blob/main/ROADMAP.md"><code>ROADMAP.md</code></a> and the history is in <a href="https://github.com/danielaufnahme-cmd/Gexo/blob/main/CHANGELOG.md"><code>CHANGELOG.md</code></a>.</p>
 <h2 id="done">Done</h2>
 <div class="table-wrap"><table>
@@ -100,6 +120,18 @@
 <td>Online playground: https://getgexo.dev/playground/</td>
 <td>in progress</td>
 </tr>
+<tr>
+<td><code>break</code> and <code>continue</code></td>
+<td>done</td>
+</tr>
+<tr>
+<td><code>const</code> (constants)</td>
+<td>done</td>
+</tr>
+<tr>
+<td><code>char</code> type (<code>'a'</code>, escapes, <code>int(c)</code>, <code>char(n)</code>)</td>
+<td>done</td>
+</tr>
 </tbody>
 </table></div>
 <h2 id="not-in-the-alpha">Not in the alpha</h2>
@@ -112,36 +144,32 @@
 </thead>
 <tbody>
 <tr>
-<td>Arrays and collections</td>
-<td>planned, next</td>
-</tr>
-<tr>
-<td><code>break</code> and <code>continue</code></td>
-<td>planned, next (the compiler says "no <code>break</code> statement yet")</td>
+<td>Arrays</td>
+<td>done: <code>int[]</code>, <code>char[]</code>, <code>new int[n]</code>, <code>push</code>, <code>pop</code>, for-each (<a href="../reference/arrays/">Arrays</a>). Maps and other collections are planned</td>
 </tr>
 <tr>
 <td>Standard library (math, strings, files)</td>
-<td>planned</td>
+<td>done: <code>math</code>, <code>strings</code>, <code>files</code>, <code>io</code> (<a href="../reference/stdlib/">stdlib</a>); split / chars / lines returning arrays are planned</td>
 </tr>
 <tr>
 <td>Imports (<code>import math;</code>)</td>
-<td>planned. Only the hidden <code>import gexo.zen;</code> works; any other import is an error</td>
+<td>done: standard modules and your own files (<a href="../reference/modules/">modules</a>)</td>
+</tr>
+<tr>
+<td>Python imports (<code>import py.numpy as np;</code>)</td>
+<td>done in every engine and in executables (<a href="../reference/python-imports/">Python imports</a>); not yet: math on <code>py</code> values, <code>p[i] = v</code>, keyword arguments, Python names that are Gexo keywords after a <code>.</code>, the playground</td>
 </tr>
 <tr>
 <td>Classes and objects</td>
-<td>planned, keyword not chosen</td>
-</tr>
-<tr>
-<td><code>const</code></td>
-<td>planned</td>
-</tr>
-<tr>
-<td><code>char</code> type</td>
-<td>planned</td>
+<td>done: fields, one constructor, methods, <code>this</code>, <code>null</code>, objects in arrays and modules (<a href="../reference/classes/">Classes</a>). Inheritance, interfaces, static members, access modifiers, generics and overloading are planned</td>
 </tr>
 <tr>
 <td>Garbage collector</td>
-<td>not needed yet: only numbers, booleans and strings exist, and strings are freed automatically. Comes with arrays and classes</td>
+<td>done for arrays and objects (tracing, in every engine, cycles included)</td>
+</tr>
+<tr>
+<td>C libraries (<code>import c.sqlite3;</code>, <code>extern</code>)</td>
+<td>done: numbers, <code>bool</code>, strings and pointers, in every engine (<a href="../reference/c-imports/">C libraries</a>). Callbacks written in Gexo, structs by value and variadic functions are planned</td>
 </tr>
 <tr>
 <td>Self-hosting (Gexo compiler written in Gexo)</td>
@@ -153,7 +181,11 @@
 </tr>
 <tr>
 <td>Escape sequences in strings (<code>\n</code>, <code>\"</code>)</td>
-<td>not available</td>
+<td>not available (a <code>char</code> has them: <code>'\n'</code>)</td>
+</tr>
+<tr>
+<td>Other conversions (<code>int(2.5)</code>, <code>float(n)</code>, <code>string(x)</code>)</td>
+<td>not available; only <code>int(c)</code> and <code>char(n)</code></td>
 </tr>
 <tr>
 <td>Comparing strings with <code>&lt;</code> and <code>&gt;</code></td>
@@ -174,19 +206,20 @@
 <li><strong>Variables must be declared before use</strong> in the source text, including <code>global</code> variables. Functions may be called before they are defined.</li>
 <li><strong>Braces are required</strong> on <code>if</code>, <code>else</code>, <code>while</code> and <code>for</code>. A bare <code>{ }</code> block is not a statement.</li>
 <li><strong>No printing of several values</strong> in one <code>print</code> call.</li>
+<li><strong>Classes are simple.</strong> No inheritance or interfaces, no <code>static</code> members, no <code>public</code>/<code>private</code>, no generics, no operator or method overloading, and one constructor per class. A field or method of <code>null</code> is a runtime error (<code>null object</code>).</li>
 <li><strong>Only 1000 nested calls.</strong> Deeper recursion is a runtime error (<code>maximum call depth exceeded</code>).</li>
 <li><strong><code>.gxb</code> files are checked when they load</strong>, but they are still only meant for programs you built yourself. A <code>.gxb</code> file from another Gexo version is refused.</li>
 <li><strong><code>gexo build --native</code> needs a C linker</strong>, the same one Rust needs.</li>
+<li><strong>C libraries are not checked.</strong> A C function that gets a bad pointer crashes the program like a C program. C functions cannot call back into Gexo, take structs by value or a variable number of arguments, and are not available in the playground. Only tested on Linux x86-64 so far; macOS, Windows and ARM64 are expected to work but are not yet tested.</li>
 <li><strong>Speed.</strong> Programs run as machine code and are about as fast as Java and C on number-heavy code. A program the JIT cannot compile runs in the interpreter, which is slower (but still faster than Python). See <a href="../compared-to-other-languages/#speed">Speed</a>.</li>
 </ul>
 <h2 id="where-gexo-is-going">Where Gexo is going</h2>
 <p>The language aims to combine readability with the structure of Java and C++. Planned steps, roughly in order:</p>
 <ol>
-<li><code>break</code> and <code>continue</code>.</li>
-<li>Arrays, with a garbage collector in the GVM.</li>
-<li>A standard library.</li>
-<li>Imports and modules, including Gexo files, data files and Python modules.</li>
-<li><code>const</code>, <code>char</code> and classes.</li>
+<li>Arrays, with a garbage collector in the GVM (done).</li>
+<li>A standard library (started: <code>math</code>, <code>strings</code>, <code>files</code>, <code>io</code>).</li>
+<li>Imports and modules: Gexo files, Python modules and C libraries (done); data files later.</li>
+<li>Classes (done); next for classes: inheritance and interfaces, static members, access modifiers.</li>
 <li>Better tooling: a formatter, a project system, editor support.</li>
 <li>Self-hosting.</li>
 </ol>

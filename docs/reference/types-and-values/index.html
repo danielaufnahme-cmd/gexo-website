@@ -4,7 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Types and values · Gexo</title>
-<meta name="description" content="Gexo has four value types. Every variable, parameter and return value has one of them.">
+<meta name="description" content="Gexo has five value types. Every variable, parameter and return value has one of them.">
+<meta name="theme-color" content="#0b2a55">
+<link rel="canonical" href="https://getgexo.dev/docs/reference/types-and-values/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gexo">
+<meta property="og:url" content="https://getgexo.dev/docs/reference/types-and-values/">
+<meta property="og:title" content="Types and values · Gexo">
+<meta property="og:description" content="Gexo has five value types. Every variable, parameter and return value has one of them.">
+<meta property="og:image" content="https://getgexo.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Types and values · Gexo">
+<meta name="twitter:description" content="Gexo has five value types. Every variable, parameter and return value has one of them.">
+<meta name="twitter:image" content="https://getgexo.dev/assets/og.png">
 <link rel="icon" type="image/png" href="../../../assets/favicon.png">
 <script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="../../../assets/style.css">
@@ -53,15 +67,21 @@
 <li><a href="../operators/">Operators</a></li>
 <li><a href="../control-flow/">Control flow</a></li>
 <li><a href="../functions/">Functions</a></li>
+<li><a href="../arrays/">Arrays</a></li>
+<li><a href="../classes/">Classes</a></li>
 <li><a href="../globals-and-scope/">Globals and scope</a></li>
 <li><a href="../printing/">Printing</a></li>
+<li><a href="../modules/">Modules</a></li>
+<li><a href="../stdlib/">Standard library</a></li>
+<li><a href="../python-imports/">Python imports</a></li>
+<li><a href="../c-imports/">C libraries</a></li>
 <li><a href="../comments/">Comments</a></li>
 <li><a href="../errors/">Errors</a></li>
 </ul>
 </nav>
 <main id="content">
 <h1 id="types-and-values">Types and values</h1>
-<p>Gexo has four value types. Every variable, parameter and return value has one of them.</p>
+<p>Gexo has five value types. Every variable, parameter and return value has one of them.</p>
 <h2 id="summary">Summary</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -97,6 +117,24 @@
 <td><code>true</code>, <code>false</code></td>
 <td><code>false</code></td>
 </tr>
+<tr>
+<td><code>char</code></td>
+<td>one character</td>
+<td><code>'a'</code>, <code>'\n'</code>, <code>'😀'</code></td>
+<td>the character with code 0</td>
+</tr>
+<tr>
+<td><code>int[]</code>, <code>string[]</code>, ...</td>
+<td>an array of values (<a href="../arrays/">Arrays</a>)</td>
+<td><code>[1, 2]</code>, <code>new int[3]</code></td>
+<td>an empty array</td>
+</tr>
+<tr>
+<td>a class, like <code>Point</code></td>
+<td>a reference to an object (<a href="../classes/">Classes</a>)</td>
+<td><code>new Point(1, 2)</code>, <code>null</code></td>
+<td><code>null</code></td>
+</tr>
 </tbody>
 </table></div>
 <p>Functions that return nothing use the return type <code>void</code>. <code>void</code> is not a type for variables. See <a href="../functions/">Functions</a>.</p>
@@ -123,14 +161,14 @@
 0.30000000000000004</code></pre>
 <p>Floats are binary floating-point numbers, so <code>0.1 + 0.2</code> is not exactly <code>0.3</code>.</p>
 <h2 id="string">string</h2>
-<p>A <code>string</code> is text between double quotes. Single quotes are not supported.</p>
+<p>A <code>string</code> is text between double quotes. Single quotes are for one <a href="#char"><code>char</code></a>.</p>
 <pre><code><span class="tk">string</span> name = <span class="ts">"Gexo"</span>;
 <span class="tk">println</span>(<span class="ts">"Hello, "</span> + name);</code></pre>
 <p class="out-label">Output</p><pre class="output"><code>Hello, Gexo</code></pre>
 <p>Rules for string literals:</p>
 <ul>
 <li>A string must end on the same line it starts. A missing closing quote is a syntax error.</li>
-<li>There are <strong>no escape sequences</strong>. A backslash is an ordinary character, and <code>\n</code> is two characters.</li>
+<li>There are <strong>no escape sequences</strong> in strings. A backslash is an ordinary character, and <code>\n</code> is two characters. (A <a href="#char"><code>char</code></a> does have escapes: <code>'\n'</code> is a newline.)</li>
 <li>There is no way to write a double quote inside a string yet.</li>
 </ul>
 <pre><code><span class="tk">println</span>(<span class="ts">"a\nb"</span>);</code></pre>
@@ -143,7 +181,7 @@
   |            ^^^^^^^^^^^^^^^^^^ this string has no closing `"`
   |
 help: add a closing `"` before the end of the line (a string cannot span several lines)</code></pre>
-<p>Strings can be joined with <code>+</code> and compared with <code>==</code> and <code>!=</code>. See <a href="../operators/">Operators</a>.</p>
+<p>Strings can be joined with <code>+</code> (also with a <code>char</code>) and compared with <code>==</code> and <code>!=</code>. See <a href="../operators/">Operators</a>.</p>
 <h2 id="bool">bool</h2>
 <p>A <code>bool</code> is <code>true</code> or <code>false</code>. Conditions in <code>if</code>, <code>while</code> and <code>for</code> must be <code>bool</code>. Gexo has no "truthy" values.</p>
 <pre><code><span class="tk">bool</span> done = <span class="tk">false</span>;
@@ -151,6 +189,84 @@ help: add a closing `"` before the end of the line (a string cannot span several
 <span class="tk">println</span>(3 &gt; 2);</code></pre>
 <p class="out-label">Output</p><pre class="output"><code>true
 true</code></pre>
+<h2 id="char">char</h2>
+<p>A <code>char</code> is one character between single quotes: <code>'a'</code>, <code>'7'</code>, <code>' '</code>. Any Unicode character works, like <code>'é'</code> or <code>'😀'</code> (one Unicode code point; a character built from several code points, like some flags, does not fit in a <code>char</code>). Printing a <code>char</code> prints the character.</p>
+<p>These escapes write characters that are hard to type:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Escape</th>
+<th>Character</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>'\n'</code></td>
+<td>newline</td>
+</tr>
+<tr>
+<td><code>'\t'</code></td>
+<td>tab</td>
+</tr>
+<tr>
+<td><code>'\r'</code></td>
+<td>carriage return</td>
+</tr>
+<tr>
+<td><code>'\0'</code></td>
+<td>the character with code 0</td>
+</tr>
+<tr>
+<td><code>'\\'</code></td>
+<td>backslash</td>
+</tr>
+<tr>
+<td><code>'\''</code></td>
+<td>single quote</td>
+</tr>
+<tr>
+<td><code>'\"'</code></td>
+<td>double quote (<code>'"'</code> works too)</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code><span class="tk">char</span> letter = <span class="ts">'G'</span>;
+<span class="tk">char</span> newline = <span class="ts">'\n'</span>;
+<span class="tk">char</span> smile = <span class="ts">'😀'</span>;
+<span class="tk">print</span>(letter);
+<span class="tk">print</span>(newline);
+<span class="tk">println</span>(smile);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>G
+😀</code></pre>
+<p>What you can do with chars:</p>
+<ul>
+<li>Compare two chars with <code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code> and <code>&gt;=</code>. They compare by their code (<code>'a' &lt; 'b'</code>, and <code>'Z' &lt; 'a'</code>).</li>
+<li>Join a char and a string with <code>+</code>, in either order. The result is a string.</li>
+<li>Convert: <code>int(c)</code> gives the character's code, <code>char(n)</code> gives the character with code <code>n</code>.</li>
+</ul>
+<pre><code><span class="tk">char</span> a = <span class="ts">'a'</span>;
+<span class="tk">println</span>(a &lt; <span class="ts">'b'</span>);
+<span class="tk">string</span> word = <span class="ts">"g"</span> + a + <span class="ts">'p'</span>;
+<span class="tk">println</span>(word);
+<span class="tk">println</span>(<span class="tk">int</span>(<span class="ts">'A'</span>));
+<span class="tk">println</span>(<span class="tk">char</span>(66));
+<span class="tk">println</span>(<span class="tk">char</span>(<span class="tk">int</span>(<span class="ts">'a'</span>) + 1));</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>true
+gap
+65
+B
+b</code></pre>
+<p>A char is not a number: <code>'a' + 1</code> is an error (write <code>char(int('a') + 1)</code>), and two chars cannot be added to each other (start with a string: <code>"" + a + b</code>). A char is also not a one-character string: <code>char c = "a";</code> is an error that suggests <code>'a'</code>.</p>
+<p><code>char(n)</code> stops the program with a runtime error if <code>n</code> is not the code of a character (below 0, above 1114111, or a code between 55296 and 57343, which Unicode keeps for other uses):</p>
+<pre><code><span class="tk">println</span>(<span class="tk">char</span>(-5));</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>error: invalid character code
+ --&gt; prog.gx:1:9
+  |
+1 | println(char(-5));
+  |         ^^^^^^^^ this is not the code of a character
+  |
+help: `char(n)` needs a Unicode code point: 0 to 1114111, but not 55296 to 57343</code></pre>
+<p>Character literals have their own errors: <code>''</code> is empty, <code>'ab'</code> has more than one character (for text, use <code>"ab"</code>), and an unknown escape such as <code>'\q'</code> lists the escapes there are.</p>
 <h2 id="no-automatic-conversion">No automatic conversion</h2>
 <p>A value never changes type on its own when you store it. An <code>int</code> does not turn into a <code>float</code>, and a <code>bool</code> is not a number.</p>
 <pre><code><span class="tk">float</span> y = 2;</code></pre>
@@ -167,20 +283,24 @@ help: write `2.0` to make it a float</code></pre>
 <p class="out-label">Output</p><pre class="output"><code>2.0</code></pre>
 <p>The same rule applies to function arguments and return values. See <a href="../functions/">Functions</a>.</p>
 <p>The only mixing the language allows is in arithmetic and comparison: an <code>int</code> and a <code>float</code> in the same expression give a <code>float</code> result. See <a href="../operators/">Operators</a>.</p>
+<p>Conversions are written like a call with the type's name. So far there are two: <code>int(c)</code> (the code of a char) and <code>char(n)</code> (the char with code <code>n</code>). Others, such as <code>int(2.5)</code> or <code>string(c)</code>, are a compile error for now.</p>
 <h2 id="default-values">Default values</h2>
 <p>A variable declared without a value gets the default of its type. See <a href="../variables/">Variables</a>.</p>
 <pre><code><span class="tk">int</span> i;
 <span class="tk">float</span> f;
 <span class="tk">string</span> s;
 <span class="tk">bool</span> b;
+<span class="tk">char</span> c;
 <span class="tk">println</span>(i);
 <span class="tk">println</span>(f);
 <span class="tk">println</span>(<span class="ts">"["</span> + s + <span class="ts">"]"</span>);
-<span class="tk">println</span>(b);</code></pre>
+<span class="tk">println</span>(b);
+<span class="tk">println</span>(<span class="tk">int</span>(c));</code></pre>
 <p class="out-label">Output</p><pre class="output"><code>0
 0.0
 []
-false</code></pre>
+false
+0</code></pre>
 <p>Next: <a href="../variables/">Variables</a></p>
 <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../tutorial/" rel="prev"><span class="muted">Previous</span> Tutorial</a><a class="next" href="../variables/" rel="next"><span class="muted">Next</span> Variables</a></nav>
 <footer>

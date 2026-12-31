@@ -25,8 +25,8 @@
   }
 
   // ------------------------------------------------ highlighting (same rules as the docs)
-  var KEYWORDS = "global void string int float bool if else true false print println while for return import".split(" ");
-  var TOKEN = new RegExp('(//[^\\n]*|/\\*[\\s\\S]*?\\*/)|("(?:\\\\.|[^"\\\\\\n])*")|\\b(' + KEYWORDS.join("|") + ')\\b', "g");
+  var KEYWORDS = "global const void string int float bool char if else true false print println while for break continue return import new class this null".split(" ");
+  var TOKEN = new RegExp('(//[^\\n]*|/\\*[\\s\\S]*?\\*/)|("(?:\\\\.|[^"\\\\\\n])*"|\'(?:\\\\.|[^\'\\\\\\n])+\')|\\b(' + KEYWORDS.join("|") + ')\\b', "g");
   function esc(s) {
     return s.replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; });
   }

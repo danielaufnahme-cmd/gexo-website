@@ -5,6 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How it works · Gexo</title>
 <meta name="description" content="What happens between your .gx file and the output on screen.">
+<meta name="theme-color" content="#0b2a55">
+<link rel="canonical" href="https://getgexo.dev/docs/how-it-works/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gexo">
+<meta property="og:url" content="https://getgexo.dev/docs/how-it-works/">
+<meta property="og:title" content="How it works · Gexo">
+<meta property="og:description" content="What happens between your .gx file and the output on screen.">
+<meta property="og:image" content="https://getgexo.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How it works · Gexo">
+<meta name="twitter:description" content="What happens between your .gx file and the output on screen.">
+<meta name="twitter:image" content="https://getgexo.dev/assets/og.png">
 <link rel="icon" type="image/png" href="../../assets/favicon.png">
 <script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="../../assets/style.css">
@@ -53,8 +67,14 @@
 <li><a href="../reference/operators/">Operators</a></li>
 <li><a href="../reference/control-flow/">Control flow</a></li>
 <li><a href="../reference/functions/">Functions</a></li>
+<li><a href="../reference/arrays/">Arrays</a></li>
+<li><a href="../reference/classes/">Classes</a></li>
 <li><a href="../reference/globals-and-scope/">Globals and scope</a></li>
 <li><a href="../reference/printing/">Printing</a></li>
+<li><a href="../reference/modules/">Modules</a></li>
+<li><a href="../reference/stdlib/">Standard library</a></li>
+<li><a href="../reference/python-imports/">Python imports</a></li>
+<li><a href="../reference/c-imports/">C libraries</a></li>
 <li><a href="../reference/comments/">Comments</a></li>
 <li><a href="../reference/errors/">Errors</a></li>
 </ul>
@@ -200,7 +220,20 @@ note: called from `main` at prog.gx:7:9</code></pre>
 </tbody>
 </table></div>
 <p>"Now": registers are untagged 8-byte words in the fast loop, calls save less, and the compiler folds constants and inlines small functions (<code>calls</code> has no calls left at all). So the interpreter is now 5 to 19 times faster than the first Rust GVM, 3 to 13 times faster than the same program written in Python, and a few hundred times faster than the very first GVM, which was written in Python.</p>
-<p>Values are numbers, booleans and strings, and Rust frees a string as soon as nothing uses it, so Gexo needs no garbage collector yet.</p>
+<p>Numbers and booleans live in the registers. Strings are reference counted: a string is freed as soon as nothing uses it. Arrays and objects live on a heap and are freed by a garbage collector (below).</p>
+<h3 id="arrays-and-the-garbage-collector">Arrays and the garbage collector</h3>
+<p>An array register holds a reference to an array; copying the register shares the array. All engines use the same kind of collector: a tracing <strong>mark and sweep</strong> collector, chosen over reference counting because objects make cycles (a node that points back at its list), which reference counting never frees. The collector does not move arrays.</p>
+<ul>
+<li><strong>When.</strong> Only at the start of an instruction that makes or grows an array (<code>ARR_NEW</code>, <code>ARR_LIT</code>, <code>ARR_PUSH</code>), and only once the arrays made since the last collection add up to more than the live arrays after it (at least 4 MB). So the memory in use stays within about twice what the program really keeps, and a loop that makes a throw-away array every round does not grow.</li>
+<li><strong>Roots</strong> (where the collector starts looking) differ per engine:</li>
+<li>The checked interpreter keeps arrays as handles (indexes into a table of arrays) inside tagged values; the roots are all registers of all running functions.</li>
+<li>The fast interpreter has untagged registers. The verifier knows which registers can ever hold an array in each function; those registers of every running function's window are the roots. A register that holds an int now but an array at another point is scanned too: a number that happens to be a valid handle only keeps an array alive a little longer (a <em>conservative</em> root), and anything else is ignored.</li>
+<li>Compiled code (the JIT and native executables) uses a <strong>shadow stack</strong>. A function whose registers can hold arrays reserves a small frame on the machine stack (a link to the caller's frame and one slot per array register) and links it in on entry and out on return. Every time the machine code writes an array register, it also stores the pointer into the register's slot. The globals' array slots are roots too. The collector walks the frames from the innermost one, so it sees every array that a running function may still use, without scanning the machine stack.</li>
+<li><strong>Marking</strong> follows arrays inside arrays, and the object and array fields of objects, with an explicit work list (no recursion), so deep nesting cannot overflow the stack. Sweeping frees every unmarked array and object; the strings in a <code>string[]</code> or in an object's <code>string</code> fields are released with it.</li>
+<li><strong>Objects</strong> are heap values like arrays: one 8-byte slot per field, plus a pointer to (or, in the interpreters, the index of) the object's class. <code>null</code> is one shared value that is never freed (slot 0 in the interpreters, a static object in compiled code). Reading or writing a field in machine code is inline: one compare of the object's class pointer with the expected class (which also catches <code>null</code>), then a load or store. Only <code>new</code> and printing call the runtime. A method is a function whose first parameter is the object.</li>
+<li><strong>Elements</strong> are 8-byte words (ints, floats, bools, references); a <code>string[]</code> holds string references. Reading or writing an element in machine code is inline: a check of the element type, an unsigned bounds check (so a negative index fails too) and a load or store. Only allocation, <code>push</code>, <code>pop</code> and printing call the runtime.</li>
+</ul>
+<p><code>GVM_GC_STATS=1 gvm prog.gxb</code> prints the number of collections and the most bytes of arrays and objects alive at once to stderr.</p>
 <h3 id="machine-code-jit">Machine code (JIT)</h3>
 <p>By default the GVM does not interpret a program at all. Once it has proven every register's type, it translates the bytecode into machine code with <a href="https://cranelift.dev">Cranelift</a> (the code generator of Wasmtime) and runs that:</p>
 <ul>
@@ -279,6 +312,24 @@ note: called from `main` at prog.gx:7:9</code></pre>
 <td></td>
 <td></td>
 </tr>
+<tr>
+<td><code>arrays</code>: a sieve to 5 million, 5 million <code>push</code>/<code>pop</code>, 2 million small arrays</td>
+<td>0.175 s</td>
+<td></td>
+<td>0.270 s</td>
+<td>0.922 s</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>objects</code>: 20 million method calls on vectors, 20 binary trees of 20000 keys, 6 million objects in cycles</td>
+<td>0.32 s</td>
+<td></td>
+<td>0.90 s</td>
+<td>3.2 s</td>
+<td></td>
+<td></td>
+</tr>
 </tbody>
 </table></div>
 <p>So machine code is 4 to 6 times faster than the interpreter on number-heavy code and 13 to 68 times faster than Python. On loops and float maths it is within about 15% of C. The rest of that gap is the overflow check after each int operation, which C does not do. <code>fib</code> is 4 times slower than C because C turns the recursion partly into a loop, but still faster than Java. Strings gain less: most of their time is spent copying bytes and allocating memory, which the runtime does the same way as the interpreter.</p>
@@ -288,7 +339,7 @@ note: called from `main` at prog.gx:7:9</code></pre>
 <p><code>gexo build file.gx</code> writes <code>file.gxb</code>. It is a JSON text file. For <code>println("Hello, Gexo!");</code> it contains:</p>
 <pre><code>{
  "format": "gxb",
- "version": 5,
+ "version": 7,
  "functions": {
   "&lt;main&gt;": {
    "params": [],

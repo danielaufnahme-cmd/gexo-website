@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classes · Gexo</title>
+<meta name="description" content="A class describes a kind of object: the values it holds (its fields), how a new one is set up (its constructor) and what it can do (its methods). Classes are written like Java&#x27;s.">
+<meta name="theme-color" content="#0b2a55">
+<link rel="canonical" href="https://getgexo.dev/docs/reference/classes/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gexo">
+<meta property="og:url" content="https://getgexo.dev/docs/reference/classes/">
+<meta property="og:title" content="Classes · Gexo">
+<meta property="og:description" content="A class describes a kind of object: the values it holds (its fields), how a new one is set up (its constructor) and what it can do (its methods). Classes are written like Java&#x27;s.">
+<meta property="og:image" content="https://getgexo.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Classes · Gexo">
+<meta name="twitter:description" content="A class describes a kind of object: the values it holds (its fields), how a new one is set up (its constructor) and what it can do (its methods). Classes are written like Java&#x27;s.">
+<meta name="twitter:image" content="https://getgexo.dev/assets/og.png">
+<link rel="icon" type="image/png" href="../../../assets/favicon.png">
+<script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a href="../../../" class="home"><img src="../../../assets/logo.png" alt="" width="26" height="26">Gexo</a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../../../docs/">Docs</a>
+      <a href="../../../docs/tutorial/">Tutorial</a>
+      <a href="../../../docs/reference/types-and-values/">Reference</a>
+      <a href="../../../playground/">Playground</a>
+      <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
+    </nav>
+    <form class="search" role="search" data-root="../../../" onsubmit="return false">
+      <input type="search" class="search-input" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-keyshortcuts="/">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-panel">
+        <p class="search-status" aria-live="polite"></p>
+        <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+      </div>
+    </form>
+    <button type="button" class="theme-toggle" hidden>Dark</button>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="pages" aria-label="Pages">
+<p class="nav-head">Guide</p>
+<ul>
+<li><a href="../../">Overview</a></li>
+<li><a href="../../getting-started/">Getting started</a></li>
+<li><a href="../../tutorial/">Tutorial</a></li>
+<li><a href="../../compared-to-other-languages/">Language comparison</a></li>
+<li><a href="../../cli/">Command line</a></li>
+<li><a href="../../running-and-debugging/">Running and debugging</a></li>
+<li><a href="../../how-it-works/">How it works</a></li>
+<li><a href="../../roadmap-and-limits/">Roadmap &amp; limits</a></li>
+</ul>
+<p class="nav-head">Reference</p>
+<ul>
+<li><a href="../types-and-values/">Types and values</a></li>
+<li><a href="../variables/">Variables</a></li>
+<li><a href="../operators/">Operators</a></li>
+<li><a href="../control-flow/">Control flow</a></li>
+<li><a href="../functions/">Functions</a></li>
+<li><a href="../arrays/">Arrays</a></li>
+<li><a href="./" aria-current="page">Classes</a></li>
+<li><a href="../globals-and-scope/">Globals and scope</a></li>
+<li><a href="../printing/">Printing</a></li>
+<li><a href="../modules/">Modules</a></li>
+<li><a href="../stdlib/">Standard library</a></li>
+<li><a href="../python-imports/">Python imports</a></li>
+<li><a href="../c-imports/">C libraries</a></li>
+<li><a href="../comments/">Comments</a></li>
+<li><a href="../errors/">Errors</a></li>
+</ul>
+</nav>
+<main id="content">
+<h1 id="classes">Classes</h1>
+<p>A class describes a kind of object: the values it holds (its <strong>fields</strong>), how a new one is set up (its <strong>constructor</strong>) and what it can do (its <strong>methods</strong>). Classes are written like Java's.</p>
+<pre><code><span class="tk">class</span> Point {
+    <span class="tk">int</span> x;
+    <span class="tk">int</span> y;
+
+    Point(<span class="tk">int</span> x, <span class="tk">int</span> y) {
+        <span class="tk">this</span>.x = x;
+        <span class="tk">this</span>.y = y;
+    }
+
+    <span class="tk">int</span> sum() {
+        <span class="tk">return</span> x + y;
+    }
+
+    <span class="tk">void</span> move(<span class="tk">int</span> dx) {
+        <span class="tk">this</span>.x += dx;
+    }
+}
+
+Point p = <span class="tk">new</span> Point(1, 2);
+<span class="tk">println</span>(p.sum());   <span class="tc">// 3</span>
+p.x = 5;
+p.move(2);
+<span class="tk">println</span>(p);         <span class="tc">// Point{x: 7, y: 2}</span></code></pre>
+<h2 id="declaring-a-class">Declaring a class</h2>
+<p><code>class Name { ... }</code> at the top level of a file (not inside a function or another class). Inside the braces, in any order:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Looks like</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a field</td>
+<td><code>int x;</code> or, with a starting value, <code>int y = 3;</code></td>
+</tr>
+<tr>
+<td>the constructor</td>
+<td><code>Point(int x, int y) { ... }</code>: the class's name, parameters, no return type</td>
+</tr>
+<tr>
+<td>a method</td>
+<td><code>int sum() { ... }</code>: like a function, with a return type (<code>void</code> for none)</td>
+</tr>
+</tbody>
+</table></div>
+<p>A class can be used before the place where it is declared, like a function. Two classes cannot have the same name, and a class cannot have two fields, two methods, or a field and a method with the same name. A class can have at most one constructor (no overloading).</p>
+<p>A class name is a type. It works everywhere other types do: variables, <code>global</code> variables, parameters, return types, array elements (<code>Point[]</code>) and fields of other classes, including fields of the class itself:</p>
+<pre><code><span class="tk">class</span> Node {
+    <span class="tk">int</span> value;
+    Node next;          <span class="tc">// a field of the class's own type: a linked list</span>
+}</code></pre>
+<h2 id="making-objects">Making objects</h2>
+<p><code>new Point(1, 2)</code> makes a new object and runs the constructor with the arguments. The arguments must match the constructor's parameters, like a function call.</p>
+<p>Before the constructor runs, every field has its starting value:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field type</th>
+<th>Starting value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>int</code>, <code>float</code>, <code>bool</code>, <code>char</code></td>
+<td><code>0</code>, <code>0.0</code>, <code>false</code>, <code>'\0'</code></td>
+</tr>
+<tr>
+<td><code>string</code></td>
+<td><code>""</code></td>
+</tr>
+<tr>
+<td>an array (<code>int[]</code>)</td>
+<td>a new empty array (one per object)</td>
+</tr>
+<tr>
+<td>a class (<code>Node</code>)</td>
+<td><code>null</code></td>
+</tr>
+<tr>
+<td>any field with <code>= value</code></td>
+<td>that value (worked out in order, so it may use the fields above it)</td>
+</tr>
+</tbody>
+</table></div>
+<p>A class without a constructor is made with <code>new Name()</code> and no arguments; set the fields afterwards. A constructor ends at its last line or at <code>return;</code>. It cannot return a value: <code>new</code> always gives the new object.</p>
+<h2 id="fields">Fields</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>p.x</code></td>
+<td>the field <code>x</code> of the object <code>p</code></td>
+</tr>
+<tr>
+<td><code>p.x = v;</code></td>
+<td>change it</td>
+</tr>
+<tr>
+<td><code>p.x += v;</code> (also <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>%=</code>)</td>
+<td>change it; <code>+=</code> also joins strings</td>
+</tr>
+<tr>
+<td><code>p.x++;</code>, <code>p.x--;</code></td>
+<td>add or subtract 1</td>
+</tr>
+<tr>
+<td><code>p.next.x</code>, <code>ps[0].x</code>, <code>make().x</code></td>
+<td>any expression that gives an object can be followed by <code>.field</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Fields cannot be <code>const</code> or <code>global</code>, and there are no <code>static</code> fields: every object has its own.</p>
+<h2 id="methods-and-this">Methods and <code>this</code></h2>
+<p>A method is called on an object: <code>p.sum()</code>, <code>p.move(2)</code>, <code>ps[0].sum()</code>, <code>new Point(1, 2).sum()</code>. Inside a method (and the constructor), <code>this</code> is that object.</p>
+<p>Inside a class, the fields and methods of <code>this</code> can be used by their bare names: <code>x</code> means <code>this.x</code>, and <code>move(1)</code> means <code>this.move(1)</code>. A local variable or parameter with the same name hides the field, which is why the constructor above writes <code>this.x = x;</code>. Top-level functions and <code>global</code> variables can be used as usual; a field or method of the class wins over a function or global of the same name.</p>
+<p>Methods can call other methods and themselves (recursion):</p>
+<pre><code><span class="tk">class</span> Tree {
+    Tree left;
+    Tree right;
+    <span class="tk">int</span> key;
+
+    Tree(<span class="tk">int</span> key) { <span class="tk">this</span>.key = key; }
+
+    <span class="tk">void</span> insert(<span class="tk">int</span> k) {
+        <span class="tk">if</span> (k &lt; key) {
+            <span class="tk">if</span> (left == <span class="tk">null</span>) { left = <span class="tk">new</span> Tree(k); } <span class="tk">else</span> { left.insert(k); }
+        } <span class="tk">else</span> {
+            <span class="tk">if</span> (right == <span class="tk">null</span>) { right = <span class="tk">new</span> Tree(k); } <span class="tk">else</span> { right.insert(k); }
+        }
+    }
+
+    <span class="tk">int</span> size() {
+        <span class="tk">int</span> n = 1;
+        <span class="tk">if</span> (left != <span class="tk">null</span>) { n += left.size(); }
+        <span class="tk">if</span> (right != <span class="tk">null</span>) { n += right.size(); }
+        <span class="tk">return</span> n;
+    }
+}</code></pre>
+<p><code>this</code> cannot be assigned. A method with a return type must return a value on every path, like a function.</p>
+<h2 id="objects-are-references">Objects are references</h2>
+<p>A variable of a class type refers to an object; it does not hold a copy. Assignment, parameters, results, globals, array elements and fields share the same object, as in Java:</p>
+<pre><code>Point a = <span class="tk">new</span> Point(1, 2);
+Point b = a;
+b.x = 9;
+<span class="tk">println</span>(a.x);   <span class="tc">// 9</span></code></pre>
+<p><code>==</code> and <code>!=</code> on two objects of the same class compare <em>which</em> object it is, not the fields: <code>a == b</code> is true above, but <code>new Point(0, 0) == new Point(0, 0)</code> is false. Comparing objects of two different classes is a compile error. Objects cannot be added, compared with <code>&lt;</code>, or used as a condition.</p>
+<h2 id="null"><code>null</code></h2>
+<p><code>null</code> means "no object". It can be stored in any class-typed variable, parameter, field, array element or result, and compared with <code>==</code> and <code>!=</code>:</p>
+<pre><code>Node head = <span class="tk">null</span>;
+<span class="tk">for</span> (<span class="tk">int</span> i = 1; i &lt;= 3; i++) {
+    Node n = <span class="tk">new</span> Node();
+    n.value = i;
+    n.next = head;
+    head = n;
+}
+Node n = head;
+<span class="tk">while</span> (n != <span class="tk">null</span>) {
+    <span class="tk">print</span>(n.value);   <span class="tc">// 321</span>
+    n = n.next;
+}</code></pre>
+<p><code>null</code> cannot be stored in an <code>int</code>, <code>string</code> or array variable. Reading or writing a field of <code>null</code>, or calling a method on it, stops the program with a runtime error, in every engine (the interpreters, the JIT and native executables):</p>
+<pre><code>error: null object
+ --&gt; prog.gx:4:27
+  |
+4 |     int second() { return next.value; }
+  |                           ^^^^ this object is null
+  |
+help: set it to an object first (`new ...`), or check `!= null` before using it
+note: called from `main` at prog.gx:7:9</code></pre>
+<p><code>new Point[3]</code> makes an array of three <code>null</code>s; fill it with objects before calling their methods.</p>
+<h2 id="printing">Printing</h2>
+<p><code>println(p)</code> prints the class name and every field in order:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Object</th>
+<th>Prints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>new Point(1, 2)</code></td>
+<td><code>Point{x: 1, y: 2}</code></td>
+</tr>
+<tr>
+<td>fields of every type</td>
+<td><code>Person{name: "Ann", height: 1.75, active: true, initial: 'a', tags: ["x"]}</code></td>
+</tr>
+<tr>
+<td>an object inside an object</td>
+<td><code>Box{inner: Point{x: 1, y: 2}, next: null}</code></td>
+</tr>
+<tr>
+<td><code>null</code></td>
+<td><code>null</code></td>
+</tr>
+<tr>
+<td>an array of objects</td>
+<td><code>[Point{x: 1, y: 2}, null]</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Strings are in double quotes and chars in single quotes, as in arrays. An object that is inside itself (a cycle, such as a node whose <code>next</code> is the node) prints as <code>Node{...}</code> the second time, and so does nesting deeper than 1000 levels. A class of a module prints with its own name: <code>Circle{r: 1.0}</code>, not <code>shapes.Circle{...}</code>.</p>
+<h2 id="classes-in-modules">Classes in modules</h2>
+<p>A module's classes are used with the module's name, like its functions:</p>
+<pre><code><span class="tc">// shapes.gx</span>
+<span class="tk">class</span> Circle {
+    <span class="tk">float</span> r;
+    Circle(<span class="tk">float</span> r) { <span class="tk">this</span>.r = r; }
+    <span class="tk">float</span> area() { <span class="tk">return</span> 3.0 * r * r; }
+}</code></pre>
+<pre><code><span class="tc">// main.gx</span>
+<span class="tk">import</span> shapes;
+shapes.Circle c = <span class="tk">new</span> shapes.Circle(2.0);
+<span class="tk">println</span>(c.area());   <span class="tc">// 12.0</span>
+shapes.Circle[] all = [c, <span class="tk">new</span> shapes.Circle(1.0)];</code></pre>
+<p>Inside <code>shapes.gx</code> the class is just <code>Circle</code>. A class of one module and a class of another (or of the main file) with the same name are different types.</p>
+<h2 id="memory">Memory</h2>
+<p>Objects live on the GVM's heap with the arrays and are freed by the same garbage collector when nothing refers to them any more. It is a tracing collector, so objects that refer to each other in a circle (a doubly linked list, a node pointing at itself) are freed too. See <a href="../../how-it-works/#arrays-and-the-garbage-collector">How it works</a>.</p>
+<h2 id="not-yet">Not yet</h2>
+<p>These are not part of Gexo yet; the compiler says so when it sees them:</p>
+<ul>
+<li>inheritance (<code>extends</code>) and interfaces (<code>implements</code>, <code>interface</code>)</li>
+<li><code>static</code> fields and methods (the compiler says to make an object with <code>new</code>)</li>
+<li>access modifiers (<code>public</code>, <code>private</code>, <code>protected</code>)</li>
+<li>generics (<code>Box&lt;T&gt;</code>)</li>
+<li>operator overloading and method overloading (one method per name, one constructor)</li>
+<li>nested classes, and classes declared inside functions</li>
+</ul>
+<p>Next: <a href="../globals-and-scope/">Globals and scope</a></p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../arrays/" rel="prev"><span class="muted">Previous</span> Arrays</a><a class="next" href="../globals-and-scope/" rel="next"><span class="muted">Next</span> Globals and scope</a></nav>
+<footer>
+<p>Gexo is released under the MIT License. <a href="https://github.com/danielaufnahme-cmd/Gexo">Source on GitHub</a>.</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

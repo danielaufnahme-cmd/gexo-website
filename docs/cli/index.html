@@ -5,6 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Command line · Gexo</title>
 <meta name="description" content="The gexo command is the one entry point for checking, building and running Gexo programs. (It runs gexo.py from the repository; python gexo.py works the same when you have not installed it.)">
+<meta name="theme-color" content="#0b2a55">
+<link rel="canonical" href="https://getgexo.dev/docs/cli/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gexo">
+<meta property="og:url" content="https://getgexo.dev/docs/cli/">
+<meta property="og:title" content="Command line · Gexo">
+<meta property="og:description" content="The gexo command is the one entry point for checking, building and running Gexo programs. (It runs gexo.py from the repository; python gexo.py works the same when you have not installed it.)">
+<meta property="og:image" content="https://getgexo.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Command line · Gexo">
+<meta name="twitter:description" content="The gexo command is the one entry point for checking, building and running Gexo programs. (It runs gexo.py from the repository; python gexo.py works the same when you have not installed it.)">
+<meta name="twitter:image" content="https://getgexo.dev/assets/og.png">
 <link rel="icon" type="image/png" href="../../assets/favicon.png">
 <script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="../../assets/style.css">
@@ -53,8 +67,14 @@
 <li><a href="../reference/operators/">Operators</a></li>
 <li><a href="../reference/control-flow/">Control flow</a></li>
 <li><a href="../reference/functions/">Functions</a></li>
+<li><a href="../reference/arrays/">Arrays</a></li>
+<li><a href="../reference/classes/">Classes</a></li>
 <li><a href="../reference/globals-and-scope/">Globals and scope</a></li>
 <li><a href="../reference/printing/">Printing</a></li>
+<li><a href="../reference/modules/">Modules</a></li>
+<li><a href="../reference/stdlib/">Standard library</a></li>
+<li><a href="../reference/python-imports/">Python imports</a></li>
+<li><a href="../reference/c-imports/">C libraries</a></li>
 <li><a href="../reference/comments/">Comments</a></li>
 <li><a href="../reference/errors/">Errors</a></li>
 </ul>
@@ -68,6 +88,7 @@ gexo run &lt;file.gxb&gt;
 gexo update [--beta | --alpha | --newest]
 gexo get &lt;version&gt;
 gexo get --list
+gexo pip install &lt;package&gt;
 gexo version
 gexo help</code></pre>
 <p>After <code>./install.sh</code> the <code>gexo</code> command works from any folder. Without installing, run <code>python gexo.py</code> from the folder where you cloned Gexo, or give the full path to <code>gexo.py</code>.</p>
@@ -166,7 +187,9 @@ global variables: {}</code></pre>
 <p class="out-label">Output</p><pre class="output"><code>Built add</code></pre>
 <div class="cmd"><pre><code>./add</code></pre></div>
 <p class="out-label">Output</p><pre class="output"><code>5</code></pre>
-<p>The executable runs on its own: it needs neither Python nor the GVM, only the system's C library. It prints what <code>gexo run</code> prints. A runtime error is shown as one line with its place, because the executable has no source text: <code>Runtime error: division by zero at add.gx:3:13</code>, and the exit code is 1. The GVM compiles the program to machine code and links it with the system's C linker (<code>cc</code>, <code>clang</code> or <code>gcc</code>; on Windows the Visual Studio linker <code>link.exe</code>), the same one Rust uses. <code>GEXO_LINKER=/path/to/linker</code> picks another one. Without a linker it says what to install; see <a href="../getting-started/#build-it">Getting started</a>. An existing file with the executable's name is overwritten.</p>
+<p>The executable runs on its own: it needs neither Python nor the GVM, only the system's C library. (A program with <code>import py.x;</code> loads the Python that built it while it runs, see <a href="../reference/python-imports/">Python imports</a>; one with <code>import c.NAME;</code> loads that C library, see <a href="../reference/c-imports/">C libraries</a>.) It prints what <code>gexo run</code> prints. A runtime error is shown as one line with its place, because the executable has no source text: <code>Runtime error: division by zero at add.gx:3:13</code>, and the exit code is 1. The GVM compiles the program to machine code and links it with the system's C linker (<code>cc</code>, <code>clang</code> or <code>gcc</code>; on Windows the Visual Studio linker <code>link.exe</code>), the same one Rust uses. <code>GEXO_LINKER=/path/to/linker</code> picks another one. Without a linker it says what to install; see <a href="../getting-started/#build-it">Getting started</a>. An existing file with the executable's name is overwritten.</p>
+<h2 id="pip">pip</h2>
+<p><code>gexo pip install &lt;package&gt;</code> installs a Python package for <code>import py.&lt;module&gt;;</code> (<a href="../reference/python-imports/">Python imports</a>). It runs <code>python -m pip install &lt;package&gt;</code> with the Python that runs <code>gexo</code>, which is the Python Gexo programs use, so the package is where the compiler looks. Any pip command works the same way: <code>gexo pip list</code>, <code>gexo pip uninstall numpy</code>, <code>gexo pip install --upgrade numpy</code>. The exit code is pip's.</p>
 <h2 id="help-version-and-update">Help, version and update</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -211,11 +234,11 @@ global variables: {}</code></pre>
 </tbody>
 </table></div>
 <pre><code>$ gexo version
-Gexo 0.0.1 (alpha)
+Gexo 0.0.15 (alpha)
 tag:     none (development code, not a published version)
 commit:  d2e75b4
 folder:  /home/you/Gexo</code></pre>
-<p>On a published version the tag line shows the tag, for example <code>tag:     v0.0.1</code>.</p>
+<p>On a published version the tag line shows the tag, for example <code>tag:     v0.0.15</code>.</p>
 <h3 id="versions">Versions</h3>
 <p>A version has three numbers, <code>X.Y.Z</code>, and each is between 0 and 99. The numbers say how finished Gexo is:</p>
 <div class="table-wrap"><table>
@@ -303,7 +326,7 @@ folder:  /home/you/Gexo</code></pre>
 <td>the file is not Gexo bytecode</td>
 </tr>
 <tr>
-<td><code>Runtime error: 'x' has bytecode version N, but this GVM runs version 5; build it again</code></td>
+<td><code>Runtime error: 'x' has bytecode version N, but this GVM runs version 7; build it again</code></td>
 <td>the file was built by a different version</td>
 </tr>
 <tr>

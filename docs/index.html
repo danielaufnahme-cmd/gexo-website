@@ -4,7 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gexo documentation · Gexo</title>
-<meta name="description" content="Official documentation for the Gexo programming language, version 0.0.1 (alpha).">
+<meta name="description" content="Official documentation for the Gexo programming language, version 0.0.15 (alpha).">
+<meta name="theme-color" content="#0b2a55">
+<link rel="canonical" href="https://getgexo.dev/docs/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gexo">
+<meta property="og:url" content="https://getgexo.dev/docs/">
+<meta property="og:title" content="Gexo documentation · Gexo">
+<meta property="og:description" content="Official documentation for the Gexo programming language, version 0.0.15 (alpha).">
+<meta property="og:image" content="https://getgexo.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Gexo documentation · Gexo">
+<meta name="twitter:description" content="Official documentation for the Gexo programming language, version 0.0.15 (alpha).">
+<meta name="twitter:image" content="https://getgexo.dev/assets/og.png">
 <link rel="icon" type="image/png" href="../assets/favicon.png">
 <script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="../assets/style.css">
@@ -53,15 +67,21 @@
 <li><a href="reference/operators/">Operators</a></li>
 <li><a href="reference/control-flow/">Control flow</a></li>
 <li><a href="reference/functions/">Functions</a></li>
+<li><a href="reference/arrays/">Arrays</a></li>
+<li><a href="reference/classes/">Classes</a></li>
 <li><a href="reference/globals-and-scope/">Globals and scope</a></li>
 <li><a href="reference/printing/">Printing</a></li>
+<li><a href="reference/modules/">Modules</a></li>
+<li><a href="reference/stdlib/">Standard library</a></li>
+<li><a href="reference/python-imports/">Python imports</a></li>
+<li><a href="reference/c-imports/">C libraries</a></li>
 <li><a href="reference/comments/">Comments</a></li>
 <li><a href="reference/errors/">Errors</a></li>
 </ul>
 </nav>
 <main id="content">
 <h1 id="gexo-documentation">Gexo documentation</h1>
-<p>Official documentation for the Gexo programming language, version <code>0.0.1</code> (alpha).</p>
+<p>Official documentation for the Gexo programming language, version <code>0.0.15</code> (alpha).</p>
 <p>Gexo is a statically typed hobby language with a simple, readable syntax. Programs are compiled to bytecode and run on the Gexo Virtual Machine (GVM). The compiler is written in Python and the GVM in Rust. The GVM runs programs as machine code (a JIT), so number-heavy programs are about as fast as Java and C.</p>
 <p>Try Gexo in your browser: https://getgexo.dev/playground/ (in progress).</p>
 <pre><code><span class="tk">int</span> square(<span class="tk">int</span> n) {
@@ -109,7 +129,7 @@
 <tbody>
 <tr>
 <td><a href="reference/types-and-values/">Types and values</a></td>
-<td><code>int</code>, <code>float</code>, <code>string</code>, <code>bool</code>, literals, defaults</td>
+<td><code>int</code>, <code>float</code>, <code>string</code>, <code>bool</code>, <code>char</code>, literals, defaults</td>
 </tr>
 <tr>
 <td><a href="reference/variables/">Variables</a></td>
@@ -121,11 +141,19 @@
 </tr>
 <tr>
 <td><a href="reference/control-flow/">Control flow</a></td>
-<td><code>if</code>, <code>else</code>, <code>while</code>, <code>for</code></td>
+<td><code>if</code>, <code>else</code>, <code>while</code>, <code>for</code>, <code>break</code>, <code>continue</code></td>
 </tr>
 <tr>
 <td><a href="reference/functions/">Functions</a></td>
 <td>parameters, return types, recursion, <code>void</code></td>
+</tr>
+<tr>
+<td><a href="reference/arrays/">Arrays</a></td>
+<td><code>int[]</code>, <code>[1, 2]</code>, <code>new int[n]</code>, <code>xs[i]</code>, <code>len</code>, <code>push</code>, <code>pop</code>, for-each</td>
+</tr>
+<tr>
+<td><a href="reference/classes/">Classes</a></td>
+<td><code>class</code>, fields, constructor, methods, <code>this</code>, <code>new</code>, <code>null</code>, printing objects</td>
 </tr>
 <tr>
 <td><a href="reference/globals-and-scope/">Globals and scope</a></td>
@@ -134,6 +162,22 @@
 <tr>
 <td><a href="reference/printing/">Printing</a></td>
 <td><code>print</code> and <code>println</code></td>
+</tr>
+<tr>
+<td><a href="reference/modules/">Modules</a></td>
+<td><code>import utils;</code>, <code>utils.add(1, 2)</code>, your own files</td>
+</tr>
+<tr>
+<td><a href="reference/stdlib/">Standard library</a></td>
+<td><code>math</code>, <code>strings</code>, <code>files</code>, <code>io</code></td>
+</tr>
+<tr>
+<td><a href="reference/python-imports/">Python imports</a></td>
+<td><code>import py.math;</code>, <code>import py.numpy as np;</code>, the <code>py</code> type, <code>gexo pip install</code></td>
+</tr>
+<tr>
+<td><a href="reference/c-imports/">C libraries</a></td>
+<td><code>import c.sqlite3;</code>, <code>import c.m;</code>, <code>extern "lib" ...</code>, <code>c.ptr</code></td>
 </tr>
 <tr>
 <td><a href="reference/comments/">Comments</a></td>

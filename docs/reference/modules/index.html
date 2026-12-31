@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modules · Gexo</title>
+<meta name="description" content="A program can be split over several files, and use the
+standard library. Both work with import.">
+<meta name="theme-color" content="#0b2a55">
+<link rel="canonical" href="https://getgexo.dev/docs/reference/modules/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gexo">
+<meta property="og:url" content="https://getgexo.dev/docs/reference/modules/">
+<meta property="og:title" content="Modules · Gexo">
+<meta property="og:description" content="A program can be split over several files, and use the
+standard library. Both work with import.">
+<meta property="og:image" content="https://getgexo.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Modules · Gexo">
+<meta name="twitter:description" content="A program can be split over several files, and use the
+standard library. Both work with import.">
+<meta name="twitter:image" content="https://getgexo.dev/assets/og.png">
+<link rel="icon" type="image/png" href="../../../assets/favicon.png">
+<script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a href="../../../" class="home"><img src="../../../assets/logo.png" alt="" width="26" height="26">Gexo</a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../../../docs/">Docs</a>
+      <a href="../../../docs/tutorial/">Tutorial</a>
+      <a href="../../../docs/reference/types-and-values/">Reference</a>
+      <a href="../../../playground/">Playground</a>
+      <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
+    </nav>
+    <form class="search" role="search" data-root="../../../" onsubmit="return false">
+      <input type="search" class="search-input" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-keyshortcuts="/">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-panel">
+        <p class="search-status" aria-live="polite"></p>
+        <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+      </div>
+    </form>
+    <button type="button" class="theme-toggle" hidden>Dark</button>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="pages" aria-label="Pages">
+<p class="nav-head">Guide</p>
+<ul>
+<li><a href="../../">Overview</a></li>
+<li><a href="../../getting-started/">Getting started</a></li>
+<li><a href="../../tutorial/">Tutorial</a></li>
+<li><a href="../../compared-to-other-languages/">Language comparison</a></li>
+<li><a href="../../cli/">Command line</a></li>
+<li><a href="../../running-and-debugging/">Running and debugging</a></li>
+<li><a href="../../how-it-works/">How it works</a></li>
+<li><a href="../../roadmap-and-limits/">Roadmap &amp; limits</a></li>
+</ul>
+<p class="nav-head">Reference</p>
+<ul>
+<li><a href="../types-and-values/">Types and values</a></li>
+<li><a href="../variables/">Variables</a></li>
+<li><a href="../operators/">Operators</a></li>
+<li><a href="../control-flow/">Control flow</a></li>
+<li><a href="../functions/">Functions</a></li>
+<li><a href="../arrays/">Arrays</a></li>
+<li><a href="../classes/">Classes</a></li>
+<li><a href="../globals-and-scope/">Globals and scope</a></li>
+<li><a href="../printing/">Printing</a></li>
+<li><a href="./" aria-current="page">Modules</a></li>
+<li><a href="../stdlib/">Standard library</a></li>
+<li><a href="../python-imports/">Python imports</a></li>
+<li><a href="../c-imports/">C libraries</a></li>
+<li><a href="../comments/">Comments</a></li>
+<li><a href="../errors/">Errors</a></li>
+</ul>
+</nav>
+<main id="content">
+<h1 id="modules">Modules</h1>
+<p>A program can be split over several files, and use the
+<a href="../stdlib/">standard library</a>. Both work with <code>import</code>.</p>
+<pre><code><span class="tk">import</span> math;          <span class="tc">// the standard module math</span>
+<span class="tk">import</span> utils;         <span class="tc">// utils.gx, next to this file</span>
+<span class="tk">import</span> lib.shapes;    <span class="tc">// lib/shapes.gx, below this file's folder</span>
+
+<span class="tk">println</span>(utils.add(1, 2));
+<span class="tk">println</span>(math.PI);
+<span class="tk">println</span>(shapes.area(3));</code></pre>
+<h2 id="importing">Importing</h2>
+<ul>
+<li><code>import name;</code> loads the standard module <code>name</code> if there is one, else the
+  file <code>name.gx</code> in the same folder as the file that imports it.</li>
+<li><code>import a.b.c;</code> loads <code>a/b/c.gx</code>, relative to the importing file's folder.
+  The standard library has no nested modules yet.</li>
+<li>Imports come first in a file, before any other code. <code>import</code> inside a
+  function or block is an error.</li>
+<li>A module may import other modules. Each module is loaded once, however many
+  files import it. An import cycle (<code>a</code> imports <code>b</code>, <code>b</code> imports <code>a</code>) is an
+  error that shows the chain: <code>import cycle: `a` -&gt; `b` -&gt; `a`</code>.</li>
+<li><code>import gexo.zen;</code> still prints the Zen of Gexo. Names that start with
+  <code>gexo.</code> are kept for official modules.</li>
+<li><code>import c.name;</code> loads a C library, such as <code>import c.sqlite3;</code> or
+  <code>import c.m;</code>: see <a href="../c-imports/">C libraries</a>.</li>
+<li><code>import py.name;</code> imports a Python module, see
+  <a href="../python-imports/">Python imports</a>.</li>
+</ul>
+<h2 id="using-a-module">Using a module</h2>
+<p>Everything at the top level of a module can be used, with the module's
+name in front: the last part of the import path.</p>
+<pre><code><span class="tk">import</span> lib.shapes;
+<span class="tk">println</span>(shapes.area(2));   <span class="tc">// a function</span>
+<span class="tk">println</span>(shapes.NAME);      <span class="tc">// a global variable</span></code></pre>
+<ul>
+<li>A module's global variables can be read from outside, but only changed
+  by the module's own functions. <code>shapes.NAME = "x";</code> is an error.</li>
+<li>Inside a module, its own functions and globals are used without the
+  prefix, as usual.</li>
+<li>Two modules may have functions and globals with the same names; they never
+  clash, because outside their file they are always written with the module
+  name.</li>
+<li>Two imports with the same last name (<code>import a.utils;</code> and
+  <code>import b.utils;</code>) are an error: rename one of the files.</li>
+<li>There is no <code>private</code> yet: everything at a module's top level is visible.</li>
+</ul>
+<h2 id="when-module-code-runs">When module code runs</h2>
+<p>Top-level code in a module (variable declarations, <code>println</code>, ...) runs
+once, at the first <code>import</code> of that module, before the code of the file that
+imports it. Modules run in the order they are imported; a module's own
+imports run before it.</p>
+<pre><code><span class="tc">// main.gx</span>
+<span class="tk">import</span> a;
+<span class="tk">println</span>(<span class="ts">"main"</span>);
+
+<span class="tc">// a.gx</span>
+<span class="tk">println</span>(<span class="ts">"a"</span>);</code></pre>
+<p>prints <code>a</code>, then <code>main</code>.</p>
+<h2 id="standard-modules-and-your-own-files">Standard modules and your own files</h2>
+<p>The standard modules (<code>math</code>, <code>strings</code>, <code>files</code>, <code>io</code>) always win. A file of
+yours with the same name (<code>math.gx</code> next to a file that has <code>import math;</code>)
+is an error, so it is never unclear which one runs:</p>
+<pre><code>error: `math` is a standard module, and there is also a file `math.gx`
+ --&gt; main.gx:1:8
+  |
+1 | import math;
+  |        ^^^^ two modules with this name</code></pre>
+<p>Rename your file (<code>mymath.gx</code>) to use it.</p>
+<h2 id="errors">Errors</h2>
+<p>Compile errors in an imported file name that file:</p>
+<pre><code>error: mismatched types: `lib.shapes.area` returns an int, but this is a string
+ --&gt; lib/shapes.gx:2:12
+  |
+2 |     return "big";
+  |            ^^^^^ this is a string</code></pre>
+<p>Runtime errors do too, and so does each call in the list of calls that led
+there:</p>
+<pre><code>error: division by zero
+ --&gt; calc.gx:2:16
+  |
+2 |     return a / b;
+  |                ^ this is 0
+  |
+note: called from `calc.deep` at calc.gx:6:12
+note: called from `main` at main.gx:3:9</code></pre>
+<h2 id="building">Building</h2>
+<p><code>gexo build file.gx</code> and <code>gexo build --native file.gx</code> put the program and
+all the modules it uses into one <code>.gxb</code> file or one executable. The module
+files are not needed to run it. Functions of a module that the program never
+calls are left out.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../printing/" rel="prev"><span class="muted">Previous</span> Printing</a><a class="next" href="../stdlib/" rel="next"><span class="muted">Next</span> Standard library</a></nav>
+<footer>
+<p>Gexo is released under the MIT License. <a href="https://github.com/danielaufnahme-cmd/Gexo">Source on GitHub</a>.</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

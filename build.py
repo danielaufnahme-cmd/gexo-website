@@ -35,6 +35,7 @@ REPO = SITE.parent
 PLAYGROUND = REPO / "playground"
 PLAYGROUND_WASM = PLAYGROUND / "target" / "wasm32-unknown-unknown" / "release" / "gexo_playground.wasm"
 REPO_URL = "https://github.com/danielaufnahme-cmd/Gexo"
+SITE_URL = "https://getgexo.dev"
 BLOB_URL = REPO_URL + "/blob/main/"
 
 # (Markdown file relative to docs/, sidebar label). Order = sidebar and prev/next order.
@@ -54,8 +55,14 @@ REFERENCE = [
     ("reference/operators.md", "Operators"),
     ("reference/control-flow.md", "Control flow"),
     ("reference/functions.md", "Functions"),
+    ("reference/arrays.md", "Arrays"),
+    ("reference/classes.md", "Classes"),
     ("reference/globals-and-scope.md", "Globals and scope"),
     ("reference/printing.md", "Printing"),
+    ("reference/modules.md", "Modules"),
+    ("reference/stdlib.md", "Standard library"),
+    ("reference/python-imports.md", "Python imports"),
+    ("reference/c-imports.md", "C libraries"),
     ("reference/comments.md", "Comments"),
     ("reference/errors.md", "Errors"),
 ]
@@ -106,8 +113,9 @@ CODE_BLOCK = re.compile(r'<pre><code(?: class="language-(\w+)")?>(.*?)</code></p
 
 GEXO_LANGS = {"java", "gnx", "gexo"}
 SHELL_LANGS = {"sh", "bash", "shell", "console", "powershell", "ps1", "pwsh", "bat", "cmd"}
-KEYWORDS = ("global void string int float bool if else true false print println while for return").split()
-TOKEN = re.compile(r'(?P<c>//[^\n]*|/\*.*?\*/)|(?P<s>"(?:\\.|[^"\\\n])*")|(?P<k>\b(?:' + "|".join(KEYWORDS) + r')\b)', re.S)
+KEYWORDS = ("global const void string int float bool char if else true false print println "
+            "while for break continue return new import class this null").split()
+TOKEN = re.compile(r'(?P<c>//[^\n]*|/\*.*?\*/)|(?P<s>"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])+\')|(?P<k>\b(?:' + "|".join(KEYWORDS) + r')\b)', re.S)
 
 
 def highlight(code):
@@ -341,6 +349,7 @@ def build_page(md_rel, index, md_to_page):
     desc_m = re.search(r"</h1>\s*<p>(.*?)</p>", body, re.S)
     desc = strip_tags(desc_m.group(1)).strip() if desc_m else title
     doc = fill(read_src("page.html"), title=html.escape(title), description=html.escape(desc, quote=True),
+               canonical=SITE_URL + "/" + url_of(page),
                root=root_of(page), header=header_html(page), sidebar=sidebar_html(page),
                content=body, pager=pager_html(page, md_rel), repo=REPO_URL)
     write(page, doc)
@@ -399,6 +408,7 @@ PRESETS = [
     ("recursion.gx", "Recursion (fib)"),
     ("strings.gx", "Strings"),
     ("globals.gx", "Globals"),
+    ("classes.gx", "Classes and objects"),
     ("zen.gx", "Zen of Gexo"),
     ("error.gx", "A compile error"),
 ]
@@ -422,6 +432,8 @@ def build_playground():
 
     # The compiler: the same Python files as the repository, in one JSON file.
     names = ["gexo.py"] + sorted("compiler/" + p.name for p in (REPO / "compiler").glob("*.py"))
+    # The standard library modules (`import math;`).
+    names += sorted(p.relative_to(REPO).as_posix() for p in (REPO / "std").rglob("*.gx"))
     files = {n: (REPO / n).read_text(encoding="utf-8") for n in names}
     files["playground_compiler.py"] = (PLAYGROUND / "playground_compiler.py").read_text(encoding="utf-8")
     write("playground/compiler.json", json.dumps(files, ensure_ascii=False, separators=(",", ":")))

@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C libraries · Gexo</title>
+<meta name="description" content="A Gexo program can call functions from C libraries such as libm, libc and
+SQLite. You write no glue code: import c.NAME; finds the library and reads
+its header, so every function in it can be called right away.">
+<meta name="theme-color" content="#0b2a55">
+<link rel="canonical" href="https://getgexo.dev/docs/reference/c-imports/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gexo">
+<meta property="og:url" content="https://getgexo.dev/docs/reference/c-imports/">
+<meta property="og:title" content="C libraries · Gexo">
+<meta property="og:description" content="A Gexo program can call functions from C libraries such as libm, libc and
+SQLite. You write no glue code: import c.NAME; finds the library and reads
+its header, so every function in it can be called right away.">
+<meta property="og:image" content="https://getgexo.dev/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="C libraries · Gexo">
+<meta name="twitter:description" content="A Gexo program can call functions from C libraries such as libm, libc and
+SQLite. You write no glue code: import c.NAME; finds the library and reads
+its header, so every function in it can be called right away.">
+<meta name="twitter:image" content="https://getgexo.dev/assets/og.png">
+<link rel="icon" type="image/png" href="../../../assets/favicon.png">
+<script>try{var t=localStorage.getItem("gexo-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../../../assets/style.css">
+<script src="../../../assets/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a href="../../../" class="home"><img src="../../../assets/logo.png" alt="" width="26" height="26">Gexo</a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="../../../docs/">Docs</a>
+      <a href="../../../docs/tutorial/">Tutorial</a>
+      <a href="../../../docs/reference/types-and-values/">Reference</a>
+      <a href="../../../playground/">Playground</a>
+      <a href="https://github.com/danielaufnahme-cmd/Gexo">GitHub</a>
+    </nav>
+    <form class="search" role="search" data-root="../../../" onsubmit="return false">
+      <input type="search" class="search-input" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-keyshortcuts="/">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="search-panel">
+        <p class="search-status" aria-live="polite"></p>
+        <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+      </div>
+    </form>
+    <button type="button" class="theme-toggle" hidden>Dark</button>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="pages" aria-label="Pages">
+<p class="nav-head">Guide</p>
+<ul>
+<li><a href="../../">Overview</a></li>
+<li><a href="../../getting-started/">Getting started</a></li>
+<li><a href="../../tutorial/">Tutorial</a></li>
+<li><a href="../../compared-to-other-languages/">Language comparison</a></li>
+<li><a href="../../cli/">Command line</a></li>
+<li><a href="../../running-and-debugging/">Running and debugging</a></li>
+<li><a href="../../how-it-works/">How it works</a></li>
+<li><a href="../../roadmap-and-limits/">Roadmap &amp; limits</a></li>
+</ul>
+<p class="nav-head">Reference</p>
+<ul>
+<li><a href="../types-and-values/">Types and values</a></li>
+<li><a href="../variables/">Variables</a></li>
+<li><a href="../operators/">Operators</a></li>
+<li><a href="../control-flow/">Control flow</a></li>
+<li><a href="../functions/">Functions</a></li>
+<li><a href="../arrays/">Arrays</a></li>
+<li><a href="../classes/">Classes</a></li>
+<li><a href="../globals-and-scope/">Globals and scope</a></li>
+<li><a href="../printing/">Printing</a></li>
+<li><a href="../modules/">Modules</a></li>
+<li><a href="../stdlib/">Standard library</a></li>
+<li><a href="../python-imports/">Python imports</a></li>
+<li><a href="./" aria-current="page">C libraries</a></li>
+<li><a href="../comments/">Comments</a></li>
+<li><a href="../errors/">Errors</a></li>
+</ul>
+</nav>
+<main id="content">
+<h1 id="c-libraries">C libraries</h1>
+<p>A Gexo program can call functions from C libraries such as libm, libc and
+SQLite. You write no glue code: <code>import c.NAME;</code> finds the library and reads
+its header, so every function in it can be called right away.</p>
+<pre><code><span class="tk">import</span> c.m;
+<span class="tk">import</span> c.libc;
+
+<span class="tk">println</span>(m.cos(0.5));
+<span class="tk">println</span>(m.pow(2.0, 10.0));
+<span class="tk">println</span>(libc.strlen(<span class="ts">"héllo"</span>));
+<span class="tk">println</span>(libc.getenv(<span class="ts">"HOME"</span>));</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>0.8775825618903728
+1024.0
+6
+/home/ada</code></pre>
+<p>C functions work the same way in every engine: the checked and fast
+interpreters, the JIT and native executables (<code>gexo build --native</code>). They
+do not work in the <a href="https://getgexo.dev/playground/">playground</a>: there, an
+import of a C library is the compile error
+<code>C libraries are not available in the playground</code>.</p>
+<h2 id="importing-a-library">Importing a library</h2>
+<pre><code><span class="tk">import</span> c.sqlite3;     <span class="tc">// libsqlite3 and sqlite3.h</span>
+<span class="tk">import</span> c.m;           <span class="tc">// libm and math.h</span>
+<span class="tk">import</span> c.libc;        <span class="tc">// libc: stdlib.h, string.h, stdio.h, ctype.h, time.h</span>
+<span class="tk">import</span> c.zlib;        <span class="tc">// libz and zlib.h</span>
+<span class="tk">import</span> c.png;         <span class="tc">// any other library: libpng and png.h</span></code></pre>
+<ul>
+<li>After <code>import c.NAME;</code> the library is the module <code>NAME</code>. Its functions keep
+  their full C names: <code>sqlite3.sqlite3_open(...)</code>, <code>m.cos(...)</code>.</li>
+<li>Number constants from the header's <code>#define</code>s come too: <code>m.M_PI</code>,
+  <code>sqlite3.SQLITE_ROW</code>, <code>libc.EOF</code>. Only the ones the program uses are
+  compiled in.</li>
+<li>Gexo finds the library file itself (<code>libsqlite3.so</code>, <code>libsqlite3.dylib</code> or
+  <code>sqlite3.dll</code>) and reads the header with the C compiler's preprocessor
+  (<code>cc -E</code>, which comes with <code>gcc</code> or <code>clang</code>). Reading a header takes a few
+  hundredths of a second.</li>
+<li>Without a C compiler, Gexo uses its own bindings for <code>m</code>, <code>libc</code> and
+  <code>sqlite3</code> (<code>std/c/*.gx</code>): the common functions and constants. For other
+  libraries, install a C compiler or write the declarations yourself (below).</li>
+<li>Every <code>import c.NAME;</code> also gives the module <code>c</code> with the pointer helpers
+  (below). <code>import c;</code> gives only those.</li>
+<li>A module that calls C functions imports the library itself; <code>c</code> modules are
+  not passed on through other modules.</li>
+</ul>
+<h2 id="declaring-functions-yourself">Declaring functions yourself</h2>
+<p><code>extern</code> declares C functions with their C declaration, one at a time or in a
+block. The library is named as for <code>import c.NAME;</code> (<code>"m"</code>, <code>"c"</code>,
+<code>"sqlite3"</code>):</p>
+<pre><code>extern <span class="ts">"m"</span> double cbrt(double x);
+
+extern <span class="ts">"c"</span> {
+    unsigned long strlen(<span class="tk">const</span> <span class="tk">char</span> *s);
+    <span class="tk">int</span> strcmp(<span class="tk">const</span> <span class="tk">char</span> *a, <span class="tk">const</span> <span class="tk">char</span> *b);
+    <span class="tk">char</span> *getenv(<span class="tk">const</span> <span class="tk">char</span> *name);
+}
+
+<span class="tk">println</span>(cbrt(27.0));
+<span class="tk">println</span>(strcmp(<span class="ts">"a"</span>, <span class="ts">"b"</span>) &lt; 0);</code></pre>
+<p>The function is then called by its C name, like a Gexo function. This works
+for any library, also without a C compiler. The declaration is checked: the
+library must be installed and must have the function.</p>
+<h2 id="types">Types</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>C type</th>
+<th>Gexo type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>char</code>, <code>short</code>, <code>int</code>, <code>long</code>, <code>long long</code>, <code>size_t</code>, <code>int32_t</code>, ... (signed or unsigned)</td>
+<td><code>int</code></td>
+<td>An argument that does not fit the C type is a runtime error. A result that does not fit an <code>int</code> (an <code>unsigned long long</code> above 9223372036854775807) is a runtime error too.</td>
+</tr>
+<tr>
+<td><code>float</code>, <code>double</code></td>
+<td><code>float</code></td>
+<td>A <code>float</code> argument is rounded to 32 bits.</td>
+</tr>
+<tr>
+<td><code>bool</code>, <code>_Bool</code></td>
+<td><code>bool</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>const char *</code> (parameter)</td>
+<td><code>string</code></td>
+<td>C gets a NUL-terminated copy that lives until the call returns. A string with a <code>'\0'</code> in it is a runtime error.</td>
+</tr>
+<tr>
+<td><code>char *</code> (result)</td>
+<td><code>string</code></td>
+<td>The text is copied into a Gexo string. A <code>NULL</code> result is the empty string <code>""</code>. Bytes that are not UTF-8 become <code>�</code>. Gexo does not free the C text: if the library says the caller must free it, take it as a <code>c.ptr</code> with your own <code>extern</code> declaration, read it with <code>c.string_at</code> and free it with the library's function.</td>
+</tr>
+<tr>
+<td><code>char *</code> (parameter, no <code>const</code>)</td>
+<td><code>c.ptr</code></td>
+<td>C may write into it, so it is not a string.</td>
+</tr>
+<tr>
+<td>any other pointer: <code>void *</code>, <code>sqlite3 *</code>, <code>sqlite3 **</code>, <code>FILE *</code>, function pointers</td>
+<td><code>c.ptr</code></td>
+<td>An address. <code>null</code> is the C <code>NULL</code>.</td>
+</tr>
+<tr>
+<td><code>enum</code></td>
+<td><code>int</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>void</code> (result)</td>
+<td><code>void</code></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>A <code>c.ptr</code> can be stored in variables, fields and arrays, passed, returned,
+and compared with <code>==</code> and <code>!=</code> (also with <code>null</code>). It cannot be printed or
+used in maths.</p>
+<p>These are not supported, and calling such a function is a compile error that
+says why (the rest of the library still works):</p>
+<ul>
+<li>structs and unions by value (<code>div_t div(int, int)</code>); pointers to them are
+  fine</li>
+<li><code>long double</code> and complex numbers</li>
+<li>variadic functions (<code>printf(const char *, ...)</code>): declare a fixed version
+  with <code>extern</code> if the library has one (<code>vprintf</code> needs a <code>va_list</code>, which is
+  not supported either), or write a small C wrapper</li>
+<li>more than 8 parameters</li>
+<li>callbacks written in Gexo: a function pointer parameter takes only a C
+  function's address (a <code>c.ptr</code>) or <code>null</code></li>
+</ul>
+<h2 id="pointer-helpers">Pointer helpers</h2>
+<p>C functions often return a value through a pointer (an out-parameter), like
+<code>int sqlite3_open(const char *filename, sqlite3 **db)</code>. A box is one pointer
+in C memory for that:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>c.box()</code></td>
+<td>a new box (a <code>c.ptr</code>), holding <code>NULL</code></td>
+</tr>
+<tr>
+<td><code>c.unbox(box)</code></td>
+<td>the pointer in the box (runtime error if <code>box</code> is <code>null</code>)</td>
+</tr>
+<tr>
+<td><code>c.free(p)</code></td>
+<td>frees memory from <code>c.box()</code> or C's <code>malloc</code> (<code>null</code> is fine)</td>
+</tr>
+<tr>
+<td><code>c.string_at(p)</code></td>
+<td>a copy of the C string at <code>p</code> (runtime error if <code>p</code> is <code>null</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="example-sqlite">Example: SQLite</h2>
+<pre><code><span class="tk">import</span> c.sqlite3;
+
+<span class="tk">void</span> run(c.ptr db, <span class="tk">string</span> sql) {
+    <span class="tk">if</span> (sqlite3.sqlite3_exec(db, sql, <span class="tk">null</span>, <span class="tk">null</span>, <span class="tk">null</span>) != sqlite3.SQLITE_OK) {
+        <span class="tk">println</span>(<span class="ts">"error: "</span> + sqlite3.sqlite3_errmsg(db));
+    }
+}
+
+c.ptr box = c.box();
+sqlite3.sqlite3_open(<span class="ts">":memory:"</span>, box);
+c.ptr db = c.unbox(box);
+
+run(db, <span class="ts">"CREATE TABLE people (name TEXT, age INTEGER)"</span>);
+run(db, <span class="ts">"INSERT INTO people VALUES ('Ada', 36), ('Linus', 54), ('Grace', 85)"</span>);
+
+sqlite3.sqlite3_prepare_v2(db, <span class="ts">"SELECT name, age FROM people ORDER BY age"</span>, -1, box, <span class="tk">null</span>);
+c.ptr rows = c.unbox(box);
+<span class="tk">while</span> (sqlite3.sqlite3_step(rows) == sqlite3.SQLITE_ROW) {
+    <span class="tk">print</span>(sqlite3.sqlite3_column_text(rows, 0) + <span class="ts">" is "</span>);
+    <span class="tk">println</span>(sqlite3.sqlite3_column_int(rows, 1));
+}
+sqlite3.sqlite3_finalize(rows);
+sqlite3.sqlite3_close(db);
+c.free(box);</code></pre>
+<p class="out-label">Output</p><pre class="output"><code>Ada is 36
+Linus is 54
+Grace is 85</code></pre>
+<p>This is <code>examples/c_sqlite.gx</code>. <code>gexo build --native examples/c_sqlite.gx</code>
+makes an executable that loads libsqlite3 when it starts calling it: it is
+not linked to it, so it builds anywhere and runs where SQLite is installed.</p>
+<h2 id="errors">Errors</h2>
+<p>A library that is not installed is a compile error with the command that
+installs it on your system:</p>
+<pre><code>error: cannot find the C library `sqlite3`
+ --&gt; app.gx:1:8
+  |
+1 | import c.sqlite3;
+  |        ^^^^^^^^^ not installed
+  = note: on other systems: Debian/Ubuntu: `sudo apt install libsqlite3-dev`, Fedora: `sudo dnf install sqlite-devel`, macOS: `brew install sqlite`
+  |
+help: install it with `sudo pacman -S sqlite`</code></pre>
+<p>On Windows the help says where to get the <code>.dll</code> (for SQLite, the
+"Precompiled Binaries for Windows" on sqlite.org) and to put it next to the
+program or in a folder on <code>PATH</code>.</p>
+<p>Other compile errors:</p>
+<ul>
+<li>a misspelled function: <code>the module `sqlite3` has no function `sqlite3_opn`</code>
+  with <code>help: did you mean `sqlite3.sqlite3_open`?</code>; a short name like
+  <code>sqlite3.open</code> suggests the full C name</li>
+<li>a function Gexo cannot call: <code>Gexo cannot call the C function `printf`:
+  it takes a variable number of arguments (`...`)</code>, with the C declaration
+  as a note</li>
+<li>an unsupported type in <code>extern</code>: <code>unsupported C type: `long double`</code></li>
+<li>an <code>extern</code> function the library does not have: <code>the C library `m` has no
+  function `coss`</code></li>
+<li>wrong argument types, as for Gexo functions; the note shows the C
+  declaration</li>
+</ul>
+<p>Runtime errors (with the place and a help line, in every engine):</p>
+<ul>
+<li><code>5000000000 does not fit in the C type</code>int``</li>
+<li><code>the C function returned the `unsigned long long` 18446744073709551615, which is too big for an int</code></li>
+<li><code>a string passed to a C function cannot contain the character '\0'</code></li>
+<li><code>cannot load the C library `sqlite3` (tried libsqlite3.so.0, ...)</code>: a
+  <code>.gxb</code> file or executable run where the library is missing. The library is
+  loaded at the first call of one of its functions, so the program runs until
+  then.</li>
+<li><code>the C library `sqlite3` has no function `...`</code>: an older library than
+  the one the program was built with</li>
+<li><code>c.unbox got a null pointer</code>, <code>c.string_at got a null pointer</code></li>
+</ul>
+<p>A C function that crashes (a bad pointer, a use after <code>sqlite3_close</code>) stops
+the program like it would stop a C program: Gexo cannot check what C code
+does with memory.</p>
+<h2 id="environment-variables">Environment variables</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CC</code></td>
+<td>the C compiler used to read headers (default: <code>cc</code>, <code>gcc</code>, then <code>clang</code>)</td>
+</tr>
+<tr>
+<td><code>GEXO_C_NO_HEADERS=1</code></td>
+<td>do not read headers; use only the shipped bindings in <code>std/c/</code></td>
+</tr>
+<tr>
+<td><code>GEXO_OS</code></td>
+<td>the system the install help is for (<code>arch</code>, <code>debian</code>, <code>fedora</code>, <code>macos</code>, <code>windows</code>, ...)</td>
+</tr>
+</tbody>
+</table></div>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="../python-imports/" rel="prev"><span class="muted">Previous</span> Python imports</a><a class="next" href="../comments/" rel="next"><span class="muted">Next</span> Comments</a></nav>
+<footer>
+<p>Gexo is released under the MIT License. <a href="https://github.com/danielaufnahme-cmd/Gexo">Source on GitHub</a>.</p>
+</footer>
+</main>
+</div>
+</body>
+</html>
